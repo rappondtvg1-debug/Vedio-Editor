@@ -1,0 +1,99 @@
+# Ackermann Creator — Workspace Rules
+
+Project workspace rules for `F:\AI\ackermann-creator`. All agents working in this repository MUST follow these standards unless the user explicitly overrides them for a specific experiment.
+
+---
+
+## 1. Global Ackermann Creator Standards
+
+### 1.1 Brand Identity & Watermark
+- **Official Watermark**: Always use the transparent `Ackermann GARAGE` brush logo generated from `Raw Footages/ChatGPT Image Jun 19, 2026, 08_14_52 PM.png`:
+  - Light version: `Raw Footages/logos/watermark-white.png`
+  - Dark version: `Raw Footages/logos/watermark-dark.png`
+- **Verbatim Text**: Keep `"Ackermann GARAGE"` verbatim — never substitute `"GARAGE"` with `"THAILAND"` or redraw it in plain text.
+- **Auto-Contrast**: Crossfade smoothly between `watermark-white.png` (on dark footage/pillars) and `watermark-dark.png` (on bright/white surfaces), with subtle `drop-shadow` so edges remain legible across split light/dark transitions.
+
+### 1.2 Export & Quality Bar
+- **Primary Format**: Vertical `1080×1920` (9:16), **60 fps**, `H.264` (`yuv420p`), `AAC 48 kHz Stereo`.
+- **Render Quality**: Use `hyperframes render --fps 60 --quality looks --workers 3` (CRF 16) for final exports.
+- **Audio Normalization**: Normalize final mix to `-14 LUFS` integrated, `≤ -1 dBTP` true peak, `0` clipping samples. Duck music cleanly underneath commentary / team radio / voiceover.
+- **Never Overwrite Exports**: Always write new iterations to versioned filenames inside `Exports/` (e.g. `*-v2.mp4`, `*-v3.mp4`) so previous benchmarks stay intact for comparison.
+
+### 1.3 Asset Hygiene & Documentation
+- **Raw Footages**: Archive all downloaded source clips, 3D `.glb` models, official logos, and audio tracks under `Raw Footages/<project-or-category>/` and document their sources/licenses in `CREDITS.md`.
+- **References**: Store reference Shorts/videos under `References/<category>/<slug>/` as a complete Reference Kit: `video.mp4` (`H.264/AAC`), `metadata.json`, `transcript.srt` + `transcript.json` (Whisper `large-v3-turbo` GPU + Silero VAD), and update `index.md`.
+- **Per-Project Review**: Record visual QA passes, fixes, and audio-measurement notes in `<project>/REVIEW.md`.
+
+### 1.4 Hardware & HyperFrames Deterministic Contract
+- **Workstation**: Windows 11, Intel i7-14700K, 31.7 GB RAM, **NVIDIA GeForce RTX 3070 Ti (8 GB VRAM)**.
+- **VRAM Cap**: Never exceed `--workers 3` on heavy WebGL / multi-video compositions, and always set `$env:PRODUCER_PLAYER_READY_TIMEOUT_MS = "120000"`.
+- **Deterministic Rendering**: All animations MUST be driven purely by `hf-seek` / paused GSAP timelines (`window.__timelines[compositionId]`). Never rely on `Math.random()`, `Date.now()`, `requestAnimationFrame` loops, or remote network URLs (CDN fonts, external Three.js, hotlinked images) during render — bundle all assets locally inside the project folder. Every `<video data-start="...">` element MUST have a unique `id`.
+- **Pre-Render Verification**: Run `hyperframes check --json` (must pass with `0` errors) and visually inspect rendered snapshots (`hyperframes snapshot --at "..."`) covering transitions, peak moments, and end frames before committing to a full 60fps render.
+- **Delivery Transparency**: Always note when audio loudness/sync was verified programmatically (`hyperframes audio` / `ffprobe`) rather than heard directly.
+
+### 1.5 Mandatory Publish Kit (Cover + Caption + `#Hashtags`)
+Every finalized video export in `Exports/<slug>-vX.mp4` MUST automatically be delivered with its matching **Ackermann Publish Kit** (follow `.agents/skills/ackermann-publish-kit/SKILL.md`):
+- **Cover Poster (`Exports/<slug>-vX-cover.png`)**:
+  - Format: `1080×1920` (`9:16`) PNG designed so all headline text, key focal subjects, and brand logo stay strictly inside the center **`4:5` Instagram Grid Safe Zone (`1080×1350`, `y: 285px – 1635px`)** so one cover works cleanly across TikTok, IG Reels, YouTube Shorts, and Facebook Reels.
+  - Visual Style: **Cinematic Magazine Poster** — built from razor-sharp **real hero frame(s)** extracted from clean source footage (never AI-distorted real driver faces), graded with rich film-poster lighting & gradients, big impactful **Thai display headline** (`Kanit Bold` / `Black`) paired with sleek small **English editorial subline** (`Montserrat` / `Playfair Display Italic`), and verbatim `Ackermann GARAGE` watermark.
+  - Visual QA: Always inspect both the full `9:16` cover PNG and its simulated `4:5` center crop before delivery.
+- **Caption & `#Hashtags` (`Exports/<slug>-vX-caption.md` + pasted directly in final reply)**:
+  - **YouTube Shorts Title**: High-CTR Thai/English title (`≤ 70` chars).
+  - **TikTok / IG Reels / FB Reels Caption**: Emotional Thai storytelling structure — punchy 1st-line Hook + 2–3 line micro-story arc + comment-sparking question.
+  - **Hashtags**: 8–12 curated Thai + English motorsport hashtags, always including `#AckermannGarage`.
+  - **Pinned Comment Idea**: 1 concise conversation starter.
+
+---
+
+## 2. Style Playbook — 3D Pillar Data Comparison (`v2` Approved Benchmark)
+
+Apply these exact rules whenever creating or iterating on a **3D Pillar Data Comparison** video (modeled after `open-wheel-price-3d-v2.mp4` and *Most Watched Motorsport Series*):
+
+### 2.1 Visual Minimalism & 3D Studio Craft
+- **Pure 3D Frame from `t = 0`**: Zero HTML top header cards, zero category pills, zero side accent bars, and zero vehicle model subtext on pillars. Let the 3D pillars, vehicles, official logos, and extruded numbers tell the entire story.
+- **Real 3D Models**: Use real `.glb` 3D meshes (`GLTFLoader`) normalized to consistent scale and grounded flush on the pillar top (`y = 0.012`), with PBR clearcoat/specular lighting and studio PMREM reflections. Never substitute 2D cutouts unless explicitly requested.
+- **Planar Mirror Reflections + Soft Contact Shadows**: Every active pillar top MUST combine:
+  1. Real-time planar `THREE.Reflector` (`1024×1024`)
+  2. Translucent glossy clearcoat lacquer plane (`MeshPhysicalMaterial`)
+  3. Grounded tire shadow catcher (`ShadowMaterial` + `2048×2048` tracking directional shadow map)
+
+### 2.2 Official Series Logos on Pillars
+- Place **real official series logos** (contrast-polished transparent PNGs archived in `Raw Footages/logos/`) centered cleanly near the top edge of the front-left (`+Z`) vertical face of each pillar.
+- Ensure every logo has high contrast against its specific pillar color (e.g., bright/inverted white ink on dark pillars; full-color red `F1` on pure white pillar).
+
+### 2.3 3D-Extruded Counters
+- Render animated price / metric counters as **9-slice 3D-extruded bold white typography** (`Kanit Black Italic` or matched bold italic display font) floating cleanly above each active vehicle.
+- Keep neighboring counters collision-free during transitions and wide pullback (delay secondary pullback label re-entry until clear of taller foreground pillars).
+
+### 2.4 Silky Blender-Style C² Camera & Transitions
+- **No Piecewise Hard Stops**: Drive camera horizontal progression `s(t)` with a **Fritsch-Carlson monotone cubic Hermite (PCHIP) spline** (`createMonotoneSpline`) so velocity and acceleration flow smoothly without abrupt braking.
+- **Continuous Y Tracking**: Use Gaussian-weighted continuous elevation tracking (`targetY`) instead of discrete step jumps.
+- **Live Simultaneous Overtaking**: Overlap each incoming pillar's `riseStart` window with the tail of the previous pillar so the audience watches the next pillar physically overtake from below inside the same shot.
+- **Early-Onset Exponential Pullback**: For the climax wide reveal, transition distance in log-space (`expLerp`) starting while the tallest hero pillar is still ascending, revealing the full lineup cleanly with zero clipping.
+
+---
+
+## 3. Style Playbook — Storytelling & Emotional Tribute (`Max v2` & `Marc v1` Approved Benchmarks)
+
+Apply these exact rules whenever editing a **Motorsport Storytelling / Documentary / Emotional Tribute** Short (modeled after `max-verstappen-brazil-2024-v2.mp4` and `marc-marquez-farewell-2026-v1.mp4`):
+
+### 3.1 Narrative Pacing & Long Continuous Takes
+- **3-Act Emotional Arc**: Build every edit as a coherent story with breathing room — **Act 1 (Pain / Setback / Rock Bottom)** → **Act 2 (Explosion / Comeback / Peak Glory)** → **Act 3 (Climax / Payoff / Emotional Legacy)**.
+- **Zero Chaotic Chopping**: Use long, unbroken broadcast takes (`4–14s` per shot) rather than frantic 1-second cuts. Let the viewer absorb facial expressions, crashes, overtakes, and trophy celebrations completely.
+- **Color Grading Per Act**: Shift visual tone deliberately to mirror emotion — e.g., moody cold desaturated slate during setbacks/crashes → rich warm crimson/gold during triumph → natural intimate cinema tone during emotional farewells.
+
+### 3.2 Smooth Audio Architecture (Zero Stutter)
+- **No Hard Volume Steps**: Never chop commentary/radio clips into sub-second fragments or use hard `volume='if(between(...))'` jumps.
+- **Seamless Transitions**: Join musical acts in the same key/tempo with smooth triangular `acrossfade` (`1.0–1.1s`) and shape dynamic lift between intimate acts and stadium climaxes while keeping final loudness at `-14 LUFS`, `≤ -1 dBTP`, `0` clipping.
+- **Smooth Ducking**: Whenever real broadcast commentary or team radio plays over music (as in Max `v2`), duck music gently using `sidechaincompress` (`attack=140:release=480`) with `apad=whole_dur=...` so the music tail never cuts short.
+
+### 3.3 Editorial Typography & Bilingual Subtitle Discipline
+- **Zero Boxed Stickers**: Float borderless editorial typography cleanly with deep diffused cinema shadows — never trap lyrics or titles inside heavy rectangular boxes.
+- **Kinetic Lyrics vs Spoken/Sign Subtitles**:
+  - **Song Lyrics**: Keep **English-only editorial kinetic typography** (`Montserrat` ExtraBold/Black paired with `Playfair Display Italic` crimson/gold hero accents) synced word-by-word to Whisper GPU timestamps of the final mastered audio.
+  - **Spoken Dialogue / Farewell Signs**: Add clean **Thai translation** (`Kanit SemiBold` in warm gold `#ffe28a`) paired with English strictly when conveying key commentary, team radio, or handwritten farewell messages.
+- **Clean Subject Framing**: Center subjects deliberately on `9:16` crops (`x_frac` visually verified per clip) and keep floating text completely off faces, helmets, and key signs.
+
+### 3.4 Surgical Split-Screen Usage
+- **Reserve Split-Screen for Peak Payoff Only**: Stay full-screen `1080×1920` throughout standard narrative chapters. Trigger a `50:50` Top/Bottom (`1080×960` + `1080×960`) split-screen **exclusively** during a high-emotion dual-perspective moment (e.g., Marc holding `"THIS WILL BE MY LAST RACE IN MOTOGP"` on top while live grandstand fans and stunned fellow riders react below).
+- **Center Seam Polish**: Separate halves with a sleek glowing hairline divider (`y = 960px`) and soft seam vignette so bilingual subtitles straddle the seam cleanly with zero overlap on top or bottom faces.

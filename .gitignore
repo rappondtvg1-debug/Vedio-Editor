@@ -1,0 +1,47 @@
+# Dependencies & environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Build & temporary render outputs
+dist/
+build/
+out/
+.hyperframes/
+.remotion/
+*.log
+
+# Heavy media & 3D binaries (video, audio, 3D models)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.glb
+*.gltf
+*.zip
+*.7z
+
+# Raw footage source artwork (keep official brand logos & CREDITS.md tracked)
+Raw Footages/*.png
+Raw Footages/*.jpg
+Raw Footages/*.jpeg
+Raw Footages/*/*.png
+Raw Footages/*/*.jpg
+Raw Footages/*/*.jpeg
+!Raw Footages/logos/
+!Raw Footages/logos/**
+
+# Heavy extracted cover hero frames (keep final Exports/*-cover.png tracked)
+hyperframes/_publish-covers/*/assets/*.png
+!hyperframes/_publish-covers/*/assets/watermark-*.png
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp

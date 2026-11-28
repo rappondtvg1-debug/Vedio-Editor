@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Open-Wheel Motorsport Car Cost Comparison</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "KanitDisplay";
+        src: url("assets/fonts/Kanit-BlackItalic.ttf") format("truetype");
+        font-weight: 900;
+        font-style: italic;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "KanitUI";
+        src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #121214;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        /* Pure matte neutral graphite studio gradient matching reference */
+        background: radial-gradient(
+          ellipse 92% 82% at 44% 26%,
+          #353639 0%,
+          #242528 46%,
+          #141517 84%,
+          #0d0e10 100%
+        );
+      }
+
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        display: block;
+      }
+
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 80% 76% at 50% 48%,
+          rgba(0, 0, 0, 0) 54%,
+          rgba(0, 0, 0, 0.46) 100%
+        );
+        z-index: 2;
+      }
+
+      /* Intro-only title inside TikTok/Reels/Shorts safe zone (fades out cleanly at 2.8s) */
+      #intro-title {
+        position: absolute;
+        top: 272px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: "KanitDisplay", sans-serif;
+        font-style: italic;
+        font-weight: 900;
+        font-size: 50px;
+        letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.94);
+        text-transform: uppercase;
+        text-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      #intro-sub {
+        position: absolute;
+        top: 342px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: "KanitUI", sans-serif;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.2em;
+        color: rgba(255, 255, 255, 0.62);
+        text-transform: uppercase;
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      /* Subtle bottom-center channel watermark (like FORMULA ADDICT in reference) */
+      #wm-mark {
+        position: absolute;
+        bottom: 124px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: "KanitDisplay", sans-serif;
+        font-style: italic;
+        font-weight: 900;
+        font-size: 46px;
+        letter-spacing: 0.14em;
+        color: rgba(255, 255, 255, 0.34);
+        line-height: 1;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      #wm-sub {
+        position: absolute;
+        bottom: 98px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-family: "KanitUI", sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.38em;
+        color: rgba(255, 255, 255, 0.26);
+        pointer-events: none;
+        z-index: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="33.11"
+      data-width="1080"
+      data-height="1920"
+    >
+      <canvas id="stage" width="1080" height="1920" data-layout-ignore></canvas>
+      <div id="vignette" data-layout-ignore></div>
+
+      <div
+        id="intro-title"
+        class="clip"
+        data-start="0"
+        data-duration="2.9"
+        data-track-index="0"
+      >
+        OPEN-WHEEL CAR PRICES
+      </div>
+      <div
+        id="intro-sub"
+        class="clip"
+        data-start="0"
+        data-duration="2.9"
+        data-track-index="2"
+      >
+        GO-KART TO FORMULA 1
+      </div>
+
+      <div id="wm-mark" data-layout-ignore>ACKERMANN</div>
+      <div id="wm-sub" data-layout-ignore>MOTORSPORT</div>
+
+      <audio
+        id="bgm"
+        class="clip"
+        src="assets/audio/bgm.mp3"
+        data-start="0"
+        data-duration="33.11"
+        data-track-index="1"
+        data-volume="1"
+      ></audio>
+    </div>
+
+    <script type="module">
+      import * as THREE from "./lib/three/three.module.js";
+
+      // =========================================================================
+      // 1. DATA — 7 Open-Wheel Motorsport Classes (THB Car Cost)
+      //    Beat-synced to assets/audio/bgm.mp3 (145.1 BPM, 33.11s)
+      //    Tension break: t = 23.975s | MASSIVE DROP: t = 26.075s
+      // =========================================================================
+      const ITEMS = [
+        {
+          id: "kart",
+          badge: "KZ KART",
+          subBadge: "FIA KARTING",
+          accent: "#e11d48",
+          price: 350000,
+          startPrice: 120000,
+          pillarColor: "#14161b",
+          pillarEmissive: "#07080b",
+          metalness: 0.25,
+          roughness: 0.20,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 3.2,
+          startHeight: 1.7,
+          carImg: "assets/cars/01-kart.png",
+          carScale: 2.85,
+          carOffsetY: 0.04,
+          carOffsetX: 0.02,
+          revealStart: 0.035,
+          revealEnd: 2.485,
+          holdEnd: 2.905,
+        },
+        {
+          id: "f4",
+          badge: "F4",
+          subBadge: "FIA FORMULA 4",
+          accent: "#ef4444",
+          price: 2100000,
+          startPrice: 550000,
+          pillarColor: "#6d0a14",
+          pillarEmissive: "#1f0206",
+          metalness: 0.22,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 5.0,
+          startHeight: 2.0,
+          carImg: "assets/cars/02-f4.png",
+          carScale: 3.30,
+          carOffsetY: 0.05,
+          carOffsetX: 0.04,
+          revealStart: 3.315,
+          revealEnd: 5.795,
+          holdEnd: 6.215,
+        },
+        {
+          id: "f3",
+          badge: "F3",
+          subBadge: "FIA FORMULA 3",
+          accent: "#38bdf8",
+          price: 6300000,
+          startPrice: 2200000,
+          pillarColor: "#0a216b",
+          pillarEmissive: "#030b29",
+          metalness: 0.24,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 7.2,
+          startHeight: 2.8,
+          carImg: "assets/cars/03-f3.png",
+          carScale: 3.35,
+          carOffsetY: 0.05,
+          carOffsetX: 0.04,
+          revealStart: 6.625,
+          revealEnd: 9.105,
+          holdEnd: 9.515,
+        },
+        {
+          id: "f2",
+          badge: "F2",
+          subBadge: "FIA FORMULA 2",
+          accent: "#f59e0b",
+          price: 15750000,
+          startPrice: 6500000,
+          pillarColor: "#6b380c",
+          pillarEmissive: "#221002",
+          metalness: 0.54,
+          roughness: 0.20,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 10.0,
+          startHeight: 4.2,
+          carImg: "assets/cars/04-f2.png",
+          carScale: 3.35,
+          carOffsetY: 0.04,
+          carOffsetX: 0.04,
+          revealStart: 9.935,
+          revealEnd: 12.415,
+          holdEnd: 12.845,
+        },
+        {
+          id: "fe",
+          badge: "FORMULA E",
+          subBadge: "GEN3 EVO",
+          accent: "#22d3ee",
+          price: 35000000,
+          startPrice: 16000000,
+          pillarColor: "#07344a",
+          pillarEmissive: "#02121c",
+          metalness: 0.30,
+          roughness: 0.17,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 13.8,
+          startHeight: 5.8,
+          carImg: "assets/cars/05-fe.png",
+          carScale: 3.36,
+          carOffsetY: 0.05,
+          carOffsetX: 0.04,
+          revealStart: 13.245,
+          revealEnd: 15.725,
+          holdEnd: 16.145,
+        },
+        {
+          id: "indycar",
+          badge: "INDYCAR",
+          subBadge: "DALLARA DW12",
+          accent: "#fbbf24",
+          price: 87500000,
+          startPrice: 36000000,
+          pillarColor: "#780b2a",
+          pillarEmissive: "#24030d",
+          metalness: 0.24,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          lightText: true,
+          targetHeight: 21.5,
+          startHeight: 9.0,
+          carImg: "assets/cars/06-indycar.png",
+          carScale: 3.40,
+          carOffsetY: 0.05,
+          carOffsetX: 0.04,
+          revealStart: 16.555,
+          revealEnd: 21.525,
+          holdEnd: 23.175,
+        },
+        {
+          id: "f1",
+          badge: "F1",
+          subBadge: "FORMULA 1",
+          accent: "#e10600",
+          price: 560000000,
+          startPrice: 92000000,
+          pillarColor: "#f2f3f5",
+          pillarEmissive: "#2b2c30",
+          metalness: 0.05,
+          roughness: 0.13,
+          clearcoat: 1.0,
+          lightText: false,
+          targetHeight: 43.0,
+          startHeight: 14.0,
+          carImg: "assets/cars/07-f1.png",
+          carScale: 3.48,
+          carOffsetY: 0.05,
+          carOffsetX: 0.04,
+          revealStart: 23.975,
+          dropAt: 26.075,
+          revealEnd: 29.385,
+          holdEnd: 33.11,
+        },
+      ];
+
+      // Pillar geometry dimensions & generous spacing so neighbors never overlap in close-up OR wide shot
+      const PILLAR_W = 2.90;
+      const PILLAR_D = 5.45;
+      const PILLAR_SPACING = 4.35;
+      const BASE_Y = 0;
+
+      // Locked 3/4 front-left isometric viewing direction matching reference & all 7 car renders
+      const CAM_DIR = new THREE.Vector3(0.84, 0.62, 0.74).normalize();
+
+      // =========================================================================
+      // 2. EASING & DETERMINISTIC TIMELINE MATH
+      // =========================================================================
+      function clamp01(x) {
+        return x < 0 ? 0 : x > 1 ? 1 : x;
+      }
+
+      function easeOutCubic(x) {
+        const t = clamp01(x);
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInOutCubic(x) {
+        const t = clamp01(x);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function easeOutQuart(x) {
+        const t = clamp01(x);
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function easeInOutQuart(x) {
+        const t = clamp01(x);
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      }
+
+      function lerp(a, b, u) {
+        return a + (b - a) * u;
+      }
+
+      function formatBaht(n) {
+        const rounded = Math.round(n / 1000) * 1000;
+        return "฿" + rounded.toLocaleString("en-US");
+      }
+
+      function getItemState(item, idx, t) {
+        if (idx === 6) {
+          if (t < item.revealStart) {
+            return { height: item.startHeight * 0.6, price: item.startPrice, labelAlpha: 0 };
+          }
+          const fadeIn = clamp01((t - item.revealStart) / 0.35);
+          if (t < item.dropAt) {
+            const u = easeInOutCubic((t - item.revealStart) / (item.dropAt - item.revealStart));
+            return {
+              height: lerp(item.startHeight * 0.6, 19.5, u),
+              price: lerp(item.startPrice, 165000000, u),
+              labelAlpha: fadeIn,
+            };
+          }
+          const u2 = easeOutQuart((t - item.dropAt) / (item.revealEnd - item.dropAt));
+          return {
+            height: lerp(19.5, item.targetHeight, u2),
+            price: lerp(165000000, item.price, u2),
+            labelAlpha: 1,
+          };
+        }
+
+        const preLead = idx === 0 ? 0 : 0.42;
+        const startT = Math.max(0, item.revealStart - preLead);
+        // Keep waiting pillars' labels hidden until camera starts panning toward them
+        const labelAlpha = idx === 0 ? 1 : clamp01((t - (item.revealStart - 0.35)) / 0.35);
+
+        if (t <= startT) {
+          return { height: item.startHeight, price: item.startPrice, labelAlpha };
+        }
+        if (t >= item.revealEnd) {
+          return { height: item.targetHeight, price: item.price, labelAlpha: 1 };
+        }
+        const u = easeOutCubic((t - startT) / (item.revealEnd - startT));
+        return {
+          height: lerp(item.startHeight, item.targetHeight, u),
+          price: lerp(item.startPrice, item.price, u),
+          labelAlpha,
+        };
+      }
+
+      function getCameraPose(t, states) {
+        const xs = ITEMS.map((_, i) => i * PILLAR_SPACING);
+
+        // Tight hero framing: shows ENTIRE pillar width + full left-face badge + full car + floating ฿ price
+        // Pillar 0 sits slightly lower on screen so intro title at top has generous clean headroom
+        function tightTarget(i, h) {
+          return {
+            x: xs[i] - 0.25,
+            y: i === 0 ? h + 0.55 : h - 0.50,
+            dist: i === 6 ? 33.0 : 31.2,
+          };
+        }
+
+        const stages = [
+          { idx: 0, start: 0.0, holdEnd: 2.905 },
+          { idx: 1, start: 3.315, holdEnd: 6.215 },
+          { idx: 2, start: 6.625, holdEnd: 9.515 },
+          { idx: 3, start: 9.935, holdEnd: 12.845 },
+          { idx: 4, start: 13.245, holdEnd: 16.145 },
+          { idx: 5, start: 16.555, holdEnd: 23.175 },
+          { idx: 6, start: 23.975, holdEnd: 28.555 },
+        ];
+
+        const wideStart = 28.555;
+        const wideEnd = 31.865;
+
+        let targetX = xs[0] - 0.25;
+        let targetY = states[0].height - 0.55;
+        let dist = 31.2;
+
+        if (t < wideStart) {
+          let activeStage = 0;
+          for (let s = 0; s < stages.length; s++) {
+            if (t >= stages[s].start) activeStage = s;
+          }
+          const cur = stages[activeStage];
+          const curTgt = tightTarget(cur.idx, states[cur.idx].height);
+
+          if (activeStage < stages.length - 1 && t > cur.holdEnd) {
+            const nxt = stages[activeStage + 1];
+            const panU = easeInOutCubic((t - cur.holdEnd) / (nxt.start - cur.holdEnd));
+            const nxtTgt = tightTarget(nxt.idx, states[nxt.idx].height);
+            targetX = lerp(curTgt.x, nxtTgt.x, panU);
+            targetY = lerp(curTgt.y, nxtTgt.y, panU);
+            dist = lerp(curTgt.dist, nxtTgt.dist, panU) + Math.sin(panU * Math.PI) * 3.0;
+          } else {
+            targetX = curTgt.x;
+            targetY = curTgt.y;
+            dist = curTgt.dist;
+
+            if (cur.idx === 6 && t > 26.075) {
+              const climbU = easeInOutCubic((t - 26.075) / (wideStart - 26.075));
+              dist = lerp(33.0, 42.0, climbU);
+              targetY = states[6].height - lerp(0.55, 3.2, climbU);
+            }
+          }
+        } else {
+          // Dramatic wide-angle pullback fitting ALL 7 pillars from y=0 to towering F1 y=43+!
+          const pullU = easeInOutQuart((t - wideStart) / (wideEnd - wideStart));
+          const startX = xs[6] - 0.25;
+          const startY = states[6].height - 3.2;
+          const startDist = 42.0;
+
+          // Center horizontally across all 7 pillars (x = 0..26.1) and vertically across y = 0..48
+          const endX = xs[3] + 1.25;
+          const endY = 21.8;
+          const endDist = 158.0;
+
+          targetX = lerp(startX, endX, pullU);
+          targetY = lerp(startY, endY, pullU);
+          dist = lerp(startDist, endDist, pullU);
+        }
+
+        return {
+          target: new THREE.Vector3(targetX, targetY, 0),
+          dist,
+        };
+      }
+
+      // =========================================================================
+      // 3. PROCEDURAL STUDIO ENVIRONMENT, BADGES, REFLECTIONS & PRICE COUNTERS
+      // =========================================================================
+      function createStudioEnvironment(renderer) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x161618);
+
+        const strips = [
+          { pos: [14, 24, 16], rot: [-0.6, 0.4, 0], size: [22, 10], color: 0xfff8f0, intensity: 3.4 },
+          { pos: [-18, 18, -12], rot: [0.5, -0.7, 0], size: [20, 8], color: 0xdbe7ff, intensity: 2.1 },
+          { pos: [22, 6, 4], rot: [0, -Math.PI / 2, 0], size: [18, 28], color: 0xe6e8ee, intensity: 1.5 },
+          { pos: [0, 28, 0], rot: [Math.PI / 2, 0, 0], size: [28, 28], color: 0xffffff, intensity: 1.7 },
+        ];
+
+        for (const s of strips) {
+          const geo = new THREE.PlaneGeometry(s.size[0], s.size[1]);
+          const mat = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(s.color).multiplyScalar(s.intensity),
+            side: THREE.DoubleSide,
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(...s.pos);
+          mesh.rotation.set(...s.rot);
+          envScene.add(mesh);
+        }
+
+        const rt = pmrem.fromScene(envScene, 0.04);
+        pmrem.dispose();
+        return rt.texture;
+      }
+
+      function createBadgeTexture(item) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 1024, 512);
+
+        const fg = item.lightText ? "#ffffff" : "#111318";
+        const subFg = item.lightText ? "rgba(255,255,255,0.74)" : "rgba(17,19,24,0.68)";
+
+        // Crisp slanted racing accent bar on left
+        ctx.fillStyle = item.accent;
+        ctx.beginPath();
+        ctx.moveTo(82, 108);
+        ctx.lineTo(114, 108);
+        ctx.lineTo(92, 294);
+        ctx.lineTo(60, 294);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        const mainSize = item.badge.length <= 2 ? 220 : item.badge.length <= 7 ? 152 : 120;
+        ctx.font = `italic 900 ${mainSize}px "KanitDisplay", sans-serif`;
+        ctx.fillStyle = item.id === "f1" ? "#e10600" : fg;
+        ctx.fillText(item.badge, 134, 274);
+
+        ctx.font = `700 48px "KanitUI", sans-serif`;
+        ctx.fillStyle = subFg;
+        ctx.fillText(item.subBadge, 134, 354);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Build glossy top-surface reflection + contact shadow baked directly onto the pillar top plane!
+      // This guarantees the reflection stays 100% INSIDE the pillar top rectangle and looks genuinely mirrored!
+      function createTopSurfaceTexture(img, item) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 960;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. Tight, realistic ambient contact shadow oval directly under the car wheelbase
+        ctx.save();
+        const shadowGrad = ctx.createRadialGradient(256, 470, 18, 256, 470, 190);
+        const sOp = item.id === "f1" ? 0.30 : 0.58;
+        shadowGrad.addColorStop(0.0, `rgba(0,0,0,${sOp})`);
+        shadowGrad.addColorStop(0.55, `rgba(0,0,0,${sOp * 0.45})`);
+        shadowGrad.addColorStop(1.0, "rgba(0,0,0,0)");
+        ctx.translate(256, 470);
+        ctx.scale(0.82, 1.48);
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 190, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Subtle colored glossy mirror reflection of the car's lower body on the polished clearcoat top
+        ctx.save();
+        ctx.globalAlpha = item.id === "f1" ? 0.14 : 0.28;
+        ctx.filter = "blur(8px)";
+        ctx.translate(256, 515);
+        ctx.rotate(-0.42);
+        ctx.scale(0.86, -0.44);
+        const drawW = 390;
+        const aspect = (img.naturalWidth || 960) / (img.naturalHeight || 760);
+        const drawH = drawW / aspect;
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        // Mask reflection softly so it never hits the hard edges of the top slab
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-in";
+        const edgeGrad = ctx.createRadialGradient(256, 480, 120, 256, 480, 390);
+        edgeGrad.addColorStop(0.0, "rgba(255,255,255,1)");
+        edgeGrad.addColorStop(0.75, "rgba(255,255,255,0.85)");
+        edgeGrad.addColorStop(1.0, "rgba(255,255,255,0)");
+        ctx.fillStyle = edgeGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createPriceLabelMesh() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1400;
+        canvas.height = 300;
+        const ctx = canvas.getContext("2d");
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          depthTest: true,
+        });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.35, 1.15), mat);
+
+        let lastText = "";
+        function update(text) {
+          if (text === lastText) return;
+          lastText = text;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const fontSize = text.length >= 11 ? 148 : text.length >= 9 ? 164 : 178;
+          ctx.font = `italic 900 ${fontSize}px "KanitDisplay", sans-serif`;
+
+          ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 8;
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 8);
+          tex.needsUpdate = true;
+        }
+
+        return { mesh, mat, update };
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Failed to load " + src));
+          img.src = src;
+        });
+      }
+
+      // =========================================================================
+      // 4. THREE.JS SCENE SETUP & DETERMINISTIC RENDER(t)
+      // =========================================================================
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+
+      const canvasEl = document.getElementById("stage");
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+        preserveDrawingBuffer: true,
+      });
+      renderer.setSize(1080, 1920, false);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+
+      // Subtle dark studio ground plane
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(320, 320),
+        new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.75, metalness: 0.1 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(12, -0.02, 0);
+      scene.add(floor);
+
+      const camera = new THREE.PerspectiveCamera(20, 1080 / 1920, 0.5, 500);
+
+      const envTex = createStudioEnvironment(renderer);
+      scene.environment = envTex;
+
+      const hemiLight = new THREE.HemisphereLight(0xf2f4f8, 0x16171a, 0.85);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff6ec, 2.15);
+      keyLight.position.set(28, 62, 34);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xc2d8ff, 1.25);
+      rimLight.position.set(-30, 42, -26);
+      scene.add(rimLight);
+
+      const frontFill = new THREE.DirectionalLight(0xffffff, 0.72);
+      frontFill.position.set(12, 18, 42);
+      scene.add(frontFill);
+
+      const pillarGeo = new THREE.BoxGeometry(PILLAR_W, 1, PILLAR_D);
+      pillarGeo.translate(0, 0.5, 0);
+      const topGlossGeo = new THREE.PlaneGeometry(PILLAR_W - 0.04, PILLAR_D - 0.04);
+
+      const pillarObjects = [];
+
+      // Constant billboard orientation matching locked camera angle
+      const tempCam = new THREE.PerspectiveCamera(20, 1080 / 1920, 0.5, 500);
+      tempCam.position.copy(CAM_DIR).multiplyScalar(30);
+      tempCam.lookAt(0, 0, 0);
+      tempCam.updateMatrixWorld();
+      const BILLBOARD_QUAT = tempCam.quaternion.clone();
+
+      // Floating 3D-tilted price number aligned cleanly along the pillar's isometric top slope
+      const LABEL_QUAT = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(-0.07, Math.PI / 2 - 0.22, 0.04, "YXZ")
+      );
+
+      let isReady = false;
+
+      function renderAt(t) {
+        if (!isReady) return;
+        const clampedT = Math.max(0, Math.min(33.11, t));
+        const states = ITEMS.map((item, idx) => getItemState(item, idx, clampedT));
+        const pullU = clampedT > 28.555 ? easeInOutQuart((clampedT - 28.555) / (31.865 - 28.555)) : 0;
+
+        for (let i = 0; i < ITEMS.length; i++) {
+          const st = states[i];
+          const obj = pillarObjects[i];
+          const topY = BASE_Y + st.height;
+
+          obj.pillarMesh.scale.y = Math.max(0.2, st.height);
+          obj.topGroup.position.y = topY;
+          obj.priceLabel.update(formatBaht(st.price));
+
+          // Smoothly fade out previous pillar's label once camera moves past it during close-ups
+          // so neighboring prices NEVER collide with the active hero price!
+          // Then during the wide finale pullback (t > 28.555), cleanly reveal IndyCar + F1 (like reference)!
+          let finalOpacity = st.labelAlpha;
+          if (i < 6) {
+            const fadeOutStart = ITEMS[i].holdEnd + 0.15;
+            const fadeOut = 1.0 - clamp01((clampedT - fadeOutStart) / 0.45);
+            finalOpacity *= fadeOut;
+          }
+          if (pullU > 0 && i === 5) {
+            // Re-reveal IndyCar price cleanly shifted left of the tall white F1 pillar
+            finalOpacity = Math.max(finalOpacity, clamp01((pullU - 0.15) / 0.45));
+          }
+          obj.priceLabel.mat.opacity = finalOpacity;
+          obj.priceLabel.mesh.visible = finalOpacity > 0.01;
+
+          const labelScale =
+            i === 6
+              ? lerp(1.0, 2.35, pullU)
+              : i === 5
+                ? lerp(1.0, 1.52, pullU)
+                : 1.0;
+          obj.priceLabel.mesh.scale.setScalar(labelScale);
+          obj.priceLabel.mesh.position.y = lerp(2.55, i === 6 ? 4.4 : i === 5 ? 4.8 : 2.55, pullU);
+          // Shift IndyCar label slightly left in wide shot so white F1 pillar never occludes its digits
+          obj.priceLabel.mesh.position.x = lerp(-0.38, i === 6 ? -0.95 : i === 5 ? -2.35 : -0.38, pullU);
+          obj.priceLabel.mesh.position.z = lerp(-0.35, i === 5 ? 1.85 : -0.35, pullU);
+        }
+
+        const pose = getCameraPose(clampedT, states);
+        camera.position.copy(pose.target).addScaledVector(CAM_DIR, pose.dist);
+        camera.lookAt(pose.target);
+        camera.updateMatrixWorld();
+
+        renderer.render(scene, camera);
+      }
+
+      const initPromise = (async () => {
+        await Promise.all([
+          document.fonts.load('italic 900 140px "KanitDisplay"'),
+          document.fonts.load('700 48px "KanitUI"'),
+          document.fonts.ready,
+        ]);
+
+        const loadedImgs = await Promise.all(ITEMS.map((item) => loadImage(item.carImg)));
+
+        for (let i = 0; i < ITEMS.length; i++) {
+          const item = ITEMS[i];
+          const img = loadedImgs[i];
+          const px = i * PILLAR_SPACING;
+
+          const pillarMat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(item.pillarColor),
+            emissive: new THREE.Color(item.pillarEmissive),
+            emissiveIntensity: 0.42,
+            metalness: item.metalness,
+            roughness: item.roughness,
+            clearcoat: item.clearcoat,
+            clearcoatRoughness: 0.07,
+            envMapIntensity: item.id === "f1" ? 0.52 : 0.95,
+          });
+          const pillarMesh = new THREE.Mesh(pillarGeo, pillarMat);
+          pillarMesh.position.set(px, BASE_Y, 0);
+          scene.add(pillarMesh);
+
+          const topGroup = new THREE.Group();
+          topGroup.position.set(px, item.startHeight, 0);
+          scene.add(topGroup);
+
+          // Glossy reflective top surface cap
+          const capMat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(item.pillarColor),
+            metalness: item.id === "f1" ? 0.04 : 0.36,
+            roughness: 0.08,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.03,
+            envMapIntensity: item.id === "f1" ? 0.45 : 1.18,
+          });
+          const topCap = new THREE.Mesh(topGlossGeo, capMat);
+          topCap.rotation.x = -Math.PI / 2;
+          topCap.position.y = 0.004;
+          topGroup.add(topCap);
+
+          // Baked contact shadow + mirror reflection sitting flush inside the glossy top face
+          const surfTex = createTopSurfaceTexture(img, item);
+          const surfMat = new THREE.MeshBasicMaterial({
+            map: surfTex,
+            transparent: true,
+            depthWrite: false,
+          });
+          const surfMesh = new THREE.Mesh(topGlossGeo, surfMat);
+          surfMesh.rotation.x = -Math.PI / 2;
+          surfMesh.position.y = 0.012;
+          surfMesh.renderOrder = 1;
+          topGroup.add(surfMesh);
+
+          // Crisp series badge on the front-left (+Z) vertical face right beneath the top edge
+          const badgeTex = createBadgeTexture(item);
+          const badgeMat = new THREE.MeshBasicMaterial({
+            map: badgeTex,
+            transparent: true,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+          });
+          const badgeMesh = new THREE.Mesh(new THREE.PlaneGeometry(PILLAR_W * 0.90, PILLAR_W * 0.45), badgeMat);
+          badgeMesh.position.set(0, -0.76, PILLAR_D / 2 + 0.012);
+          topGroup.add(badgeMesh);
+
+          // Hero photorealistic 3/4 car cutout sitting cleanly inside the pillar top
+          const aspect = (img.naturalWidth || 960) / (img.naturalHeight || 760);
+          const carW = item.carScale;
+          const carH = carW / aspect;
+
+          const carTex = new THREE.CanvasTexture(img);
+          carTex.colorSpace = THREE.SRGBColorSpace;
+          carTex.anisotropy = 8;
+          carTex.needsUpdate = true;
+
+          const carMat = new THREE.MeshBasicMaterial({
+            map: carTex,
+            transparent: true,
+            alphaTest: 0.02,
+            depthWrite: true,
+          });
+          const carMesh = new THREE.Mesh(new THREE.PlaneGeometry(carW, carH), carMat);
+          carMesh.quaternion.copy(BILLBOARD_QUAT);
+          // Displace slightly along +CAM_DIR (1.6 units) so the billboard plane lifts cleanly off topCap
+          // without changing its 2D projected center — 100% preventing front-wingtip depth clipping!
+          carMesh.position
+            .set(item.carOffsetX, carH * 0.28 + item.carOffsetY, -0.02)
+            .addScaledVector(CAM_DIR, 1.6);
+          carMesh.renderOrder = 2;
+          topGroup.add(carMesh);
+
+          // Floating 3D-tilted bold white price counter cleanly above the car (zero overlap!)
+          const priceLabel = createPriceLabelMesh();
+          priceLabel.mesh.quaternion.copy(LABEL_QUAT);
+          priceLabel.mesh.position.set(-0.38, 2.65, -0.35);
+          priceLabel.mesh.renderOrder = 5;
+          topGroup.add(priceLabel.mesh);
+
+          pillarObjects.push({ pillarMesh, topGroup, priceLabel });
+        }
+
+        await renderer.compileAsync(scene, camera);
+        isReady = true;
+
+        window.addEventListener("hf-seek", (e) => {
+          renderAt(e.detail.time);
+        });
+
+        // Paused GSAP timeline for intro header fade-out (0 -> 2.8s) + subtle watermark breathing
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#intro-title", { opacity: 0.95, y: 0 }, { opacity: 0.95, y: 0, duration: 2.25 }, 0);
+        tl.to("#intro-title", { opacity: 0, y: -18, duration: 0.55, ease: "power2.in" }, 2.25);
+        tl.fromTo("#intro-sub", { opacity: 0.65, y: 0 }, { opacity: 0.65, y: 0, duration: 2.25 }, 0);
+        tl.to("#intro-sub", { opacity: 0, y: -14, duration: 0.55, ease: "power2.in" }, 2.25);
+        // Keep timeline spanning full 33.11s duration
+        tl.to("#wm-mark", { opacity: 0.36, duration: 16.5, ease: "sine.inOut" }, 0);
+        tl.to("#wm-mark", { opacity: 0.32, duration: 16.61, ease: "sine.inOut" }, 16.5);
+
+        renderAt(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+
+      window.__hf.buildReady.scene = initPromise;
+    </script>
+  </body>
+</html>

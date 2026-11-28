@@ -1,0 +1,328 @@
+{
+    "text": " I'm playing for the funk, trying to provoke us I'm playing for the fun, playing for the fun Hamilton's gonna try again, this time on the inside and comes to the inside Nasty, a 51G",
+    "segments": [
+        {
+            "id": 1,
+            "seek": 0,
+            "start": 0.21,
+            "end": 3.93,
+            "text": " I'm playing for the funk, trying to provoke us",
+            "tokens": [
+                50365,
+                286,
+                478,
+                2433,
+                337,
+                264,
+                26476,
+                11,
+                1382,
+                281,
+                47015,
+                505,
+                50548
+            ],
+            "avg_logprob": -0.9305859151876198,
+            "compression_ratio": 1.5517241379310345,
+            "no_speech_prob": 0.0,
+            "words": [
+                {
+                    "start": 0.21,
+                    "end": 0.79,
+                    "word": " I'm",
+                    "probability": 0.1392059326171875
+                },
+                {
+                    "start": 0.79,
+                    "end": 0.79,
+                    "word": " playing",
+                    "probability": 0.18994140625
+                },
+                {
+                    "start": 0.79,
+                    "end": 0.97,
+                    "word": " for",
+                    "probability": 0.755859375
+                },
+                {
+                    "start": 0.97,
+                    "end": 1.11,
+                    "word": " the",
+                    "probability": 0.36962890625
+                },
+                {
+                    "start": 1.11,
+                    "end": 1.73,
+                    "word": " funk,",
+                    "probability": 0.0672607421875
+                },
+                {
+                    "start": 1.83,
+                    "end": 2.37,
+                    "word": " trying",
+                    "probability": 0.285888671875
+                },
+                {
+                    "start": 2.37,
+                    "end": 2.71,
+                    "word": " to",
+                    "probability": 0.99658203125
+                },
+                {
+                    "start": 2.71,
+                    "end": 3.31,
+                    "word": " provoke",
+                    "probability": 0.476806640625
+                },
+                {
+                    "start": 3.31,
+                    "end": 3.93,
+                    "word": " us",
+                    "probability": 0.67138671875
+                }
+            ],
+            "temperature": 0.2
+        },
+        {
+            "id": 2,
+            "seek": 0,
+            "start": 3.93,
+            "end": 6.25,
+            "text": " I'm playing for the fun, playing for the fun",
+            "tokens": [
+                50548,
+                286,
+                478,
+                2433,
+                337,
+                264,
+                1019,
+                11,
+                2433,
+                337,
+                264,
+                1019,
+                50704
+            ],
+            "avg_logprob": -0.9305859151876198,
+            "compression_ratio": 1.5517241379310345,
+            "no_speech_prob": 0.0,
+            "words": [
+                {
+                    "start": 3.93,
+                    "end": 4.69,
+                    "word": " I'm",
+                    "probability": 0.3011474609375
+                },
+                {
+                    "start": 4.69,
+                    "end": 4.97,
+                    "word": " playing",
+                    "probability": 0.47265625
+                },
+                {
+                    "start": 4.97,
+                    "end": 4.97,
+                    "word": " for",
+                    "probability": 0.5361328125
+                },
+                {
+                    "start": 4.97,
+                    "end": 5.13,
+                    "word": " the",
+                    "probability": 0.5224609375
+                },
+                {
+                    "start": 5.13,
+                    "end": 5.57,
+                    "word": " fun,",
+                    "probability": 0.133544921875
+                },
+                {
+                    "start": 5.81,
+                    "end": 5.91,
+                    "word": " playing",
+                    "probability": 0.11712646484375
+                },
+                {
+                    "start": 5.91,
+                    "end": 5.95,
+                    "word": " for",
+                    "probability": 0.748046875
+                },
+                {
+                    "start": 5.95,
+                    "end": 6.13,
+                    "word": " the",
+                    "probability": 0.51025390625
+                },
+                {
+                    "start": 6.13,
+                    "end": 6.25,
+                    "word": " fun",
+                    "probability": 0.360595703125
+                }
+            ],
+            "temperature": 0.2
+        },
+        {
+            "id": 3,
+            "seek": 0,
+            "start": 7.11,
+            "end": 10.47,
+            "text": " Hamilton's gonna try again, this time on the inside and comes to the inside",
+            "tokens": [
+                50704,
+                18484,
+                311,
+                799,
+                853,
+                797,
+                11,
+                341,
+                565,
+                322,
+                264,
+                1854,
+                293,
+                1487,
+                281,
+                264,
+                1854,
+                50880
+            ],
+            "avg_logprob": -0.9305859151876198,
+            "compression_ratio": 1.5517241379310345,
+            "no_speech_prob": 0.0,
+            "words": [
+                {
+                    "start": 7.11,
+                    "end": 7.63,
+                    "word": " Hamilton's",
+                    "probability": 0.18668332695960999
+                },
+                {
+                    "start": 7.63,
+                    "end": 7.77,
+                    "word": " gonna",
+                    "probability": 0.73388671875
+                },
+                {
+                    "start": 7.77,
+                    "end": 8.07,
+                    "word": " try",
+                    "probability": 0.990234375
+                },
+                {
+                    "start": 8.07,
+                    "end": 8.35,
+                    "word": " again,",
+                    "probability": 0.9560546875
+                },
+                {
+                    "start": 8.49,
+                    "end": 8.61,
+                    "word": " this",
+                    "probability": 0.7392578125
+                },
+                {
+                    "start": 8.61,
+                    "end": 8.83,
+                    "word": " time",
+                    "probability": 0.9794921875
+                },
+                {
+                    "start": 8.83,
+                    "end": 8.99,
+                    "word": " on",
+                    "probability": 0.39111328125
+                },
+                {
+                    "start": 8.99,
+                    "end": 9.07,
+                    "word": " the",
+                    "probability": 0.96923828125
+                },
+                {
+                    "start": 9.07,
+                    "end": 9.47,
+                    "word": " inside",
+                    "probability": 0.91357421875
+                },
+                {
+                    "start": 9.47,
+                    "end": 9.75,
+                    "word": " and",
+                    "probability": 0.282958984375
+                },
+                {
+                    "start": 9.75,
+                    "end": 10.03,
+                    "word": " comes",
+                    "probability": 0.4287109375
+                },
+                {
+                    "start": 10.03,
+                    "end": 10.11,
+                    "word": " to",
+                    "probability": 0.38671875
+                },
+                {
+                    "start": 10.11,
+                    "end": 10.21,
+                    "word": " the",
+                    "probability": 0.708984375
+                },
+                {
+                    "start": 10.21,
+                    "end": 10.47,
+                    "word": " inside",
+                    "probability": 0.2413330078125
+                }
+            ],
+            "temperature": 0.2
+        },
+        {
+            "id": 4,
+            "seek": 0,
+            "start": 13.34,
+            "end": 15.54,
+            "text": " Nasty, a 51G",
+            "tokens": [
+                50880,
+                426,
+                9820,
+                11,
+                257,
+                18485,
+                38,
+                51018
+            ],
+            "avg_logprob": -0.9305859151876198,
+            "compression_ratio": 1.5517241379310345,
+            "no_speech_prob": 0.0,
+            "words": [
+                {
+                    "start": 13.34,
+                    "end": 13.86,
+                    "word": " Nasty,",
+                    "probability": 0.4883270263671875
+                },
+                {
+                    "start": 14.02,
+                    "end": 14.42,
+                    "word": " a",
+                    "probability": 0.178955078125
+                },
+                {
+                    "start": 14.42,
+                    "end": 15.54,
+                    "word": " 51G",
+                    "probability": 0.5321044921875
+                }
+            ],
+            "temperature": 0.2
+        }
+    ],
+    "language": "en"
+}

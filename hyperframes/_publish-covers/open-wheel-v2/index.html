@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cover — Open-Wheel Motorsport Price Comparison 3D</title>
+  <style>
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2c3036; }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 68% 42%, #444952 0%, #2d3138 52%, #1d2026 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Real 3D Pillar Lineup Frame shifted cleanly so ฿560M + F1 Pillar + all 7 cars sit inside 4:5 Safe Zone! */
+    #pillars-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+
+    #pillars-img {
+      position: absolute;
+      left: 96px;
+      top: 268px;
+      width: 1080px;
+      height: 1920px;
+      object-fit: contain;
+      transform: scale(0.76);
+      transform-origin: center top;
+      filter: contrast(1.06) saturate(1.08);
+      /* Feather edges smoothly into studio backdrop & mask original bottom watermark cleanly */
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 5%, rgba(0,0,0,1) 84%, rgba(0,0,0,0) 90%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 5%, rgba(0,0,0,1) 84%, rgba(0,0,0,0) 90%);
+    }
+
+    /* Subtle Editorial Studio Vignette for sharp left-column readability */
+    #studio-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(16, 18, 23, 0.72) 0%, rgba(16, 18, 23, 0.42) 44%, rgba(16, 18, 23, 0.00) 64%),
+        linear-gradient(180deg, rgba(14, 16, 20, 0.72) 0%, rgba(14, 16, 20, 0.00) 20%, rgba(14, 16, 20, 0.00) 80%, rgba(14, 16, 20, 0.88) 100%);
+      pointer-events: none;
+    }
+
+    /* Left-Aligned Swiss Magazine Stack strictly inside center 4:5 Safe Zone (y: 325..1060px) */
+    #editorial-left {
+      position: absolute;
+      left: 74px;
+      top: 332px;
+      width: 530px;
+      text-align: left;
+    }
+
+    #brand-top {
+      margin-bottom: 42px;
+    }
+
+    #brand-top img {
+      height: 44px;
+      width: auto;
+      display: block;
+      opacity: 0.94;
+      filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
+    }
+
+    .eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #ff3b52;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.90);
+    }
+
+    .headline {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 700;
+      font-size: 92px;
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.88),
+        0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .headline .gold {
+      color: #ffd866;
+      text-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.90),
+        0 0 36px rgba(255, 216, 102, 0.40);
+    }
+
+    .accent-bar {
+      width: 112px;
+      height: 5px;
+      margin: 28px 0 24px;
+      background: linear-gradient(90deg, #ff3b52 0%, #ffd866 100%);
+      border-radius: 3px;
+      box-shadow: 0 0 18px rgba(255, 59, 82, 0.45);
+    }
+
+    .sub-stat {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 32px;
+      line-height: 1.38;
+      color: rgba(242, 245, 252, 0.92);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    .sub-stat .price-hi {
+      color: #ffd866;
+      font-weight: 700;
+    }
+
+    .series-list {
+      margin-top: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: 0.16em;
+      color: rgba(215, 222, 236, 0.72);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="cover-open-wheel-v2" data-width="1080" data-height="1920" data-duration="0.2">
+    <div id="pillars-stage">
+      <img id="pillars-img" src="assets/ow_31.png" alt="Open-Wheel Motorsport 3D Price Comparison" />
+    </div>
+    <div id="studio-vignette"></div>
+
+    <div id="editorial-left">
+      <div id="brand-top">
+        <img src="assets/watermark-white.png" alt="Ackermann GARAGE" />
+      </div>
+      <div class="eyebrow">3D DATA COMPARISON</div>
+      <div class="headline">
+        รถแข่ง<br />
+        ล้อเปิด<br />
+        <span class="gold">แพงแค่ไหน?</span>
+      </div>
+      <div class="accent-bar"></div>
+      <div class="sub-stat">
+        เทียบราคา 7 ระดับ<br />
+        ฿350,000 → <span class="price-hi">฿560 ล้าน</span>
+      </div>
+      <div class="series-list">KART · F4 · F3 · F2 · FE · INDYCAR · F1</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Marc Márquez Farewell Tribute (2026 Valencia GP) — Ackermann GARAGE</title>
+  <script src="lib/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/fonts/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('assets/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050608;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050608;
+    }
+
+    /* Full-Screen Video Layers */
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity, transform;
+    }
+
+    .clip-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* Color Grades per Act */
+    .grade-honda video {
+      filter: saturate(0.50) contrast(1.16) brightness(0.84) hue-rotate(-8deg);
+    }
+
+    .grade-ducati video {
+      filter: saturate(1.20) contrast(1.10) brightness(0.98);
+    }
+
+    .grade-valencia video {
+      filter: saturate(0.96) contrast(1.06) brightness(0.95);
+    }
+
+    /* Split-Screen Container (ONLY active 46.10s -> 56.35s) */
+    #split-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      z-index: 20;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .split-half {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      height: 960px;
+      overflow: hidden;
+      background: #06070a;
+    }
+
+    #split-top {
+      top: 0;
+    }
+
+    #split-bottom {
+      top: 960px;
+    }
+
+    .split-clip {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 960px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .split-clip video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.97) contrast(1.06) brightness(0.96);
+    }
+
+    /* Soft dark seam shading around y=960 for crystal-clear bilingual sign translation */
+    #split-seam-glow {
+      position: absolute;
+      left: 0;
+      top: 820px;
+      width: 1080px;
+      height: 290px;
+      background: linear-gradient(
+        180deg,
+        rgba(4, 5, 8, 0) 0%,
+        rgba(4, 5, 8, 0.72) 42%,
+        rgba(4, 5, 8, 0.84) 50%,
+        rgba(4, 5, 8, 0.72) 58%,
+        rgba(4, 5, 8, 0) 100%
+      );
+      z-index: 26;
+      opacity: 0;
+    }
+
+    #split-divider {
+      position: absolute;
+      left: 0;
+      top: 958px;
+      width: 1080px;
+      height: 4px;
+      background: linear-gradient(90deg, rgba(255,60,82,0) 0%, #ff3b52 20%, #ffd866 50%, #ff3b52 80%, rgba(255,60,82,0) 100%);
+      box-shadow: 0 0 22px rgba(255, 62, 85, 0.75), 0 0 10px rgba(255, 216, 102, 0.65);
+      transform-origin: center center;
+      z-index: 35;
+    }
+
+    /* Subtle split-screen live reaction tag at lower-bottom above watermark */
+    .react-tag {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      bottom: 162px;
+      text-align: center;
+      z-index: 44;
+      opacity: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 22px rgba(0, 0, 0, 0.90);
+    }
+
+    .react-tag span {
+      color: #ffd866;
+      margin-left: 10px;
+    }
+
+    /* Bilingual Farewell Sign Subtitles (ONLY during split-screen sign moment!) */
+    .sign-sub {
+      position: absolute;
+      left: 72px;
+      width: 936px;
+      top: 892px;
+      z-index: 46;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sign-sub-en {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow:
+        0 3px 16px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 0.98),
+        0 0 26px rgba(255, 62, 85, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .sign-sub-th {
+      font-family: 'Kanit', sans-serif;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      color: #ffe28a;
+      line-height: 1.25;
+      text-shadow:
+        0 3px 18px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 0.98),
+        0 0 22px rgba(255, 198, 70, 0.30);
+    }
+
+    /* Global Cinematic Vignette & Atmospheric Grades */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 6, 12, 0.56) 0%, rgba(4, 6, 12, 0.04) 22%, rgba(4, 6, 12, 0.06) 64%, rgba(4, 6, 12, 0.78) 100%),
+        radial-gradient(ellipse at 50% 44%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.42) 100%);
+    }
+
+    /* Warm Ducati Crimson/Gold Ambient Wash during Act 2 */
+    #ducati-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 31;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 196, 60, 0.14) 0%, rgba(220, 28, 52, 0.09) 45%, rgba(0, 0, 0, 0) 75%);
+      mix-blend-mode: screen;
+    }
+
+    /* White Impact Flash at the Guitar Explosion Drop (23.75s) */
+    #impact-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 245, 224, 0.95) 0%, rgba(255, 70, 88, 0.55) 70%, rgba(255, 255, 255, 0.25) 100%);
+    }
+
+    /* Minimal Top Era Stamp (Subtle floating text, zero boxes) */
+    .era-stamp {
+      position: absolute;
+      top: 112px;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      z-index: 38;
+      opacity: 0;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(240, 244, 252, 0.78);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    .era-stamp .dot {
+      color: #ff3b52;
+      margin: 0 12px;
+    }
+
+    .era-stamp.gold .dot {
+      color: #ffd866;
+    }
+
+    /* Act 2 Guitar Drop Hero Title */
+    #ducati-hero-title {
+      position: absolute;
+      left: 80px;
+      width: 920px;
+      top: 1270px;
+      text-align: center;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #ducati-hero-title .eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: #ffd866;
+      margin-bottom: 14px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+    }
+
+    #ducati-hero-title .main {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 76px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.04;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.92), 0 0 38px rgba(255, 62, 85, 0.45);
+    }
+
+    #ducati-hero-title .main em {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      text-transform: none;
+      font-size: 86px;
+      color: #ffd866;
+      letter-spacing: 0;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.95), 0 0 34px rgba(255, 210, 82, 0.55);
+    }
+
+    /* Editorial Kinetic Lyrics (English ONLY during music chapters!) */
+    .lyric-stage {
+      position: absolute;
+      left: 72px;
+      width: 936px;
+      top: 1260px;
+      z-index: 40;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .lyric-stage.hero-high {
+      top: 1230px;
+    }
+
+    .lyric-stage.closing-pos {
+      top: 1215px;
+    }
+
+    .lyric-stage.leadin-pos {
+      top: 1030px;
+    }
+
+    .lyric-line {
+      display: block;
+      line-height: 1.24;
+      margin-bottom: 8px;
+    }
+
+    .w {
+      display: inline-block;
+      margin: 0 9px;
+      opacity: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f6f8fc;
+      text-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.95),
+        0 1px 4px rgba(0, 0, 0, 0.96);
+      will-change: transform, opacity, filter;
+    }
+
+    .w.soft {
+      font-weight: 600;
+      font-size: 50px;
+      color: rgba(242, 245, 252, 0.90);
+    }
+
+    .w.em-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 68px;
+      letter-spacing: 0.005em;
+      color: #ffffff;
+    }
+
+    .w.accent-crimson {
+      color: #ff455b;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.96),
+        0 0 32px rgba(255, 58, 84, 0.62);
+    }
+
+    .w.accent-gold {
+      color: #ffd866;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.96),
+        0 0 34px rgba(255, 212, 82, 0.60);
+    }
+
+    .w.accent-ice {
+      color: #cfe0ff;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.96),
+        0 0 28px rgba(130, 175, 255, 0.45);
+    }
+
+    .w.xl {
+      font-size: 74px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .w.em-xl {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 84px;
+    }
+
+    /* Final Closing Tribute Lockup */
+    #final-tribute {
+      position: absolute;
+      left: 72px;
+      width: 936px;
+      top: 1470px;
+      text-align: center;
+      z-index: 42;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #final-tribute .name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.96), 0 0 28px rgba(255, 60, 82, 0.45);
+    }
+
+    #final-tribute .name span {
+      color: #ff3b52;
+    }
+
+    #final-tribute .sub {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #ffd866;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.96);
+    }
+
+    /* Subtle Closing Fade to Black */
+    #end-fade {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    /* Official Ackermann GARAGE Watermark */
+    #watermark {
+      position: absolute;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%);
+      z-index: 60;
+      opacity: 0.74;
+      pointer-events: none;
+    }
+
+    #watermark img {
+      height: 46px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.90));
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="marc-marquez-farewell-2026" data-width="1080" data-height="1920" data-duration="62.2">
+
+    <!-- Master Audio: 3-Act Coldplay - Fix You (-14.0 LUFS, 0 clipping) -->
+    <audio id="aud-master" src="assets/audio/master-mix.mp3" data-start="0"></audio>
+
+    <!-- ACT 1: REPSOL HONDA CRASH ERA (0.00s -> 23.85s, Full-Screen 1080x1920) -->
+    <div id="clip-01" class="clip-layer grade-honda" style="z-index: 1;">
+      <video id="vid-01" src="assets/clips/m01_honda_mandalika.mp4" data-start="0.00" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-02" class="clip-layer grade-honda" style="z-index: 2;">
+      <video id="vid-02" src="assets/clips/m02_honda_sach_crash.mp4" data-start="7.75" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-03" class="clip-layer grade-honda" style="z-index: 3;">
+      <video id="vid-03" src="assets/clips/m03_honda_kneel.mp4" data-start="15.90" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 2: DUCATI RESURRECTION & 2026 10x WORLD CHAMPION (23.60s -> 41.80s, Full-Screen 1080x1920) -->
+    <div id="clip-04" class="clip-layer grade-ducati" style="z-index: 4;">
+      <video id="vid-04" src="assets/clips/m04_ducati_battle.mp4" data-start="23.60" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-05" class="clip-layer grade-ducati" style="z-index: 5;">
+      <video id="vid-05" src="assets/clips/m05_ducati_toss.mp4" data-start="28.05" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-06" class="clip-layer grade-ducati" style="z-index: 6;">
+      <video id="vid-06" src="assets/clips/m06_ducati_trophy.mp4" data-start="31.35" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 3A: VALENCIA GARAGE SIGN LEAD-IN (41.40s -> 46.30s, Full-Screen 1080x1920) -->
+    <div id="clip-07" class="clip-layer grade-valencia" style="z-index: 7;">
+      <video id="vid-07" src="assets/clips/m07_sign_leadin.mp4" data-start="41.40" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 3B: TOP/BOTTOM 50:50 SPLIT-SCREEN — ONLY DURING THE FAREWELL SIGN MOMENT (46.10s -> 56.35s) -->
+    <div id="split-stage">
+      <!-- TOP HALF (1080x960): Marc holds "THIS WILL BE MY LAST RACE IN MOTOGP" -> "WE MADE HISTORY" -->
+      <div id="split-top" class="split-half">
+        <div id="split-top-clip" class="split-clip" style="opacity: 1;">
+          <video id="vid-08-top" src="assets/clips/m08_top_last_race.mp4" data-start="46.10" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <!-- BOTTOM HALF (1080x960): Live Crowd & Fellow Rider Reactions -->
+      <div id="split-bottom" class="split-half">
+        <div id="bot-r1" class="split-clip" style="z-index: 1;">
+          <video id="vid-08-r1" src="assets/clips/m08_bot_r1_fans.mp4" data-start="46.10" muted playsinline preload="auto"></video>
+        </div>
+        <div id="bot-r2" class="split-clip" style="z-index: 2;">
+          <video id="vid-08-r2" src="assets/clips/m08_bot_r2_alex.mp4" data-start="48.30" muted playsinline preload="auto"></video>
+        </div>
+        <div id="bot-r3" class="split-clip" style="z-index: 3;">
+          <video id="vid-08-r3" src="assets/clips/m08_bot_r3_martin.mp4" data-start="50.80" muted playsinline preload="auto"></video>
+        </div>
+        <div id="bot-r4" class="split-clip" style="z-index: 4;">
+          <video id="vid-08-r4" src="assets/clips/m08_bot_r4_tears.mp4" data-start="53.35" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <div id="split-seam-glow"></div>
+    </div>
+
+    <!-- Split-Screen Foreground Overlay (above #vignette so divider, bilingual subtitles & tags shine crisp!) -->
+    <div id="split-overlay" style="position:absolute;inset:0;z-index:42;pointer-events:none;opacity:0;">
+      <div id="split-divider"></div>
+
+      <!-- English + Thai Subtitles ONLY for Marc's Farewell Signs -->
+      <div id="sign-sub-1" class="sign-sub">
+        <div class="sign-sub-en">“THIS WILL BE MY LAST RACE IN MOTOGP”</div>
+        <div class="sign-sub-th">นี่จะเป็นสนามสุดท้ายของผมใน MotoGP</div>
+      </div>
+      <div id="sign-sub-2" class="sign-sub">
+        <div class="sign-sub-en">“WE MADE HISTORY”</div>
+        <div class="sign-sub-th">เราได้สร้างประวัติศาสตร์ไว้ด้วยกัน</div>
+      </div>
+
+      <!-- Subtle Reaction Subject Tags -->
+      <div id="tag-r1" class="react-tag">VALENCIA GRANDSTAND <span>· FANS IN SHOCK</span></div>
+      <div id="tag-r2" class="react-tag">ÁLEX MÁRQUEZ <span>· #73</span></div>
+      <div id="tag-r3" class="react-tag">JORGE MARTÍN <span>· #89</span></div>
+      <div id="tag-r4" class="react-tag">VALENCIA <span>· TEARS &amp; APPLAUSE</span></div>
+    </div>
+
+    <!-- ACT 3C: FULL-SCREEN EMOTIONAL GOODBYE WAVE (56.10s -> 62.20s, Full-Screen 1080x1920) -->
+    <div id="clip-09a" class="clip-layer grade-valencia" style="z-index: 22;">
+      <video id="vid-09a" src="assets/clips/m09a_wiping_tears.mp4" data-start="56.10" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-09b" class="clip-layer grade-valencia" style="z-index: 23;">
+      <video id="vid-09b" src="assets/clips/m09b_kiss_wave.mp4" data-start="57.95" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- Atmospheric Overlays -->
+    <div id="vignette"></div>
+    <div id="ducati-glow"></div>
+    <div id="impact-flash"></div>
+
+    <!-- Subtle Floating Top Era Stamps -->
+    <div id="era-honda" class="era-stamp">REPSOL HONDA <span class="dot">•</span> 2022 – 2023</div>
+    <div id="era-ducati" class="era-stamp gold">DUCATI LENOVO <span class="dot">•</span> 10× WORLD CHAMPION</div>
+    <div id="era-valencia" class="era-stamp">VALENCIA GP <span class="dot">•</span> NOVEMBER 2026</div>
+
+    <!-- Act 2 Guitar Drop Hero Title (24.1s -> 27.9s) -->
+    <div id="ducati-hero-title">
+      <div class="eyebrow">BACK FROM THE ASHES · 2025 – 2026</div>
+      <div class="main">WORLD <em>Champion</em></div>
+    </div>
+
+    <!-- EDITORIAL KINETIC LYRICS (English ONLY during music sections, word-synced via Whisper!) -->
+    <!-- Phrase 1 (1.00s -> 6.80s) -->
+    <div id="lyr-1" class="lyric-stage">
+      <div class="lyric-line">
+        <span class="w soft" data-t="1.00">When</span>
+        <span class="w soft" data-t="1.75">you</span>
+        <span class="w" data-t="2.02">try</span>
+        <span class="w soft" data-t="2.56">your</span>
+        <span class="w" data-t="3.06">best</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w soft" data-t="3.58">but</span>
+        <span class="w soft" data-t="3.88">you</span>
+        <span class="w em-serif accent-ice" data-t="4.06">don't</span>
+        <span class="w em-serif accent-crimson" data-t="4.48">succeed</span>
+      </div>
+    </div>
+
+    <!-- Phrase 2 (8.08s -> 13.85s) -->
+    <div id="lyr-2" class="lyric-stage">
+      <div class="lyric-line">
+        <span class="w soft" data-t="8.08">When</span>
+        <span class="w soft" data-t="8.85">you</span>
+        <span class="w" data-t="9.12">get</span>
+        <span class="w soft" data-t="9.46">what</span>
+        <span class="w soft" data-t="9.84">you</span>
+        <span class="w" data-t="10.14">want</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w soft" data-t="10.74">but</span>
+        <span class="w" data-t="11.06">not</span>
+        <span class="w soft" data-t="11.38">what</span>
+        <span class="w soft" data-t="11.68">you</span>
+        <span class="w em-serif accent-crimson" data-t="12.04">need</span>
+      </div>
+    </div>
+
+    <!-- Phrase 3 (15.10s -> 20.65s) -->
+    <div id="lyr-3" class="lyric-stage">
+      <div class="lyric-line">
+        <span class="w soft" data-t="15.10">When</span>
+        <span class="w soft" data-t="15.90">you</span>
+        <span class="w" data-t="16.12">feel</span>
+        <span class="w soft" data-t="16.70">so</span>
+        <span class="w em-serif accent-ice" data-t="17.12">tired</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w soft" data-t="17.82">but</span>
+        <span class="w soft" data-t="18.16">you</span>
+        <span class="w" data-t="18.36">can't</span>
+        <span class="w em-serif accent-crimson" data-t="18.96">sleep</span>
+      </div>
+    </div>
+
+    <!-- Phrase 4 (21.70s -> 23.85s): Marc kneeling alone in Sachsenring gravel -->
+    <div id="lyr-4" class="lyric-stage">
+      <div class="lyric-line">
+        <span class="w xl" data-t="21.74">Stuck</span>
+        <span class="w soft" data-t="22.42">in</span>
+        <span class="w em-xl accent-crimson" data-t="22.86">reverse.</span>
+      </div>
+    </div>
+
+    <!-- Phrase 5 (28.22s -> 34.15s): Ducati team toss -> Gold confetti explosion! -->
+    <div id="lyr-5" class="lyric-stage hero-high">
+      <div class="lyric-line">
+        <span class="w xl accent-gold" data-t="28.22">TEARS</span>
+        <span class="w xl" data-t="29.80">STREAM</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w em-serif" data-t="31.20">down</span>
+        <span class="w em-serif" data-t="32.60">your</span>
+        <span class="w em-xl accent-gold" data-t="33.20">face</span>
+      </div>
+    </div>
+
+    <!-- Phrase 6 (34.62s -> 41.20s): Screaming with trophy -> kneeling hugging trophy crying -->
+    <div id="lyr-6" class="lyric-stage hero-high">
+      <div class="lyric-line">
+        <span class="w soft" data-t="34.62">When</span>
+        <span class="w soft" data-t="35.65">you</span>
+        <span class="w" data-t="36.22">lose</span>
+        <span class="w" data-t="36.84">something</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w soft" data-t="37.85">you</span>
+        <span class="w em-serif" data-t="38.42">cannot</span>
+        <span class="w em-xl accent-gold" data-t="39.42">replace</span>
+      </div>
+    </div>
+
+    <!-- Phrase 7 (41.66s -> 46.05s): Full-screen Valencia garage lead-in above cardboard sign -->
+    <div id="lyr-7" class="lyric-stage leadin-pos">
+      <div class="lyric-line">
+        <span class="w em-serif accent-gold" data-t="41.66">Lights</span>
+        <span class="w soft" data-t="43.10">will</span>
+        <span class="w" data-t="43.80">guide</span>
+        <span class="w soft" data-t="44.55">you</span>
+        <span class="w em-serif accent-gold" data-t="45.05">home</span>
+      </div>
+    </div>
+
+    <!-- Phrase 8 (56.25s -> 61.90s): Full-screen tearful kiss & goodbye wave -->
+    <div id="lyr-8" class="lyric-stage closing-pos">
+      <div class="lyric-line">
+        <span class="w soft" data-t="56.25">And</span>
+        <span class="w soft" data-t="56.75">I</span>
+        <span class="w soft" data-t="57.25">will</span>
+        <span class="w" data-t="57.85">try</span>
+      </div>
+      <div class="lyric-line">
+        <span class="w em-serif" data-t="59.05">to</span>
+        <span class="w em-xl accent-gold" data-t="59.65">fix</span>
+        <span class="w em-xl accent-crimson" data-t="60.35">you</span>
+      </div>
+    </div>
+
+    <!-- Closing Tribute Lockup -->
+    <div id="final-tribute">
+      <div class="name">GRACIAS MARC <span>· #93</span></div>
+      <div class="sub">10× WORLD CHAMPION · 2008 – 2026</div>
+    </div>
+
+    <!-- Soft End Fade -->
+    <div id="end-fade"></div>
+
+    <!-- Official Ackermann GARAGE Watermark -->
+    <div id="watermark">
+      <img src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DURATION = 62.2;
+      const master = gsap.timeline({ paused: true });
+
+      // Ensure timeline spans exact full duration
+      master.set('#root', { opacity: 1 }, 0);
+      master.to({}, { duration: DURATION }, 0);
+
+      // Helper: Full-screen video clip dissolve + gentle slow cinematic zoom
+      function placeClip(id, start, end, fadeIn, fadeOut, scaleFrom, scaleTo) {
+        const el = document.querySelector(id);
+        const vid = el.querySelector('video');
+        if (fadeIn > 0) {
+          master.fromTo(el, { opacity: 0 }, { opacity: 1, duration: fadeIn, ease: 'power1.inOut' }, start);
+        } else {
+          master.set(el, { opacity: 1 }, start);
+        }
+        master.fromTo(
+          vid,
+          { scale: scaleFrom },
+          { scale: scaleTo, duration: end - start, ease: 'none' },
+          start
+        );
+        if (fadeOut > 0) {
+          master.to(el, { opacity: 0, duration: fadeOut, ease: 'power1.inOut' }, end - fadeOut);
+        }
+      }
+
+      // --- ACT 1: REPSOL HONDA CRASHES (Full-Screen 1080x1920) ---
+      placeClip('#clip-01', 0.00, 8.05, 0.55, 0.35, 1.03, 1.09);
+      placeClip('#clip-02', 7.75, 16.20, 0.35, 0.35, 1.00, 1.06);
+      placeClip('#clip-03', 15.90, 23.85, 0.35, 0.25, 1.02, 1.08);
+
+      // Era stamp: Repsol Honda
+      master.fromTo('#era-honda', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 0.6);
+      master.to('#era-honda', { opacity: 0, duration: 0.6, ease: 'power2.in' }, 22.8);
+
+      // --- ACT 2: DUCATI RESURRECTION & 2026 WORLD CHAMPION (Full-Screen 1080x1920) ---
+      // White/crimson cinematic flash hit right on the Fix You electric guitar explosion!
+      master.fromTo('#impact-flash', { opacity: 0 }, { opacity: 0.85, duration: 0.14, ease: 'power2.in' }, 23.62);
+      master.to('#impact-flash', { opacity: 0, duration: 0.85, ease: 'power3.out' }, 23.76);
+
+      // Warm Ducati golden-crimson glow throughout Act 2
+      master.to('#ducati-glow', { opacity: 1, duration: 0.7, ease: 'power2.out' }, 23.75);
+      master.to('#ducati-glow', { opacity: 0, duration: 1.0, ease: 'power2.inOut' }, 41.00);
+
+      placeClip('#clip-04', 23.60, 28.30, 0.18, 0.30, 1.08, 1.01);
+      placeClip('#clip-05', 28.05, 31.65, 0.28, 0.30, 1.02, 1.08);
+      placeClip('#clip-06', 31.35, 41.80, 0.35, 0.45, 1.01, 1.07);
+
+      // Era stamp: Ducati Lenovo 10x World Champion
+      master.fromTo('#era-ducati', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 24.0);
+      master.to('#era-ducati', { opacity: 0, duration: 0.7, ease: 'power2.in' }, 40.9);
+
+      // Hero Drop Title during guitar explosion (24.0s -> 27.9s)
+      master.fromTo(
+        '#ducati-hero-title',
+        { opacity: 0, y: 36, scale: 0.94, filter: 'blur(8px)' },
+        { opacity: 1, y: 0, scale: 1.0, filter: 'blur(0px)', duration: 0.65, ease: 'power3.out' },
+        24.00
+      );
+      master.to(
+        '#ducati-hero-title',
+        { opacity: 0, y: -18, filter: 'blur(6px)', duration: 0.48, ease: 'power2.in' },
+        27.45
+      );
+
+      // --- ACT 3A: VALENCIA GARAGE SIGN LEAD-IN (Full-Screen 1080x1920) ---
+      placeClip('#clip-07', 41.40, 46.30, 0.45, 0.25, 1.02, 1.06);
+
+      master.fromTo('#era-valencia', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 41.8);
+      master.to('#era-valencia', { opacity: 0, duration: 0.45, ease: 'power2.in' }, 45.75);
+
+      // --- ACT 3B: TOP/BOTTOM 50:50 SPLIT-SCREEN (ONLY 46.10s -> 56.35s) ---
+      // Smooth stage reveal: top frame settles seamlessly from full-screen, bottom frame glides up!
+      master.set('#split-divider', { scaleX: 0 }, 0);
+      master.fromTo('#split-stage', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 46.10);
+      master.fromTo('#split-overlay', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 46.10);
+      master.fromTo(
+        '#split-bottom',
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.out' },
+        46.12
+      );
+      master.to('#split-seam-glow', { opacity: 1, duration: 0.5, ease: 'power2.out' }, 46.20);
+      master.fromTo('#split-divider', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.out' }, 46.18);
+
+      // Subtle motion on Top Half (Marc holding farewell signs)
+      master.fromTo('#vid-08-top', { scale: 1.01 }, { scale: 1.05, duration: 10.25, ease: 'none' }, 46.10);
+
+      // Bottom Half: 4 live reaction takes seamlessly crossfaded
+      function placeSplitBot(clipId, tagId, start, end, fadeIn, fadeOut) {
+        const el = document.querySelector(clipId);
+        const vid = el.querySelector('video');
+        const tag = document.querySelector(tagId);
+        if (fadeIn > 0) {
+          master.fromTo(el, { opacity: 0 }, { opacity: 1, duration: fadeIn, ease: 'power1.inOut' }, start);
+        } else {
+          master.set(el, { opacity: 1 }, start);
+        }
+        master.fromTo(vid, { scale: 1.01 }, { scale: 1.06, duration: end - start, ease: 'none' }, start);
+        if (fadeOut > 0) {
+          master.to(el, { opacity: 0, duration: fadeOut, ease: 'power1.inOut' }, end - fadeOut);
+        }
+        master.fromTo(tag, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, start + 0.12);
+        master.to(tag, { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' }, end - 0.32);
+      }
+
+      placeSplitBot('#bot-r1', '#tag-r1', 46.10, 48.55, 0.00, 0.25);
+      placeSplitBot('#bot-r2', '#tag-r2', 48.30, 51.05, 0.25, 0.25);
+      placeSplitBot('#bot-r3', '#tag-r3', 50.80, 53.55, 0.25, 0.25);
+      placeSplitBot('#bot-r4', '#tag-r4', 53.35, 56.30, 0.25, 0.25);
+
+      // Bilingual Farewell Sign Subtitles (English + Thai ONLY on Marc's sign reveal!)
+      master.fromTo(
+        '#sign-sub-1',
+        { opacity: 0, y: 18, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.50, ease: 'power3.out' },
+        46.50
+      );
+      master.to(
+        '#sign-sub-1',
+        { opacity: 0, y: -12, filter: 'blur(5px)', duration: 0.38, ease: 'power2.in' },
+        52.45
+      );
+
+      master.fromTo(
+        '#sign-sub-2',
+        { opacity: 0, y: 18, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.48, ease: 'power3.out' },
+        52.95
+      );
+      master.to(
+        '#sign-sub-2',
+        { opacity: 0, y: -12, filter: 'blur(5px)', duration: 0.35, ease: 'power2.in' },
+        55.85
+      );
+
+      // Clean exit of split-screen back to full-screen
+      master.to('#split-divider', { scaleX: 0, duration: 0.35, ease: 'power2.in' }, 55.95);
+      master.to('#split-overlay', { opacity: 0, duration: 0.35, ease: 'power2.in' }, 55.98);
+      master.to('#split-stage', { opacity: 0, duration: 0.40, ease: 'power2.inOut' }, 56.00);
+
+      // --- ACT 3C: FULL-SCREEN EMOTIONAL GOODBYE WAVE (56.10s -> 62.20s) ---
+      placeClip('#clip-09a', 56.10, 58.25, 0.35, 0.30, 1.02, 1.06);
+      placeClip('#clip-09b', 57.95, 62.20, 0.30, 0.00, 1.01, 1.08);
+
+      // Closing Tribute Lockup
+      master.fromTo(
+        '#final-tribute',
+        { opacity: 0, y: 24, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out' },
+        58.15
+      );
+
+      // Gentle closing cinema fade out
+      master.to('#end-fade', { opacity: 1, duration: 0.85, ease: 'power2.inOut' }, 61.35);
+
+      // --- EDITORIAL KINETIC LYRICS ENGINE (Word-by-word Whisper Sync!) ---
+      function animateLyricBlock(blockId, startTime, exitTime) {
+        const block = document.querySelector(blockId);
+        const words = block.querySelectorAll('.w');
+        const exitStart = exitTime - 0.55;
+        const floatDur = Math.max(0.2, exitStart - startTime - 0.02);
+
+        // Activate stage & gentle continuous upward float (ends strictly before exit tween!)
+        master.set(block, { opacity: 1 }, startTime - 0.10);
+        master.fromTo(
+          block,
+          { y: 14 },
+          { y: -12, duration: floatDur, ease: 'none' },
+          startTime
+        );
+
+        words.forEach((word) => {
+          const wt = parseFloat(word.getAttribute('data-t'));
+          master.fromTo(
+            word,
+            { opacity: 0, y: 26, scale: 0.94, filter: 'blur(8px)' },
+            { opacity: 1, y: 0, scale: 1.0, filter: 'blur(0px)', duration: 0.44, ease: 'power3.out' },
+            wt
+          );
+        });
+
+        // Silky phrase exit
+        master.to(
+          block,
+          { opacity: 0, y: -32, filter: 'blur(6px)', duration: 0.55, ease: 'power2.in' },
+          exitStart
+        );
+      }
+
+      animateLyricBlock('#lyr-1', 1.00, 7.10);
+      animateLyricBlock('#lyr-2', 8.08, 14.10);
+      animateLyricBlock('#lyr-3', 15.10, 20.90);
+      animateLyricBlock('#lyr-4', 21.74, 23.90);
+      animateLyricBlock('#lyr-5', 28.22, 34.35);
+      animateLyricBlock('#lyr-6', 34.62, 41.30);
+      animateLyricBlock('#lyr-7', 41.66, 46.15);
+      animateLyricBlock('#lyr-8', 56.25, 61.95);
+
+      // Register deterministic timeline for HyperFrames (keyed by data-composition-id)
+      window.__timelines = window.__timelines || {};
+      window.__timelines['marc-marquez-farewell-2026'] = master;
+      window.addEventListener('hf-seek', (e) => {
+        const t = e.detail && typeof e.detail.time === 'number' ? e.detail.time : 0;
+        master.time(Math.max(0, Math.min(DURATION, t)), false);
+      });
+      master.time(0, false);
+    })();
+  </script>
+</body>
+</html>
