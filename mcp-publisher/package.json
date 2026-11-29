@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "auth:youtube": "node src/auth-youtube.js",
     "auth:tiktok": "node src/auth-tiktok.js",
+    "demo:ui": "node src/demo-ui.js",
     "test:dry-run": "node src/test-dry-run.js"
   },
   "dependencies": {
