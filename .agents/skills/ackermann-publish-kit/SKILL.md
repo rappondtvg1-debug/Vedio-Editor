@@ -71,8 +71,8 @@ Save a clean UTF-8 Markdown file at `Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption
 
 ---
 
-## 1. YouTube Shorts Title (≤ 70 ตัวอักษร)
-<Punchy high-CTR Thai + English title with 1 subtle emoji max>
+## 1. YouTube Shorts Title (≤ 70 ตัวอักษร · ห้ามใส่อิโมจิเด็ดขาด)
+<Punchy high-CTR Thai + English title with ZERO emojis — clean editorial text only>
 
 ---
 
@@ -92,6 +92,7 @@ Save a clean UTF-8 Markdown file at `Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption
 ```
 
 ### Copywriting Rules
+- **ZERO Emojis in Titles (Mandatory)**: Never put ANY emoji inside video titles (YouTube Shorts Title, cover display headlines, or filenames). Keep titles clean editorial text. Subtle emojis (1–2 max) remain allowed inside TikTok/Reels Caption body & Pinned Comments.
 - **100% Factually Accurate**: Match exact years, teams, positions, and quotes shown in the video (e.g., Repsol Honda → Ducati Lenovo 2025–2026 10× World Champion → Valencia 2026 farewell; Max P17 → P1 Interlagos 2024).
 - **Natural Thai Motorsport Voice**: Sounds like a genuine motorsport storyteller & enthusiast — emotional, respectful, punchy, never stiff robotic translation or clickbait spam.
 - **Hashtag Balance (8–12 tags)**: Always start with `#AckermannGarage`, followed by 3–4 global English tags (`#MotoGP`, `#MarcMarquez`, `#F1`, `#Motorsport`, etc.) + 3–5 high-search Thai motorsport tags (`#โมโตจีพี`, `#เอฟวัน`, `#แข่งรถ`, `#เรื่องเล่ามอเตอร์สปอร์ต`, etc.).

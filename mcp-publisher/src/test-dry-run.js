@@ -24,12 +24,13 @@ async function run() {
   const kitsRes = await client.callTool({ name: 'list_publish_kits', arguments: {} });
   console.log(kitsRes.content[0].text);
 
-  console.log('\n=== 3. DRY-RUN publish_youtube_short (Marc v2 59.4s) ===');
+  console.log('\n=== 3. DRY-RUN publish_youtube_short (Marc v2 59.4s, clean no-emoji title) ===');
   const ytRes = await client.callTool({
     name: 'publish_youtube_short',
     arguments: {
       folder_name: '2026-11-30_marc-marquez-farewell-2026',
       version: 'v2',
+      title_override: 'ปิดตำนาน #93! ป้ายอำลาช็อกโลกของ Marc Márquez ที่ Valencia 2026',
       privacy_status: 'private',
       publish_at: '2026-11-30T19:00:00+07:00',
       dry_run: true,
@@ -59,12 +60,24 @@ async function run() {
   });
   console.log('isError:', v1Block.isError, '\n', v1Block.content[0].text);
 
-  console.log('\n=== 6. GUARDRAIL TEST: Rejecting dry_run=false without confirm_token ===');
+  console.log('\n=== 6. GUARDRAIL TEST: Blocking Emoji in Video Title ===');
+  const emojiBlock = await client.callTool({
+    name: 'publish_youtube_short',
+    arguments: {
+      folder_name: '2026-11-30_marc-marquez-farewell-2026',
+      version: 'v2',
+      dry_run: true,
+    },
+  });
+  console.log('isError:', emojiBlock.isError, '\n', emojiBlock.content[0].text);
+
+  console.log('\n=== 7. GUARDRAIL TEST: Rejecting dry_run=false without confirm_token ===');
   const noTok = await client.callTool({
     name: 'publish_youtube_short',
     arguments: {
       folder_name: '2026-11-30_marc-marquez-farewell-2026',
       version: 'v2',
+      title_override: 'ปิดตำนาน #93! ป้ายอำลาช็อกโลกของ Marc Márquez ที่ Valencia 2026',
       dry_run: false,
     },
   });

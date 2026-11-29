@@ -40,8 +40,8 @@ Every finalized video export inside `Exports/YYYY-MM-DD_<slug>/<slug>-vX.mp4` MU
   - Visual Style: **Cinematic Magazine Poster** — built from razor-sharp **real hero frame(s)** extracted from clean source footage (never AI-distorted real driver faces), graded with rich film-poster lighting & gradients, big impactful **Thai display headline** (`Kanit Bold` / `Black`) paired with sleek small **English editorial subline** (`Montserrat` / `Playfair Display Italic`), and verbatim `Ackermann GARAGE` watermark.
   - Visual QA: Always inspect both the full `9:16` cover PNG and its simulated `4:5` center crop before delivery.
 - **Caption & `#Hashtags` (`Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption.md` + pasted directly in final reply)**:
-  - **YouTube Shorts Title**: High-CTR Thai/English title (`≤ 70` chars).
-  - **TikTok / IG Reels / FB Reels Caption**: Emotional Thai storytelling structure — punchy 1st-line Hook + 2–3 line micro-story arc + comment-sparking question.
+  - **YouTube Shorts Title (NO EMOJIS)**: High-CTR Thai/English title (`≤ 70` chars) with **strictly ZERO emojis** (clean, editorial motorsport naming; enforced programmatically by `ackermann-publisher` MCP).
+  - **TikTok / IG Reels / FB Reels Caption**: Emotional Thai storytelling structure — punchy 1st-line Hook + 2–3 line micro-story arc + comment-sparking question (1–2 subtle emojis allowed in body text).
   - **Hashtags**: 8–12 curated Thai + English motorsport hashtags, always including `#AckermannGarage`.
   - **Pinned Comment Idea**: 1 concise conversation starter.
 

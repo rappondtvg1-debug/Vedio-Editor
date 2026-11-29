@@ -8,6 +8,8 @@ import {
   loadPublishKit,
   computeConfirmToken,
   getExportsDir,
+  hasEmoji,
+  stripEmojis,
 } from './publish-kit.js';
 import { getYouTubeAuthStatus, uploadYouTubeShort } from './youtube.js';
 import { getTikTokAuthStatus, uploadTikTokInboxDraft } from './tiktok.js';
@@ -143,6 +145,18 @@ server.tool(
       }
 
       const finalTitle = (title_override || kit.metadata.youtubeTitle || kit.stem).trim();
+      if (hasEmoji(finalTitle)) {
+        return jsonResult(
+          {
+            ok: false,
+            blockedReason: 'Video title failed Ackermann No-Emoji Title rule (AGENTS.md Section 1.5).',
+            rejectedTitle: finalTitle,
+            suggestedCleanTitle: stripEmojis(finalTitle),
+            hint: 'Remove all emojis from the title or pass title_override with the clean text.',
+          },
+          true
+        );
+      }
       const finalDescription = kit.metadata.caption || finalTitle;
       const expectedToken = computeConfirmToken({
         platform: 'youtube',

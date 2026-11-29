@@ -208,6 +208,23 @@ export function loadPublishKit(folderName, version = null) {
 }
 
 /**
+ * Enforce Ackermann workspace rule: Video titles MUST NOT contain any emojis.
+ */
+const EMOJI_TEST_REGEX = /[\p{Extended_Pictographic}\uFE0F\u200D]/u;
+const EMOJI_STRIP_REGEX = /[\p{Extended_Pictographic}\uFE0F\u200D]/gu;
+
+export function hasEmoji(text) {
+  return Boolean(text && EMOJI_TEST_REGEX.test(text));
+}
+
+export function stripEmojis(text) {
+  return String(text || '')
+    .replace(EMOJI_STRIP_REGEX, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/**
  * Deterministic short-lived confirmation token bound to exact publish parameters
  * so an AI Agent CANNOT fire a real upload without first previewing and getting user approval.
  */
