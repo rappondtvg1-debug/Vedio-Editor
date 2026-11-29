@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-11-29T20:29:49+07:00",
+  "updatedAt": "2026-11-29T20:35:26+07:00",
   "items": [
     {
       "day": 1,
@@ -22,7 +22,7 @@
         "act2": "Silverstone 2024 ท่ามกลางฝนตกสลับแห้ง การเรียกเข้าพิตเปลี่ยนยางสลิกเป๊ะทุกจังหวะพาเขาต้านทาน Max Verstappen ช่วงท้าย",
         "act3": "เข้าเส้นชัยคว้าแชมป์สนามเดียวครบ 9 สมัยทำลายสถิติตลอดกาล พร้อมเสียงวิทยุสะอื้น I can't stop crying ท่ามกลางแฟนอังกฤษ"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -43,7 +43,7 @@
         "act2": "รถ F1 ทำเวลา ~2.6 วินาที ก่อนโดน Formula E Gen3 Evo แซงขาดที่ 1.86 วินาทีด้วยแรงบิดไฟฟ้าและระบบ AWD",
         "act3": "ดึงกล้องกว้างเฉลยจ้าวอัตราเร่ง Top Fuel 0.8 วินาที สรุปจุดแข็งแรงบิดออกตัวไฟฟ้า vs ความเร็วปลาย F1"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -64,7 +64,7 @@
         "act2": "เจาะวิศวกรรม Halo แหวกเหล็กกั้น ชุดกันไฟ FIA และถังคาร์บอนยื้อชีวิตไว้ครบ 27 วินาที",
         "act3": "Grosjean ตะเกียกตะกายข้ามรั้วไฟรอดปาฏิหาริย์ บาดเจ็บแค่แผลไฟลวกที่มือและข้อเท้า"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -85,7 +85,7 @@
         "act2": "ทีม Frikadelli ส่ง Ferrari 296 GT3 เบอร์ 30 สู้เดือดตลอด 24 ชม. วิ่งสปีดโหดฝ่ารถกว่า 130 คันแบบไร้ปัญหา",
         "act3": "เข้าเส้นชัยคว้าแชมป์โอเวอร์ออลแรกในประวัติศาสตร์ให้ Ferrari พร้อมทุบสถิติระยะทางสูงสุดตลอดกาล 162 รอบ (4,085 กม.)"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -106,7 +106,7 @@
         "act2": "เทียบแรงเหยียบเบรก 100+ กก. ต่อโค้ง อุณหภูมิค็อกพิต 60 องศา และหัวใจเต้น 170 bpm",
         "act3": "ปิดด้วยภาพชั่งน้ำหนักหลังเรซสิงคโปร์และกาตาร์ พิสูจน์ว่านักขับ F1 คือนักกีฬาระดับซูเปอร์ฮิวแมน"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -127,7 +127,7 @@
         "act2": "ฤดูกาล 2024 เขาแลกหมัดกับ Pecco Bagnaia ทุกสนามทั้ง Sprint และ Main Race แบบแต้มต่อแต้มจนถึงบาร์เซโลนา",
         "act3": "คว้าแชมป์โลก MotoGP 2024 ด้วยคะแนน 508-498 เป็นนักบิดทีมอิสระ (Pramac) คนแรกในยุค MotoGP ที่ครองบัลลังก์"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -148,7 +148,7 @@
         "act2": "พุ่งทะยานสู่สนามเอ็นดูรานซ์ Le Mans (13.63 กม.) และ Nurburgring Nordschleife (20.83 กม. / 24h 25.38 กม.)",
         "act3": "ดึงกล้องกว้างปิดท้ายจ้าวความยาวตลอดกาล Isle of Man TT ระยะทางโหด 60.72 กม. ต่อรอบ"
       },
-      "status": "calendar_approved",
+      "status": "scripted",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
