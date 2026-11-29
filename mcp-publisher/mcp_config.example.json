@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ackermann-publisher": {
+      "command": "node",
+      "args": [
+        "F:/AI/ackermann-creator/mcp-publisher/src/server.js"
+      ],
+      "env": {
+        "ACKERMANN_WORKSPACE": "F:\\AI\\ackermann-creator"
+      }
+    }
+  }
+}

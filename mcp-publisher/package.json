@@ -1,0 +1,19 @@
+{
+  "name": "ackermann-mcp-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Policy-compliant Local MCP Server for Ackermann GARAGE — YouTube Shorts (Data API v3) & TikTok Inbox Drafts (Content Posting API v2) with Human-in-the-Loop confirmation guards.",
+  "scripts": {
+    "start": "node src/server.js",
+    "auth:youtube": "node src/auth-youtube.js",
+    "auth:tiktok": "node src/auth-tiktok.js",
+    "test:dry-run": "node src/test-dry-run.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "dotenv": "^16.4.7",
+    "googleapis": "^148.0.0",
+    "zod": "^3.24.2"
+  }
+}

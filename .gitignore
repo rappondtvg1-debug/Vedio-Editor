@@ -3,6 +3,14 @@ node_modules/
 .venv/
 __pycache__/
 *.pyc
+.env
+.env.*
+!.env.example
+
+# MCP Publisher OAuth secrets & runtime tokens (NEVER commit!)
+mcp-publisher/tokens/
+*client_secret*.json
+*.secret.json
 
 # Build & temporary render outputs
 dist/
