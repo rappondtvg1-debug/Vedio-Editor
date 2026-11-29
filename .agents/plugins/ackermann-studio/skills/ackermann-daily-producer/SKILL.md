@@ -5,7 +5,7 @@ description: Runbook for the automated Rolling D-1 daily video production pipeli
 
 # Ackermann Daily Rolling D-1 Producer Runbook
 
-This runbook governs the **daily automated production cycle** ("ตัดของวันนี้เพื่อลงพรุ่งนี้") triggered every evening at **19:30 Asia/Bangkok** (or manually when the owner says `"เลขา ทำคลิปวันพรุ่งนี้"`).
+This runbook governs the **daily automated production cycle** ("ตัดของวันนี้เพื่อลงพรุ่งนี้") triggered every evening at **19:30 and 21:30 Asia/Bangkok** (idempotent 2-shot safety net — if 19:30 already ran or is rendering, 21:30 exits cleanly; if the PC booted after 19:30, 21:30 catches the slot automatically) or manually when the owner tells คุณ Acker `"คุณ Acker ทำคลิปวันพรุ่งนี้"`.
 
 ## Strict Safety Invariant
 > **NEVER call `ackermann-publisher` MCP tools during this runbook.** Automated daily runs MUST stop cleanly at `ready_for_review` and wait for explicit owner `"ยืนยัน"` in an interactive review turn.
@@ -18,20 +18,22 @@ Run:
 node scripts/studio-queue.mjs next-d1 --json
 ```
 Inspect the returned JSON:
-- **`action: "already_done"`** (slot is already `ready_for_review`, `approved_to_publish`, or `published`): Report concisely that tomorrow's video is already ready/published, link to its `Exports/` folder, and **STOP** without re-rendering.
+- **`action: "already_done"`** (slot is already `ready_for_review`, `approved_to_publish`, or `published`, OR a standalone `Exports/<targetDate>_*` folder exists): Report concisely as **คุณ Acker** that tomorrow's video is already ready/published and **STOP** without re-rendering.
+- **`action: "already_in_progress"`** (slot is currently `producing` from the 19:30 trigger): Report concisely and **STOP** immediately to avoid RTX 3070 Ti GPU contention.
 - **`action: "needs_calendar_approval"`** (slot is still `planned` or no active calendar covers `D+1`): Report clearly to the owner which calendar/day needs approval and **STOP** — never invent or edit an unapproved topic.
 - **`action: "produce"`**: Proceed to Step 2 with the exact `folderName`, `publishDate`, `slug`, `style`, and `title`.
 
-### Step 2 — Ensure Detailed Production Script Exists (Agent 2)
+### Step 2 — Ensure Detailed Production Script Exists (Agent 2 — Autonomous Once Calendar Approved)
 Check if `Briefs/<folderName>/script.md` exists:
-- If missing (status is `calendar_approved`):
+- Per owner preference, once the monthly calendar is approved, **do NOT pause for script approval** — proceed directly to production so the owner reviews the finished MP4 + Cover in a single evening stop.
+- If `script.md` is missing (status is `calendar_approved`):
   - Delegate to **Agent 2 (`ackermann-strategist`)** to read `Memory/creator-preferences.md` + `Briefs/calendar-<id>.json` and generate `Briefs/<folderName>/script.md` with verified motorsport facts, 3-act timestamped beats (`≤ 58s`), footage/audio search leads, no-emoji Title, Caption, Hashtags, and Cover headline brief.
   - Mark status `scripted`:
     ```powershell
     node scripts/studio-queue.mjs set-status "<folderName>" scripted
     ```
 
-### Step 3 — Produce 60fps Video + Safe-Zone QA + Publish Kit (Agent 3)
+### Step 3 — Produce 60fps Video + Safe-Zone QA + Publish Kit (Agent 3 + Auto-Swap Fallback)
 1. Mark status `producing`:
    ```powershell
    node scripts/studio-queue.mjs set-status "<folderName>" producing
@@ -40,8 +42,13 @@ Check if `Briefs/<folderName>/script.md` exists:
    - Assigned brief path: `F:\AI\ackermann-creator\Briefs\<folderName>\script.md`
    - Preferences path: `F:\AI\ackermann-creator\Memory\creator-preferences.md`
    - Hard constraints: `AGENTS.md` (≤ 59.5s, 60fps CRF 16, `--workers 3`, `$env:PRODUCER_PLAYER_READY_TIMEOUT_MS = "120000"`, `-14 LUFS`, `Ackermann GARAGE` watermark at `top: 258px`, mandatory `universal-safe-zone-1080x1920.png` overlay QA, 9:16 + 4:5 Cover PNG, no-emoji Title in `caption.md`).
-3. If Agent 3 encounters an unrecoverable blocker (e.g., unavailable source clips, blocked URL, repeated render error):
-   - Mark `blocked_needs_owner` with the exact error reason and present concrete options (provide clip URL / swap day with another slot).
+3. **AUTO-SWAP FALLBACK (Owner Approved 2026-11-29)**:
+   - If Agent 3 hits an unrecoverable source footage or free `.glb` 3D-model blocker on `<targetDate>`, do **NOT** compromise visual quality with ugly placeholders AND do **NOT** leave the evening empty!
+   - Pick the next approved future day in the same calendar whose assets are cleanly obtainable, execute:
+     ```powershell
+     node scripts/studio-queue.mjs swap-dates "<targetDate>" "<nextReadyDate>" --reason "<exact asset blocker>"
+     ```
+   - Ensure the newly promoted slot has `script.md`, run Agent 3 to produce it cleanly at full `AGENTS.md` quality, and clearly report the automatic date swap in the Owner Review Summary (try at most 2 swaps before falling back to `blocked_needs_owner`).
 
 ### Step 4 — Final Verification & Pause for Owner Review
 1. Confirm files exist in `Exports/<folderName>/`:

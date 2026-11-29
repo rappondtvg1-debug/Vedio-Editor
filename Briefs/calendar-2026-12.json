@@ -2,10 +2,10 @@
   "calendarId": "2026-12",
   "timezone": "Asia/Bangkok",
   "defaultPublishTime": "18:30:00+07:00",
-  "dailyEditTriggerTime": "19:30",
-  "status": "pending_owner_approval",
+  "dailyEditTriggerTime": "19:30 / 21:30",
+  "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-11-29T20:04:00+07:00",
+  "updatedAt": "2026-11-29T20:29:49+07:00",
   "items": [
     {
       "day": 1,
@@ -22,7 +22,7 @@
         "act2": "Silverstone 2024 ท่ามกลางฝนตกสลับแห้ง การเรียกเข้าพิตเปลี่ยนยางสลิกเป๊ะทุกจังหวะพาเขาต้านทาน Max Verstappen ช่วงท้าย",
         "act3": "เข้าเส้นชัยคว้าแชมป์สนามเดียวครบ 9 สมัยทำลายสถิติตลอดกาล พร้อมเสียงวิทยุสะอื้น I can't stop crying ท่ามกลางแฟนอังกฤษ"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -43,7 +43,7 @@
         "act2": "รถ F1 ทำเวลา ~2.6 วินาที ก่อนโดน Formula E Gen3 Evo แซงขาดที่ 1.86 วินาทีด้วยแรงบิดไฟฟ้าและระบบ AWD",
         "act3": "ดึงกล้องกว้างเฉลยจ้าวอัตราเร่ง Top Fuel 0.8 วินาที สรุปจุดแข็งแรงบิดออกตัวไฟฟ้า vs ความเร็วปลาย F1"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -64,7 +64,7 @@
         "act2": "เจาะวิศวกรรม Halo แหวกเหล็กกั้น ชุดกันไฟ FIA และถังคาร์บอนยื้อชีวิตไว้ครบ 27 วินาที",
         "act3": "Grosjean ตะเกียกตะกายข้ามรั้วไฟรอดปาฏิหาริย์ บาดเจ็บแค่แผลไฟลวกที่มือและข้อเท้า"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -85,7 +85,7 @@
         "act2": "ทีม Frikadelli ส่ง Ferrari 296 GT3 เบอร์ 30 สู้เดือดตลอด 24 ชม. วิ่งสปีดโหดฝ่ารถกว่า 130 คันแบบไร้ปัญหา",
         "act3": "เข้าเส้นชัยคว้าแชมป์โอเวอร์ออลแรกในประวัติศาสตร์ให้ Ferrari พร้อมทุบสถิติระยะทางสูงสุดตลอดกาล 162 รอบ (4,085 กม.)"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -106,7 +106,7 @@
         "act2": "เทียบแรงเหยียบเบรก 100+ กก. ต่อโค้ง อุณหภูมิค็อกพิต 60 องศา และหัวใจเต้น 170 bpm",
         "act3": "ปิดด้วยภาพชั่งน้ำหนักหลังเรซสิงคโปร์และกาตาร์ พิสูจน์ว่านักขับ F1 คือนักกีฬาระดับซูเปอร์ฮิวแมน"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -127,7 +127,7 @@
         "act2": "ฤดูกาล 2024 เขาแลกหมัดกับ Pecco Bagnaia ทุกสนามทั้ง Sprint และ Main Race แบบแต้มต่อแต้มจนถึงบาร์เซโลนา",
         "act3": "คว้าแชมป์โลก MotoGP 2024 ด้วยคะแนน 508-498 เป็นนักบิดทีมอิสระ (Pramac) คนแรกในยุค MotoGP ที่ครองบัลลังก์"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -148,7 +148,7 @@
         "act2": "พุ่งทะยานสู่สนามเอ็นดูรานซ์ Le Mans (13.63 กม.) และ Nurburgring Nordschleife (20.83 กม. / 24h 25.38 กม.)",
         "act3": "ดึงกล้องกว้างปิดท้ายจ้าวความยาวตลอดกาล Isle of Man TT ระยะทางโหด 60.72 กม. ต่อรอบ"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -169,7 +169,7 @@
         "act2": "ปี 2024 คว้าโพล คุมจังหวะยางนิ่งกริบตลอด 78 รอบหลังธงแดงรอบแรกโดยไม่พลาดแม้แต่น้อย",
         "act3": "เข้าเส้นชัยท่ามกลางเสียงเชียร์ทั้งประเทศ อุทิศถ้วยประวัติศาสตร์ให้คุณพ่อ Herve ผู้ล่วงลับ"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -190,7 +190,7 @@
         "act2": "Brad Binder หลบไม่ทันวิ่งทับขาเต็มแรง เจาะการทำงานถุงลมนิรภัยในชุดหนังที่พองในเสี้ยววินาที",
         "act3": "ผลเอกซเรย์ช็อกโลกไม่มีกระดูกหักแม้แต่ชิ้นเดียว แถมสัปดาห์ถัดมาเขากลับลงแข่งที่ Misano"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -211,7 +211,7 @@
         "act2": "ความโหดของการแข่ง Multi-Class รถ GT3 ต้องหลบรถบ้านช้ากว่า 100 กม./ชม. กลางดึกและหมอกหนาทึบแบบปี 2024",
         "act3": "สรุปเหตุผลที่นักขับระดับโลกทุกคนใฝ่ฝันชนะที่นี่ เพราะแค่ขับจบ 24 ชม. ก็คือปาฏิหาริย์แล้ว"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -232,7 +232,7 @@
         "act2": "ช่วง 51 นาทีสุดท้าย Nielsen ต้องยกคันเร่งประหยัดพลังงานสุดชีวิต ขณะ Toyota เบอร์ 7 ไล่บี้เข้ามาทุกโค้ง",
         "act3": "เฉือนเข้าเส้นชัยก่อน Toyota เพียง 14.2 วินาทีด้วยพลังงานเหลือแค่ 2 เปอร์เซ็นต์ ป้องกันแชมป์ Le Mans สุดระทึก"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -253,7 +253,7 @@
         "act2": "ไต่ระดับซูเปอร์สปีด WEC Hypercar (340), MotoGP (366) และ F1 (372 กม./ชม.)",
         "act3": "เฉลยแชมป์ทางตรง IndyCar (385+) ปิดท้ายดึงกล้องกว้างสู่ Top Fuel Dragster ทะลุ 540 กม./ชม."
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -274,7 +274,7 @@
         "act2": "Sainz แก้เกมอัจฉริยะชะลอรถแจก DRS ให้ Lando Norris เพื่อกัน George Russell และ Hamilton แซง",
         "act3": "รอบสุดท้ายความกดดันทำ Russell ชนกำแพง Sainz เข้าเส้นชัยหยุดสถิติไร้พ่ายของ Red Bull ตลอดปี 2023"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -295,7 +295,7 @@
         "act2": "ตัวรถลอยคว้างตีลังกาหลายตลบลงหุบเขา เจาะโครงโรลบาร์เหล็กกล้า FIA และเบาะคาร์บอน",
         "act3": "ซากรถพังยับไม่เหลือชิ้นดี แต่ Tanak และ Jarveoja เปิดประตูเดินออกมาปลอดภัยทั้งคู่"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -316,7 +316,7 @@
         "act2": "ต่างฝ่ายต่างกดเพซโหดฝ่าการจราจรกลางคืนบน Nordschleife ท่ามกลางดราม่าจุดโทษและการเปลี่ยนยางสุดตึงเครียด",
         "act3": "ROWE Racing เบอร์ 98 BMW M4 GT3 ยืนระยะครบ 141 รอบ เฉือน Grello คว้าแชมป์สมัยที่ 21 ให้ BMW สุดยิ่งใหญ่"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -337,7 +337,7 @@
         "act2": "เจาะจุดต่างเครื่องยนต์ 5.5 ลิตร V8 ไร้เทอร์โบของ Cadillac กับจังหวะสลับจาก EV Pit Exit สู่เสียงคำราม",
         "act3": "สรุปเสน่ห์กติกา WEC Hypercar ที่เปิดอิสระเครื่องยนต์จนดึงค่ายยักษ์กลับมาดวลเดือดที่ Le Mans"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -358,7 +358,7 @@
         "act2": "ขยับสู่ IndyCar (~920) และ F1 (~1,250 แรงม้า/ตัน) ที่แรงจนแทบฉีกพื้นแทร็ก",
         "act3": "เฉลยแชมป์สุดช็อก MotoGP ทะลุ 1,900 แรงม้า/ตัน (รถเปล่า 157 กก. ~300 แรงม้า รวมคนยังแซง F1)"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -379,7 +379,7 @@
         "act2": "นัดเปิดสนาม Qatar เขาซัดแซงไอดอล Marc Marquez แบบไม่เกรงใจ สะท้อนภาพ Marquez ตอนแซง Rossi",
         "act3": "สนามที่ 2 ที่โปรตุเกส Acosta จบอันดับ 3 ขึ้นโพเดียม MotoGP ครั้งแรกในวัย 19 ปี ประกาศศักราชคลื่นลูกใหม่"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -400,7 +400,7 @@
         "act2": "รถลอยข้ามกำแพงยางติดคาตาข่ายกั้นคนดู เจาะจุดรับแรงที่ Halo รับน้ำหนักแทนศีรษะ",
         "act3": "เจ้าหน้าที่กู้ร่างออกจากซากรถ Zhou เดินกลับแพดด็อกไร้บาดเจ็บหนัก ขอบคุณ Halo ที่ช่วยชีวิต"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -421,7 +421,7 @@
         "act2": "Rally Finland 2025 เขาซัด Toyota GR Yaris Rally1 เหินเนินดินกลางป่าความเร็วสูงแบบไร้ที่ติ",
         "act3": "เข้าเส้นชัยคว้าแชมป์ Rally Finland สมัยแรกต่อหน้าแฟนฟินแลนด์ ปิดจ๊อบความฝันสำคัญที่สุดในชีวิตนักแข่งแรลลี่"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -442,7 +442,7 @@
         "act2": "อธิบายแรงหนีศูนย์กลางหักล้างแรงโน้มถ่วง ยางสลิคสูตรนุ่ม ปีกแอโร และเทคนิคถ่ายน้ำหนักตัว",
         "act3": "ปิดด้วยจังหวะใช้ศอกและเข่างัดรถกลับจากอาการไถล เซฟรถแบบเหนือมนุษย์"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -463,7 +463,7 @@
         "act2": "ลดเวลาลงสู่ NASCAR (~9.5 วิ), IndyCar (~6.0 วิ) และ Formula 2 (~2.8 วิ)",
         "act3": "ปิดท้ายสถิติโลกตลอดกาล McLaren F1 Qatar 2023 ที่เวลาเหลือเชื่อ 1.80 วินาที"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -484,7 +484,7 @@
         "act2": "Piastri ตัดสินใจเสียบในโค้ง 1 จากระยะไกลสุดโหด ก่อนต้องตั้งรับ DRS ของ Ferrari ยาวต่อเนื่อง 30 รอบเต็ม",
         "act3": "ความเยือกเย็นระดับน้ำแข็งทำให้ยาง Leclerc หมดสภาพก่อน Piastri คว้าชัยชนะสุดคลาสสิกกลางกำแพงบากู"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -505,7 +505,7 @@
         "act2": "เจาะระบบเซฟตี้ FIA GT3 โครงโรลเคจเหล็กกล้า เบาะคาร์บอนโอบศีรษะ HANS และระบบดับเพลิงอัตโนมัติ",
         "act3": "นักขับทุกคนรอดชีวิตออกจากซากรถได้ พิสูจน์ว่าวิศวกรรม GT3 ยุคใหม่คือเกราะป้องกันชีวิตบนสนามที่อันตรายสุด"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -526,7 +526,7 @@
         "act2": "Kubica, Yifei Ye และ Phil Hanson ขับเคี่ยวอย่างเหนือชั้นฝ่าด่านรถโรงงานตลอด 24 ชม. แบบไม่เสียขบวน",
         "act3": "เข้าเส้นชัยคว้าแชมป์โอเวอร์ออล Le Mans 2025 เติมเต็ม 3 แชมป์ติดของ Ferrari และเป็นชัยชนะแห่งการไถ่บาปของ Kubica"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -547,7 +547,7 @@
         "act2": "ผ่า 4 จุดลับ โครงโรลเคจเชื่อมตัวถัง แม่แรงลม Air Jacks เกียร์ซีเควนเชียล และแอโรคาร์บอน",
         "act3": "สรุปกติกา BoP ที่ทำให้ค่ายรถ 8-9 แบรนด์สู้กันสูสีทุกสนามทั่วโลกจน GT3 ฮิตที่สุดในยุคนี้"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -568,7 +568,7 @@
         "act2": "ไล่แซงไม่หยุดท่ามกลางดราม่าพิตพลาดของ Mercedes ขึ้นมาเป็นผู้นำอย่างเหนือความคาดหมาย",
         "act3": "ปลดล็อกชัยชนะ F1 ครั้งแรกหลังรอมา 190 เรซ หลั่งน้ำตาบนโพเดียมก่อนได้สัญญา Red Bull"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -589,7 +589,7 @@
         "act2": "ขยับสู่แรงกดแอโรไดนามิก GT3 (2.2G), WEC Hypercar (3.5G) และ IndyCar (4.0G)",
         "act3": "ปิดท้าย F2 (4.5G) และ F1 ทะลุ 5.5-6.0G หยุดจาก 300 เหลือ 80 กม./ชม. ในไม่กี่วินาที"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -610,7 +610,7 @@
         "act2": "Jack Miller ล้มหัวกระแทกล้อหลัง Fabio Quartararo และโดน Joan Mir ทับขา แต่หมวก FIA/FIM และชุดแอร์แบ็กรับแรงไว้หมด",
         "act3": "ทั้งสนามโล่งอกเมื่อผลตรวจไม่มีกระดูกหักหรือบาดเจ็บรุนแรง Miller เดินกลับแพดด็อกเอง ส่วน Quartararo กลับมาแข่งจบอันดับ 6"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
@@ -631,11 +631,32 @@
         "act2": "Abu Dhabi 2025 ความกดดันสูงสุดขีดเมื่อ Max Verstappen ไล่บี้ทุกแต้ม ขณะที่ Piastri กดดันจากในทีมเดียวกัน",
         "act3": "Lando Norris ประคองจบโพเดียมอันดับ 3 เฉือน Max 423 ต่อ 421 แต้ม ผงาดแชมป์โลก F1 สมัยแรกปิดฉากปี 2025 สุดตราตรึง"
       },
-      "status": "planned",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": ""
+    },
+    {
+      "day": 31,
+      "publishDate": "2026-12-31",
+      "publishAt": "2026-12-31T18:30:00+07:00",
+      "slug": "top-5-modern-motorsport-moments-year-end",
+      "folderName": "2026-12-31_top-5-modern-motorsport-moments-year-end",
+      "style": "motorsport_ranking_facts",
+      "series": "Multi",
+      "title": "5 ช็อตมอเตอร์สปอร์ตยุคใหม่สุดเดือดที่แฟนความเร็วไม่มีวันลืม",
+      "hook": "ส่งท้ายปีกับ 5 วินาทีประวัติศาสตร์จาก F1 MotoGP GT3 Nurburgring และ Le Mans ที่ทำคนทั้งโลกขนลุก",
+      "threeActSummary": {
+        "act1": "เปิดเคานต์ดาวน์อันดับ 5-4 กับความเดือดจาก GT3 Nurburgring 24h กลางดึก และเสียงคำราม Hypercar ที่ Le Mans",
+        "act2": "ไต่อันดับ 3-2 สู่ช็อตแบนโค้งสุดโหดของ MotoGP และกลยุทธ์ตัดสินแชมป์โลก F1 ที่เฉือนกันระดับเสี้ยววินาที",
+        "act3": "ปิดอันดับ 1 แห่งปีพร้อมคัทซีนรวมพลังความเร็วและคำขอบคุณแฟนช่อง Ackermann GARAGE ต้อนรับปีใหม่"
+      },
+      "status": "calendar_approved",
+      "currentVersion": null,
+      "youtubeVideoId": null,
+      "tiktokPublishId": null,
+      "notes": "New Year's Eve 2026 special finale covering F1, MotoGP, GT3 Nurburgring, and WEC Le Mans"
     }
   ]
 }

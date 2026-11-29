@@ -145,12 +145,12 @@ function renderCalendarMarkdown(cal) {
     counts[item.style] = (counts[item.style] || 0) + 1;
   }
 
-  lines.push(`# Ackermann GARAGE — แผนคอนเทนต์ 30 วัน (${cal.calendarId})`);
+  lines.push(`# Ackermann GARAGE — แผนคอนเทนต์รายเดือน (${cal.calendarId} · ${cal.items?.length || 0} วัน)`);
   lines.push('');
-  lines.push(`> **สถานะแผน**: \`${cal.status}\` | **เวลาปล่อยคลิป YouTube ประจำวัน**: \`${cal.defaultPublishTime || '18:30:00+07:00'}\` (Thailand Prime Time) | **รันตัดต่อ Rolling D-1 อัตโนมัติ**: ทุกเย็น \`${cal.dailyEditTriggerTime || '19:30'}\` น. (Asia/Bangkok)`);
+  lines.push(`> **สถานะแผน**: \`${cal.status}\` | **เวลาปล่อยคลิป YouTube ประจำวัน**: \`${cal.defaultPublishTime || '18:30:00+07:00'}\` (Thailand Prime Time) | **รันตัดต่อ Rolling D-1 อัตโนมัติ**: ทุกเย็น \`${cal.dailyEditTriggerTime || '19:30 / 21:30'}\` น. (Asia/Bangkok)`);
   lines.push(`> **อัปเดตล่าสุด**: \`${cal.updatedAt || getBangkokIsoTimestamp()}\``);
   lines.push('');
-  lines.push('## สัดส่วนสไตล์คลิปในแผน 30 วัน');
+  lines.push(`## สัดส่วนสไตล์คลิปในแผน (${cal.items?.length || 0} วัน)`);
   lines.push('');
   for (const [styleKey, label] of Object.entries(STYLE_LABELS)) {
     const n = counts[styleKey] || 0;
@@ -158,7 +158,7 @@ function renderCalendarMarkdown(cal) {
     lines.push(`- **${label}** (\`${styleKey}\`): **${n} คลิป** (${pct}%)`);
   }
   lines.push('');
-  lines.push('## ตารางแผนรายวัน (Day 1 – Day 30)');
+  lines.push(`## ตารางแผนรายวัน (Day 1 – Day ${cal.items?.length || 0})`);
   lines.push('');
   lines.push('| Day | วันที่ลง (18:30 น.) | สไตล์ | ซีรีส์ | ชื่อคลิป (No-Emoji, ≤70 ตัวอักษร) | Hook เปิดเรื่อง | โครงเรื่อง 3-Act (ย่อ) | สถานะ |');
   lines.push('| :---: | :---: | :--- | :---: | :--- | :--- | :--- | :--- |');
@@ -196,8 +196,8 @@ function validateCalendarObject(cal) {
     errors.push('Calendar items must be a non-empty array');
     return { ok: false, errors, warnings };
   }
-  if (cal.items.length !== 30) {
-    warnings.push(`Expected 30 items for a 30-day calendar, found ${cal.items.length}`);
+  if (cal.items.length < 28 || cal.items.length > 31) {
+    warnings.push(`Expected 28-31 items for a full monthly calendar, found ${cal.items.length}`);
   }
 
   const seenDates = new Set();
@@ -375,6 +375,25 @@ function cmdNextD1(flags) {
   const exportDir = path.join(EXPORTS_DIR, item.folderName);
   const hasScript = fs.existsSync(scriptPath);
   const hasExportDir = fs.existsSync(exportDir);
+
+  if (item.status === 'producing') {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          targetDate,
+          action: 'already_in_progress',
+          calendarId: calendar.calendarId,
+          folderName: item.folderName,
+          status: item.status,
+          reason: `Slot ${item.folderName} is currently "producing" (active render in progress). Backup cron skipping to prevent RTX 3070 Ti GPU collision.`,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
 
   if (['ready_for_review', 'approved_to_publish', 'published'].includes(item.status)) {
     console.log(
@@ -606,6 +625,68 @@ function cmdLogFeedback(flags) {
   console.log(JSON.stringify({ ok: true, logged: entry, feedbackFile: FEEDBACK_JSONL }, null, 2));
 }
 
+function cmdSwapDates(args, flags) {
+  const [dateA, dateB] = args;
+  if (!dateA || !dateB) {
+    console.error('Usage: node scripts/studio-queue.mjs swap-dates <YYYY-MM-DD> <YYYY-MM-DD> [--reason "..."]');
+    process.exit(1);
+  }
+  const calendars = loadAllCalendars();
+  for (const { filePath, data } of calendars) {
+    const idxA = (data.items || []).findIndex((i) => i.publishDate === dateA);
+    const idxB = (data.items || []).findIndex((i) => i.publishDate === dateB);
+    if (idxA === -1 || idxB === -1) continue;
+
+    const itemA = data.items[idxA];
+    const itemB = data.items[idxB];
+    const oldFolderA = itemA.folderName;
+    const oldFolderB = itemB.folderName;
+
+    // Swap schedule metadata (day, publishDate, publishAt) and recompute folderName
+    [itemA.day, itemB.day] = [itemB.day, itemA.day];
+    [itemA.publishDate, itemB.publishDate] = [itemB.publishDate, itemA.publishDate];
+    [itemA.publishAt, itemB.publishAt] = [itemB.publishAt, itemA.publishAt];
+    itemA.folderName = `${itemA.publishDate}_${itemA.slug}`;
+    itemB.folderName = `${itemB.publishDate}_${itemB.slug}`;
+
+    const reason = typeof flags.reason === 'string' ? flags.reason : 'Auto-swapped due to asset/footage blocker';
+    itemA.notes = itemA.notes ? `${itemA.notes} | Swapped with ${dateB}: ${reason}` : `Swapped with ${dateB}: ${reason}`;
+    itemB.notes = itemB.notes ? `${itemB.notes} | Auto-promoted to ${dateA}: ${reason}` : `Auto-promoted to ${dateA}: ${reason}`;
+
+    // Rename existing Briefs/<folderName> directories if present so script.md stays attached to its topic
+    const dirOldA = path.join(BRIEFS_DIR, oldFolderA);
+    const dirOldB = path.join(BRIEFS_DIR, oldFolderB);
+    const dirTmp = path.join(BRIEFS_DIR, `_swap_tmp_${Date.now()}`);
+    if (fs.existsSync(dirOldA)) fs.renameSync(dirOldA, dirTmp);
+    if (fs.existsSync(dirOldB)) fs.renameSync(dirOldB, path.join(BRIEFS_DIR, itemB.folderName));
+    if (fs.existsSync(dirTmp)) fs.renameSync(dirTmp, path.join(BRIEFS_DIR, itemA.folderName));
+
+    // Keep items ordered by day ascending
+    data.items.sort((x, y) => x.day - y.day);
+    data.updatedAt = getBangkokIsoTimestamp();
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    const mdPath = renderCalendarMarkdown(data);
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          swapped: {
+            nowOnDateA: { publishDate: itemB.publishDate, folderName: itemB.folderName, title: itemB.title },
+            movedToDateB: { publishDate: itemA.publishDate, folderName: itemA.folderName, title: itemA.title },
+          },
+          calendarPath: filePath,
+          markdownPath: mdPath,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+  console.error(`Could not find both dates (${dateA} and ${dateB}) in the same calendar.`);
+  process.exit(1);
+}
+
 const { command, args, flags } = parseArgs(process.argv.slice(2));
 
 switch (command) {
@@ -627,11 +708,14 @@ switch (command) {
   case 'set-status':
     cmdSetStatus(args, flags);
     break;
+  case 'swap-dates':
+    cmdSwapDates(args, flags);
+    break;
   case 'log-feedback':
     cmdLogFeedback(flags);
     break;
   default:
     console.error(`Unknown command: ${command}`);
-    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, log-feedback');
+    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, swap-dates, log-feedback');
     process.exit(1);
 }
