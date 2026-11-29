@@ -166,7 +166,10 @@ document.getElementById('btn-upload').onclick = async () => {
   btn.disabled = true;
   box.style.display = 'block';
   box.className = 'status-box';
-  box.textContent = '1/3 Initializing TikTok Inbox upload (/v2/post/publish/inbox/video/init/)...\n2/3 Streaming MP4 video chunks to TikTok...\n3/3 Polling publish status... (please wait ~20-30s)';
+  box.textContent =
+    '1/3 Initializing TikTok Inbox upload (/v2/post/publish/inbox/video/init/)...\\n' +
+    '2/3 Streaming MP4 video chunks to TikTok...\\n' +
+    '3/3 Polling publish status... (please wait ~20-30s)';
 
   try {
     const r = await fetch('/api/upload', {
