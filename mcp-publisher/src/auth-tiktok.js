@@ -15,10 +15,10 @@ if (!clientKey || !clientSecret) {
   process.exit(1);
 }
 
-// PKCE (S256) + CSRF state as required by TikTok Login Kit v2
+// PKCE (S256) + CSRF state — TikTok Desktop Login Kit v2 strictly requires lowercase HEX code_challenge!
 const state = crypto.randomBytes(16).toString('hex');
-const codeVerifier = crypto.randomBytes(32).toString('base64url');
-const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+const codeVerifier = crypto.randomBytes(32).toString('hex');
+const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('hex');
 
 const params = new URLSearchParams({
   client_key: clientKey,
