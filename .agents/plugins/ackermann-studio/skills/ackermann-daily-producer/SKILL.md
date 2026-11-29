@@ -1,0 +1,55 @@
+---
+name: ackermann-daily-producer
+description: Runbook for the automated Rolling D-1 daily video production pipeline (runs daily at 19:30 Asia/Bangkok inside the owner's 19:00-00:00 PC window). Selects tomorrow's (D+1) approved slot, ensures its script exists via Agent 2, produces the 60fps MP4 + Safe-Zone QA + Publish Kit via Agent 3, and pauses strictly at ready_for_review for owner inspection. Never publishes automatically.
+---
+
+# Ackermann Daily Rolling D-1 Producer Runbook
+
+This runbook governs the **daily automated production cycle** ("ตัดของวันนี้เพื่อลงพรุ่งนี้") triggered every evening at **19:30 Asia/Bangkok** (or manually when the owner says `"เลขา ทำคลิปวันพรุ่งนี้"`).
+
+## Strict Safety Invariant
+> **NEVER call `ackermann-publisher` MCP tools during this runbook.** Automated daily runs MUST stop cleanly at `ready_for_review` and wait for explicit owner `"ยืนยัน"` in an interactive review turn.
+
+## Execution Steps
+
+### Step 1 — Resolve Tomorrow's (`D+1`) Slot Deterministically
+Run:
+```powershell
+node scripts/studio-queue.mjs next-d1 --json
+```
+Inspect the returned JSON:
+- **`action: "already_done"`** (slot is already `ready_for_review`, `approved_to_publish`, or `published`): Report concisely that tomorrow's video is already ready/published, link to its `Exports/` folder, and **STOP** without re-rendering.
+- **`action: "needs_calendar_approval"`** (slot is still `planned` or no active calendar covers `D+1`): Report clearly to the owner which calendar/day needs approval and **STOP** — never invent or edit an unapproved topic.
+- **`action: "produce"`**: Proceed to Step 2 with the exact `folderName`, `publishDate`, `slug`, `style`, and `title`.
+
+### Step 2 — Ensure Detailed Production Script Exists (Agent 2)
+Check if `Briefs/<folderName>/script.md` exists:
+- If missing (status is `calendar_approved`):
+  - Delegate to **Agent 2 (`ackermann-strategist`)** to read `Memory/creator-preferences.md` + `Briefs/calendar-<id>.json` and generate `Briefs/<folderName>/script.md` with verified motorsport facts, 3-act timestamped beats (`≤ 58s`), footage/audio search leads, no-emoji Title, Caption, Hashtags, and Cover headline brief.
+  - Mark status `scripted`:
+    ```powershell
+    node scripts/studio-queue.mjs set-status "<folderName>" scripted
+    ```
+
+### Step 3 — Produce 60fps Video + Safe-Zone QA + Publish Kit (Agent 3)
+1. Mark status `producing`:
+   ```powershell
+   node scripts/studio-queue.mjs set-status "<folderName>" producing
+   ```
+2. Delegate end-to-end production to **Agent 3 (`ackermann-editor`)** (`EnableWriteTools: true`, `EnableMCPTools: false`) with:
+   - Assigned brief path: `F:\AI\ackermann-creator\Briefs\<folderName>\script.md`
+   - Preferences path: `F:\AI\ackermann-creator\Memory\creator-preferences.md`
+   - Hard constraints: `AGENTS.md` (≤ 59.5s, 60fps CRF 16, `--workers 3`, `$env:PRODUCER_PLAYER_READY_TIMEOUT_MS = "120000"`, `-14 LUFS`, `Ackermann GARAGE` watermark at `top: 258px`, mandatory `universal-safe-zone-1080x1920.png` overlay QA, 9:16 + 4:5 Cover PNG, no-emoji Title in `caption.md`).
+3. If Agent 3 encounters an unrecoverable blocker (e.g., unavailable source clips, blocked URL, repeated render error):
+   - Mark `blocked_needs_owner` with the exact error reason and present concrete options (provide clip URL / swap day with another slot).
+
+### Step 4 — Final Verification & Pause for Owner Review
+1. Confirm files exist in `Exports/<folderName>/`:
+   - `<slug>-v1.mp4` (`≤ 60.0s`, `1080×1920 @ 60fps`)
+   - `<slug>-v1-cover.png` (`1080×1920`, center `4:5` verified)
+   - `<slug>-v1-caption.md` (no-emoji Title verified)
+2. Mark slot `ready_for_review`:
+   ```powershell
+   node scripts/studio-queue.mjs set-status "<folderName>" ready_for_review --version v1
+   ```
+3. Present a crisp Thai Owner Review Summary containing clickable links to the MP4, Cover, Safe-Zone QA composite(s), and Caption, noting tomorrow's target slot (`<publishDate> 18:30 น.`), and explicitly wait for the owner to inspect and reply **“ยืนยัน”** or request edits.

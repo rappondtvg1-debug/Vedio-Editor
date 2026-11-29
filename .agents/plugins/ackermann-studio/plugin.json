@@ -1,0 +1,11 @@
+{
+  "name": "ackermann-studio",
+  "displayName": "Ackermann GARAGE 3-Agent Studio",
+  "version": "1.0.0",
+  "description": "3-Agent motorsport short-form production studio for Ackermann GARAGE: Personal Secretary coordinator, 30-day Content & Script Strategist, and Rolling D-1 Video Editor with Taste Memory and Human-in-the-Loop MCP publishing.",
+  "suggestedPrompts": [
+    "เลขา วางแผนคอนเทนต์ล่วงหน้า 30 วันให้หน่อย",
+    "เลขา เช็กสถานะคิวคลิปเดือนนี้กับคิววันพรุ่งนี้ให้หน่อย",
+    "เลขา ทำคลิปคิววันพรุ่งนี้ให้พร้อมตรวจเลย"
+  ]
+}

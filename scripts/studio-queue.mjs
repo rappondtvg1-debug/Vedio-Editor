@@ -1,0 +1,614 @@
+#!/usr/bin/env node
+/**
+ * Ackermann GARAGE 3-Agent Studio — Queue, Calendar & Taste Memory CLI
+ * Pure Node.js (zero external dependencies). Used by Agent 1 (Secretary),
+ * Agent 2 (Strategist), Agent 3 (Editor), 19:30 Daily Automation, and Phase-2 LINE/Telegram bots.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const BRIEFS_DIR = path.join(ROOT_DIR, 'Briefs');
+const EXPORTS_DIR = path.join(ROOT_DIR, 'Exports');
+const MEMORY_DIR = path.join(ROOT_DIR, 'Memory');
+const PREFS_MD = path.join(MEMORY_DIR, 'creator-preferences.md');
+const FEEDBACK_JSONL = path.join(MEMORY_DIR, 'feedback-log.jsonl');
+
+const VALID_STYLES = new Set([
+  'storytelling_tribute',
+  '3d_pillar_comparison',
+  'survival_micro_doc',
+  'motorsport_ranking_facts',
+]);
+
+const VALID_STATUSES = new Set([
+  'planned',
+  'calendar_approved',
+  'scripted',
+  'producing',
+  'ready_for_review',
+  'revision_requested',
+  'approved_to_publish',
+  'published',
+  'blocked_needs_owner',
+]);
+
+const STYLE_LABELS = {
+  storytelling_tribute: 'Storytelling / Tribute',
+  '3d_pillar_comparison': '3D Pillar Comparison',
+  survival_micro_doc: 'Survival / Micro-Doc',
+  motorsport_ranking_facts: 'Ranking / Motorsport Facts',
+};
+
+const STATUS_LABELS = {
+  planned: 'Planned (รออนุมัติแผน)',
+  calendar_approved: 'Approved (รอเขียนสคริปต์)',
+  scripted: 'Scripted (พร้อมตัดต่อ)',
+  producing: 'Producing (กำลังตัดต่อ)',
+  ready_for_review: 'Ready for Review (รอคุณตรวจ)',
+  revision_requested: 'Revision Requested (รอแก้ vX)',
+  approved_to_publish: 'Approved to Publish (กำลังอัปโหลด)',
+  published: 'Published (ลง/ตั้งเวลาแล้ว)',
+  blocked_needs_owner: 'Blocked (รอข้อมูลเพิ่ม)',
+};
+
+// Non-global regex for safe repeated .test() calls; preserves all Thai letters & combining marks (\p{M})
+const EMOJI_TEST_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u;
+
+function hasEmoji(text) {
+  return EMOJI_TEST_RE.test(String(text || ''));
+}
+
+function getBangkokDateString(offsetDays = 0) {
+  const now = new Date();
+  // Shift to Asia/Bangkok (UTC+7 fixed offset — Thailand does not observe DST)
+  const bkkMs = now.getTime() + 7 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000;
+  const d = new Date(bkkMs);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getBangkokIsoTimestamp() {
+  const now = new Date();
+  const bkkMs = now.getTime() + 7 * 60 * 60 * 1000;
+  const d = new Date(bkkMs);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}+07:00`;
+}
+
+function parseArgs(argv) {
+  const positionals = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token.startsWith('--')) {
+      const key = token.slice(2);
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) {
+        flags[key] = true;
+      } else {
+        flags[key] = next;
+        i += 1;
+      }
+    } else {
+      positionals.push(token);
+    }
+  }
+  return { command: positionals[0] || 'status', args: positionals.slice(1), flags };
+}
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function loadAllCalendars() {
+  if (!fs.existsSync(BRIEFS_DIR)) return [];
+  const files = fs
+    .readdirSync(BRIEFS_DIR)
+    .filter((f) => /^calendar-.+\.json$/i.test(f))
+    .sort();
+  return files.map((file) => {
+    const filePath = path.join(BRIEFS_DIR, file);
+    const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return { file, filePath, data };
+  });
+}
+
+function getCalendarPath(calendarId) {
+  const cleanId = calendarId.replace(/^calendar-/, '').replace(/\.json$/i, '');
+  return path.join(BRIEFS_DIR, `calendar-${cleanId}.json`);
+}
+
+function getExistingExportSlugs() {
+  if (!fs.existsSync(EXPORTS_DIR)) return new Map();
+  const map = new Map();
+  for (const entry of fs.readdirSync(EXPORTS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const m = entry.name.match(/^\d{4}-\d{2}-\d{2}_(.+)$/);
+    if (m) {
+      map.set(m[1], entry.name);
+    }
+  }
+  return map;
+}
+
+function renderCalendarMarkdown(cal) {
+  const lines = [];
+  const counts = {};
+  for (const item of cal.items || []) {
+    counts[item.style] = (counts[item.style] || 0) + 1;
+  }
+
+  lines.push(`# Ackermann GARAGE — แผนคอนเทนต์ 30 วัน (${cal.calendarId})`);
+  lines.push('');
+  lines.push(`> **สถานะแผน**: \`${cal.status}\` | **เวลาปล่อยคลิป YouTube ประจำวัน**: \`${cal.defaultPublishTime || '18:30:00+07:00'}\` (Thailand Prime Time) | **รันตัดต่อ Rolling D-1 อัตโนมัติ**: ทุกเย็น \`${cal.dailyEditTriggerTime || '19:30'}\` น. (Asia/Bangkok)`);
+  lines.push(`> **อัปเดตล่าสุด**: \`${cal.updatedAt || getBangkokIsoTimestamp()}\``);
+  lines.push('');
+  lines.push('## สัดส่วนสไตล์คลิปในแผน 30 วัน');
+  lines.push('');
+  for (const [styleKey, label] of Object.entries(STYLE_LABELS)) {
+    const n = counts[styleKey] || 0;
+    const pct = cal.items?.length ? Math.round((n / cal.items.length) * 100) : 0;
+    lines.push(`- **${label}** (\`${styleKey}\`): **${n} คลิป** (${pct}%)`);
+  }
+  lines.push('');
+  lines.push('## ตารางแผนรายวัน (Day 1 – Day 30)');
+  lines.push('');
+  lines.push('| Day | วันที่ลง (18:30 น.) | สไตล์ | ซีรีส์ | ชื่อคลิป (No-Emoji, ≤70 ตัวอักษร) | Hook เปิดเรื่อง | โครงเรื่อง 3-Act (ย่อ) | สถานะ |');
+  lines.push('| :---: | :---: | :--- | :---: | :--- | :--- | :--- | :--- |');
+
+  for (const item of cal.items || []) {
+    const esc = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    const act = item.threeActSummary || {};
+    const arc = `**A1:** ${esc(act.act1)} / **A2:** ${esc(act.act2)} / **A3:** ${esc(act.act3)}`;
+    const statusText = STATUS_LABELS[item.status] || item.status;
+    lines.push(
+      `| ${item.day} | \`${item.publishDate}\` | ${STYLE_LABELS[item.style] || item.style} | ${esc(item.series)} | **${esc(item.title)}** | ${esc(item.hook)} | ${arc} | ${statusText} |`
+    );
+  }
+
+  lines.push('');
+  lines.push('---');
+  lines.push('');
+  lines.push('### วิธีสั่งงานเลขาส่วนตัวหลังอ่านแผนนี้');
+  lines.push('- **อนุมัติทั้งหมด**: พิมพ์ `"เลขา อนุมัติแผน 30 วันนี้เลย"` → เลขาจะล็อกคิวและให้ Agent คิดคอนเทนต์แตกสคริปต์ละเอียด 7 วันแรกทันที');
+  lines.push('- **ขอสลับหรือเปลี่ยนบางวัน**: พิมพ์เช่น `"เลขา เปลี่ยนวันที่ 4 เป็นเรื่อง MotoGP แทน"` → เลขาจะจดจำรสนิยมคุณลง `Memory/` และให้ Agent คิดคอนเทนต์ปรับแผนให้');
+  lines.push('');
+
+  const mdPath = path.join(BRIEFS_DIR, `calendar-${cal.calendarId}.md`);
+  fs.writeFileSync(mdPath, lines.join('\n'), 'utf8');
+  return mdPath;
+}
+
+function validateCalendarObject(cal) {
+  const errors = [];
+  const warnings = [];
+  const existingExports = getExistingExportSlugs();
+
+  if (!cal.calendarId) errors.push('Missing top-level calendarId');
+  if (!Array.isArray(cal.items) || cal.items.length === 0) {
+    errors.push('Calendar items must be a non-empty array');
+    return { ok: false, errors, warnings };
+  }
+  if (cal.items.length !== 30) {
+    warnings.push(`Expected 30 items for a 30-day calendar, found ${cal.items.length}`);
+  }
+
+  const seenDates = new Set();
+  const seenSlugs = new Set();
+
+  for (const item of cal.items) {
+    const prefix = `Day ${item.day ?? '?'}`;
+    if (!item.publishDate || !/^\d{4}-\d{2}-\d{2}$/.test(item.publishDate)) {
+      errors.push(`${prefix}: invalid publishDate "${item.publishDate}"`);
+    } else if (seenDates.has(item.publishDate)) {
+      errors.push(`${prefix}: duplicate publishDate "${item.publishDate}"`);
+    } else {
+      seenDates.add(item.publishDate);
+    }
+
+    if (!item.slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) {
+      errors.push(`${prefix}: invalid kebab-case slug "${item.slug}"`);
+    } else {
+      if (seenSlugs.has(item.slug)) {
+        errors.push(`${prefix}: duplicate slug "${item.slug}"`);
+      }
+      seenSlugs.add(item.slug);
+      if (existingExports.has(item.slug) && item.status === 'planned') {
+        errors.push(`${prefix}: slug "${item.slug}" already exists in Exports/${existingExports.get(item.slug)}`);
+      }
+    }
+
+    const expectedFolder = `${item.publishDate}_${item.slug}`;
+    if (item.folderName !== expectedFolder) {
+      errors.push(`${prefix}: folderName "${item.folderName}" must equal "${expectedFolder}"`);
+    }
+
+    if (!VALID_STYLES.has(item.style)) {
+      errors.push(`${prefix}: invalid style "${item.style}"`);
+    }
+    if (!VALID_STATUSES.has(item.status)) {
+      errors.push(`${prefix}: invalid status "${item.status}"`);
+    }
+    if (!item.title || !String(item.title).trim()) {
+      errors.push(`${prefix}: missing title`);
+    } else {
+      if (hasEmoji(item.title)) {
+        errors.push(`${prefix}: title violates No-Emoji rule -> "${item.title}"`);
+      }
+      if ([...String(item.title)].length > 70) {
+        warnings.push(`${prefix}: title length (${[...String(item.title)].length}) exceeds 70-char YouTube Shorts sweet spot -> "${item.title}"`);
+      }
+    }
+    if (!item.hook || !String(item.hook).trim()) {
+      errors.push(`${prefix}: missing hook`);
+    }
+    if (!item.threeActSummary?.act1 || !item.threeActSummary?.act2 || !item.threeActSummary?.act3) {
+      errors.push(`${prefix}: threeActSummary must contain act1, act2, and act3`);
+    }
+  }
+
+  return { ok: errors.length === 0, errors, warnings };
+}
+
+function cmdStatus(flags) {
+  const today = getBangkokDateString(0);
+  const tomorrow = getBangkokDateString(1);
+  const calendars = loadAllCalendars();
+
+  const summary = {
+    timezone: 'Asia/Bangkok',
+    today,
+    tomorrow,
+    calendars: [],
+    todaySlot: null,
+    tomorrowSlot: null,
+    awaitingReview: [],
+    blocked: [],
+  };
+
+  for (const { data } of calendars) {
+    const statusCounts = {};
+    for (const item of data.items || []) {
+      statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
+      if (item.publishDate === today) summary.todaySlot = { calendarId: data.calendarId, ...item };
+      if (item.publishDate === tomorrow) summary.tomorrowSlot = { calendarId: data.calendarId, ...item };
+      if (item.status === 'ready_for_review') summary.awaitingReview.push({ calendarId: data.calendarId, folderName: item.folderName, title: item.title, version: item.currentVersion });
+      if (item.status === 'blocked_needs_owner') summary.blocked.push({ calendarId: data.calendarId, folderName: item.folderName, title: item.title, notes: item.notes });
+    }
+    summary.calendars.push({
+      calendarId: data.calendarId,
+      status: data.status,
+      totalDays: data.items?.length || 0,
+      dateRange: data.items?.length ? `${data.items[0].publishDate} .. ${data.items[data.items.length - 1].publishDate}` : 'empty',
+      statusCounts,
+    });
+  }
+
+  if (flags.json) {
+    console.log(JSON.stringify(summary, null, 2));
+    return;
+  }
+
+  console.log(`=== Ackermann GARAGE Studio Queue (${today} · Asia/Bangkok) ===`);
+  if (summary.calendars.length === 0) {
+    console.log('No 30-day calendars found in Briefs/. Run ackermann-30day-planner first.');
+    return;
+  }
+  for (const c of summary.calendars) {
+    console.log(`\nCalendar [${c.calendarId}] (${c.dateRange}) — Status: ${c.status}`);
+    for (const [st, count] of Object.entries(c.statusCounts)) {
+      console.log(`  - ${st}: ${count}`);
+    }
+  }
+  console.log(`\nToday (D = ${today}): ${summary.todaySlot ? `${summary.todaySlot.folderName} [${summary.todaySlot.status}]` : 'No slot in calendar'}`);
+  console.log(`Tomorrow (D+1 = ${tomorrow}): ${summary.tomorrowSlot ? `${summary.tomorrowSlot.folderName} [${summary.tomorrowSlot.status}]` : 'No slot in calendar'}`);
+  if (summary.awaitingReview.length > 0) {
+    console.log('\nAwaiting Owner Review:');
+    for (const r of summary.awaitingReview) {
+      console.log(`  * ${r.folderName} (${r.version || 'v1'}) — ${r.title}`);
+    }
+  }
+  if (summary.blocked.length > 0) {
+    console.log('\nBlocked (Needs Owner Input):');
+    for (const b of summary.blocked) {
+      console.log(`  ! ${b.folderName} — ${b.notes}`);
+    }
+  }
+}
+
+function cmdNextD1(flags) {
+  const targetDate = typeof flags.date === 'string' ? flags.date : getBangkokDateString(1);
+  const calendars = loadAllCalendars();
+  let match = null;
+
+  for (const { data, filePath } of calendars) {
+    const found = (data.items || []).find((i) => i.publishDate === targetDate);
+    if (found) {
+      match = { calendar: data, calendarPath: filePath, item: found };
+      break;
+    }
+  }
+
+  if (!match) {
+    const out = {
+      ok: true,
+      targetDate,
+      action: 'needs_calendar_approval',
+      reason: `No 30-day calendar entry covers tomorrow (${targetDate}). Ask Agent 2 (ackermann-strategist) to plan the next 30-day calendar and obtain owner approval.`,
+    };
+    console.log(JSON.stringify(out, null, 2));
+    return;
+  }
+
+  const { calendar, item } = match;
+  const scriptPath = path.join(BRIEFS_DIR, item.folderName, 'script.md');
+  const exportDir = path.join(EXPORTS_DIR, item.folderName);
+  const hasScript = fs.existsSync(scriptPath);
+  const hasExportDir = fs.existsSync(exportDir);
+
+  if (['ready_for_review', 'approved_to_publish', 'published'].includes(item.status)) {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          targetDate,
+          action: 'already_done',
+          calendarId: calendar.calendarId,
+          folderName: item.folderName,
+          status: item.status,
+          currentVersion: item.currentVersion,
+          exportDir,
+          reason: `Slot ${item.folderName} is already "${item.status}". Skipping duplicate render.`,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (calendar.status !== 'approved' || item.status === 'planned') {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          targetDate,
+          action: 'needs_calendar_approval',
+          calendarId: calendar.calendarId,
+          calendarStatus: calendar.status,
+          folderName: item.folderName,
+          itemStatus: item.status,
+          title: item.title,
+          reason: `Calendar "${calendar.calendarId}" or Day ${item.day} (${item.folderName}) is not approved yet. Pause and ask owner to review Briefs/calendar-${calendar.calendarId}.md first.`,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        targetDate,
+        action: 'produce',
+        calendarId: calendar.calendarId,
+        day: item.day,
+        publishDate: item.publishDate,
+        publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
+        slug: item.slug,
+        folderName: item.folderName,
+        style: item.style,
+        series: item.series,
+        title: item.title,
+        hook: item.hook,
+        threeActSummary: item.threeActSummary,
+        status: item.status,
+        hasScript,
+        scriptPath,
+        hasExportDir,
+        exportDir,
+      },
+      null,
+      2
+    )
+  );
+}
+
+function cmdValidateCalendar(args, flags) {
+  const calendarId = args[0];
+  if (!calendarId) {
+    console.error('Usage: node scripts/studio-queue.mjs validate-calendar <calendarId>');
+    process.exit(1);
+  }
+  const calPath = getCalendarPath(calendarId);
+  if (!fs.existsSync(calPath)) {
+    console.error(`Calendar file not found: ${calPath}`);
+    process.exit(1);
+  }
+  const cal = JSON.parse(fs.readFileSync(calPath, 'utf8'));
+  const result = validateCalendarObject(cal);
+  if (result.ok && flags['render-md']) {
+    const mdPath = renderCalendarMarkdown(cal);
+    result.renderedMarkdown = mdPath;
+  }
+  console.log(JSON.stringify(result, null, 2));
+  if (!result.ok) process.exit(1);
+}
+
+function cmdRenderMd(args) {
+  const calendarId = args[0];
+  if (!calendarId) {
+    console.error('Usage: node scripts/studio-queue.mjs render-md <calendarId>');
+    process.exit(1);
+  }
+  const calPath = getCalendarPath(calendarId);
+  const cal = JSON.parse(fs.readFileSync(calPath, 'utf8'));
+  const mdPath = renderCalendarMarkdown(cal);
+  console.log(JSON.stringify({ ok: true, renderedMarkdown: mdPath }, null, 2));
+}
+
+function cmdApproveCalendar(args) {
+  const calendarId = args[0];
+  if (!calendarId) {
+    console.error('Usage: node scripts/studio-queue.mjs approve-calendar <calendarId>');
+    process.exit(1);
+  }
+  const calPath = getCalendarPath(calendarId);
+  const cal = JSON.parse(fs.readFileSync(calPath, 'utf8'));
+  const validation = validateCalendarObject(cal);
+  if (!validation.ok) {
+    console.error(JSON.stringify({ ok: false, error: 'Calendar failed validation before approval', ...validation }, null, 2));
+    process.exit(1);
+  }
+
+  cal.status = 'approved';
+  cal.updatedAt = getBangkokIsoTimestamp();
+  let approvedCount = 0;
+  for (const item of cal.items) {
+    if (item.status === 'planned') {
+      item.status = 'calendar_approved';
+      approvedCount += 1;
+    }
+  }
+  fs.writeFileSync(calPath, JSON.stringify(cal, null, 2) + '\n', 'utf8');
+  const mdPath = renderCalendarMarkdown(cal);
+  console.log(JSON.stringify({ ok: true, calendarId: cal.calendarId, approvedCount, calendarPath: calPath, markdownPath: mdPath }, null, 2));
+}
+
+function cmdSetStatus(args, flags) {
+  const [folderName, newStatus] = args;
+  if (!folderName || !newStatus) {
+    console.error('Usage: node scripts/studio-queue.mjs set-status <folderName> <status> [--version v1] [--youtube-id ...] [--tiktok-id ...] [--notes "..."]');
+    process.exit(1);
+  }
+  if (!VALID_STATUSES.has(newStatus)) {
+    console.error(`Invalid status "${newStatus}". Valid: ${[...VALID_STATUSES].join(', ')}`);
+    process.exit(1);
+  }
+
+  const calendars = loadAllCalendars();
+  let updated = null;
+
+  for (const { filePath, data } of calendars) {
+    const item = (data.items || []).find((i) => i.folderName === folderName);
+    if (!item) continue;
+    item.status = newStatus;
+    if (typeof flags.version === 'string') item.currentVersion = flags.version;
+    if (typeof flags['youtube-id'] === 'string') item.youtubeVideoId = flags['youtube-id'];
+    if (typeof flags['tiktok-id'] === 'string') item.tiktokPublishId = flags['tiktok-id'];
+    if (typeof flags.notes === 'string') item.notes = flags.notes;
+    data.updatedAt = getBangkokIsoTimestamp();
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    renderCalendarMarkdown(data);
+
+    // Mirror status cleanly into Briefs/<folderName>/job.json
+    const itemDir = path.join(BRIEFS_DIR, folderName);
+    ensureDir(itemDir);
+    const jobPath = path.join(itemDir, 'job.json');
+    const existingJob = fs.existsSync(jobPath) ? JSON.parse(fs.readFileSync(jobPath, 'utf8')) : {};
+    const mergedJob = {
+      ...existingJob,
+      calendarId: data.calendarId,
+      day: item.day,
+      publishDate: item.publishDate,
+      publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
+      slug: item.slug,
+      folderName: item.folderName,
+      style: item.style,
+      title: item.title,
+      status: item.status,
+      currentVersion: item.currentVersion || null,
+      youtubeVideoId: item.youtubeVideoId || null,
+      tiktokPublishId: item.tiktokPublishId || null,
+      notes: item.notes || '',
+      updatedAt: data.updatedAt,
+    };
+    fs.writeFileSync(jobPath, JSON.stringify(mergedJob, null, 2) + '\n', 'utf8');
+    updated = { calendarPath: filePath, jobPath, item: mergedJob };
+    break;
+  }
+
+  if (!updated) {
+    console.error(`Slot "${folderName}" not found in any Briefs/calendar-*.json`);
+    process.exit(1);
+  }
+  console.log(JSON.stringify({ ok: true, ...updated }, null, 2));
+}
+
+function cmdLogFeedback(flags) {
+  const slug = flags.slug;
+  const stage = flags.stage || 'general';
+  const action = flags.action || 'note';
+  const feedback = flags.feedback;
+  const preference = typeof flags.preference === 'string' ? flags.preference.trim() : '';
+
+  if (!slug || !feedback) {
+    console.error('Usage: node scripts/studio-queue.mjs log-feedback --slug <slug> --stage <calendar|script|video|cover|publish> --action <approved|revised|swapped|rejected> --feedback "<text>" [--preference "<reusable rule>"]');
+    process.exit(1);
+  }
+
+  ensureDir(MEMORY_DIR);
+  const entry = {
+    timestamp: getBangkokIsoTimestamp(),
+    date: getBangkokDateString(0),
+    slug,
+    stage,
+    action,
+    feedback,
+    extractedPreference: preference || null,
+  };
+  fs.appendFileSync(FEEDBACK_JSONL, JSON.stringify(entry) + '\n', 'utf8');
+
+  if (preference && fs.existsSync(PREFS_MD)) {
+    const bullet = `- [${entry.date} · \`${slug}\` · ${stage}/${action}] ${preference}\n`;
+    const current = fs.readFileSync(PREFS_MD, 'utf8');
+    const marker = '## Learned Preferences (Auto-Updated)';
+    if (current.includes(marker)) {
+      fs.writeFileSync(PREFS_MD, current.trimEnd() + '\n' + bullet, 'utf8');
+    } else {
+      fs.writeFileSync(PREFS_MD, current.trimEnd() + `\n\n${marker}\n\n` + bullet, 'utf8');
+    }
+  }
+
+  console.log(JSON.stringify({ ok: true, logged: entry, feedbackFile: FEEDBACK_JSONL }, null, 2));
+}
+
+const { command, args, flags } = parseArgs(process.argv.slice(2));
+
+switch (command) {
+  case 'status':
+    cmdStatus(flags);
+    break;
+  case 'next-d1':
+    cmdNextD1(flags);
+    break;
+  case 'validate-calendar':
+    cmdValidateCalendar(args, flags);
+    break;
+  case 'render-md':
+    cmdRenderMd(args);
+    break;
+  case 'approve-calendar':
+    cmdApproveCalendar(args);
+    break;
+  case 'set-status':
+    cmdSetStatus(args, flags);
+    break;
+  case 'log-feedback':
+    cmdLogFeedback(flags);
+    break;
+  default:
+    console.error(`Unknown command: ${command}`);
+    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, log-feedback');
+    process.exit(1);
+}

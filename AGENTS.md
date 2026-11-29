@@ -110,3 +110,16 @@ Apply these exact rules whenever editing a **Motorsport Storytelling / Documenta
 ### 3.4 Surgical Split-Screen Usage
 - **Reserve Split-Screen for Peak Payoff Only**: Stay full-screen `1080×1920` throughout standard narrative chapters. Trigger a `50:50` Top/Bottom (`1080×960` + `1080×960`) split-screen **exclusively** during a high-emotion dual-perspective moment (e.g., Marc holding `"THIS WILL BE MY LAST RACE IN MOTOGP"` on top while live grandstand fans and stunned fellow riders react below).
 - **Center Seam Polish**: Separate halves with a sleek glowing hairline divider (`y = 960px`) and soft seam vignette so bilingual subtitles straddle the seam cleanly with zero overlap on top or bottom faces.
+
+---
+
+## 4. 3-Agent Studio Operations & Rolling D-1 Cadence
+
+The workspace operates via the bundled `.agents/plugins/ackermann-studio/` plugin with strict separation of duties and file-backed contracts (`Briefs/`, `Memory/`, `Exports/`) designed for Antigravity today and LINE/Telegram integration in Phase 2:
+
+- **Agent 1 — Personal Secretary (`ackermann-secretary` skill, Main Session)**: Talks directly to the owner, tracks the 30-day calendar via `node scripts/studio-queue.mjs`, logs every preference/revision into `Memory/creator-preferences.md` + `Memory/feedback-log.jsonl`, enforces human review gates, and holds **exclusive authority** to call `ackermann-publisher` MCP tools.
+- **Agent 2 — Content & Script Strategist (`ackermann-strategist` subagent)**: Plans 30-day daily calendars (`Briefs/calendar-YYYY-MM.json` + `.md`) and expands rolling weekly/daily scene scripts (`Briefs/YYYY-MM-DD_<slug>/script.md`), adapting continuously to `Memory/creator-preferences.md`. Strictly prohibited from video rendering or MCP publishing.
+- **Agent 3 — Video Editor & Producer (`ackermann-editor` subagent)**: Executes end-to-end 60fps production, Safe-Zone QA, and Publish Kits (`Exports/YYYY-MM-DD_<slug>/`) strictly obeying Sections 1–3 above. Strictly prohibited from calling `ackermann-publisher` MCP tools.
+- **Rolling D-1 Automation & Prime-Time Schedule (`Asia/Bangkok`)**:
+  - **Daily Auto-Edit Trigger**: Scheduled daily at **`19:30 Asia/Bangkok`** (inside owner's active `19:00–00:00+` PC window) via Antigravity Automation **`Ackermann Daily D-1 Video Producer`**. Produces tomorrow's (`D+1`) approved slot and **STOPS at `ready_for_review`** (unattended runs have zero MCP publish permissions).
+  - **1-Step Confirm-to-Publish**: After owner inspects the finished video/cover/QA and replies **“ยืนยัน”**, Agent 1 immediately logs approval to `Memory/`, schedules YouTube Shorts for **`<publishDate>T18:30:00+07:00`** (Thailand Prime Time — 30 min ahead of 19:00–21:00 Golden Hour), sends to TikTok Drafts Inbox (when Production review is active), and provides ready-to-paste IG/FB Reels caption copy.
