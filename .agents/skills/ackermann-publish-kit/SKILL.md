@@ -22,9 +22,10 @@ Every finalized video export lives inside its scheduled publish-date folder `Exp
 ### 1.1 Safe-Zone Geometry (Non-Negotiable)
 - **Canvas**: `1080 × 1920` px (`9:16` full bleed for TikTok, YouTube Shorts, IG Reels, FB Reels).
 - **Center `4:5` Instagram Profile Grid Safe Box**: `x: 0..1080`, **`y: 285..1635`** (`1080 × 1350` px).
+- **Universal UI Overlay Safe Box (TikTok / Shorts / Reels)**: **`x: 90..890`**, **`y: 250..1380`** (keeps `190px` right rail & `540px` bottom UI clear when viewed in feed). Reference overlay: `References/safe-zones/universal-safe-zone-1080x1920.png`.
 - **Placement Rule**:
   - Background footage/bleed fills the full `0..1920` canvas cleanly (no black bars).
-  - **ALL critical focal subjects (driver face/eyes, trophy, handwritten sign, hero 3D vehicle), ALL typography (eyebrow, Thai display headline, English subline), AND the `Ackermann GARAGE` brand logo MUST sit strictly inside `y: 315..1605` and `x: 72..1008`** so nothing gets sliced off on Instagram's `4:5` profile grid OR TikTok/Shorts top/bottom UI chrome!
+  - **ALL critical focal subjects (driver face/eyes, trophy, handwritten sign, hero 3D vehicle), ALL typography (eyebrow, Thai display headline, English subline), AND the `Ackermann GARAGE` brand logo MUST sit strictly inside `y: 315..1605` (and for feed-safe headlines, prefer `x: 90..890` and `y: 295..1380` whenever layout permits)** so nothing gets sliced off on Instagram's `4:5` profile grid OR covered by TikTok/Shorts UI chrome!
 
 ### 1.2 Authentic Visual Sourcing (Zero AI Face Distortion)
 - **Real People / Real Motorsport Footage**: Always extract crisp, text-free `1080p` PNG hero frame(s) directly from clean source clips in `Raw Footages/` (or clean render frames for 3D Pillar videos) via `ffmpeg -ss ... -frames:v 1`. Never generate synthetic AI faces for real drivers/riders!

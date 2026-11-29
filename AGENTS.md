@@ -11,6 +11,7 @@ Project workspace rules for `F:\AI\ackermann-creator`. All agents working in thi
   - Light version: `Raw Footages/logos/watermark-white.png`
   - Dark version: `Raw Footages/logos/watermark-dark.png`
 - **Verbatim Text**: Keep `"Ackermann GARAGE"` verbatim — never substitute `"GARAGE"` with `"THAILAND"` or redraw it in plain text.
+- **Safe-Zone Placement (`top: 258px`)**: In every vertical `1080×1920` video, place the official watermark horizontally centered (`x: 540px`) at **`top: 258px`** (`height: 40–44px`, `opacity: 0.68–0.74`) — strictly inside the top edge of the Universal Organic Safe Zone so it is NEVER hidden by TikTok/Shorts/Reels top tabs or bottom captions, and never collides with subtitles below.
 - **Auto-Contrast**: Crossfade smoothly between `watermark-white.png` (on dark footage/pillars) and `watermark-dark.png` (on bright/white surfaces), with subtle `drop-shadow` so edges remain legible across split light/dark transitions.
 
 ### 1.2 Export & Quality Bar
@@ -43,6 +44,17 @@ Every finalized video export inside `Exports/YYYY-MM-DD_<slug>/<slug>-vX.mp4` MU
   - **TikTok / IG Reels / FB Reels Caption**: Emotional Thai storytelling structure — punchy 1st-line Hook + 2–3 line micro-story arc + comment-sparking question.
   - **Hashtags**: 8–12 curated Thai + English motorsport hashtags, always including `#AckermannGarage`.
   - **Pinned Comment Idea**: 1 concise conversation starter.
+
+### 1.6 Universal Multi-Platform Safe Zone (TikTok · YouTube Shorts · IG/FB Reels)
+To guarantee that ZERO lyrics, subtitles, titles, reaction tags, counters, or brand logos are covered by platform UI buttons or captions on `1080×1920` vertical video:
+- **Universal Organic Safe Box (`800 × 1130 px`)**:
+  - **Horizontal (`X`)**: **`90 px – 890 px`** (leave `90 px` left margin + **`190 px` right rail clearance** for TikTok/Shorts/Reels Like, Comment, Share, Save, Remix, and Audio icons).
+  - **Vertical (`Y`)**: **`250 px – 1380 px`** (leave **`250 px` top clearance** for Status/Tabs/Search + **`540 px` bottom clearance** for Creator Handle, Subscribe, Title, Caption, and Audio ticker).
+- **Element Placement Map**:
+  - **Watermark (`Ackermann GARAGE`)**: Centered at `top: 258px` (`height: 40–44px`).
+  - **Optional Era / Chapter Stamp**: Centered right below watermark at `top: 314px` (never at `y < 250px`).
+  - **Kinetic Lyrics / Subtitles / Callouts**: Strictly inside `x: 90–890px` (max width `800px`) and `y: 980–1350px` (or straddling `y: 960px` seam during 50:50 split-screen), with reaction tags tucked cleanly at `y ≤ 1350px` (never near `y = 1700px`).
+- **Mandatory Overlay QA Check**: Reference templates live in `References/safe-zones/` (`tiktok-overlay-1080x1920.png`, `youtube-shorts-overlay-1080x1920.png`, `universal-safe-zone-1080x1920.png`). Before every full 60fps render, composite `universal-safe-zone-1080x1920.png` over key QA snapshots (`ffmpeg -i snap.png -i universal-safe-zone-1080x1920.png -filter_complex overlay qa_check.jpg`) and visually confirm zero critical text or logos enter the red danger margins.
 
 ---
 
