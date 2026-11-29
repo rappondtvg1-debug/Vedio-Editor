@@ -1,7 +1,8 @@
 # Publish Kit — Max Verstappen Brazil GP 2024 (P17 to P1)
 
-- **Video**: `Exports/max-verstappen-brazil-2024-v2.mp4`
-- **Cover**: `Exports/max-verstappen-brazil-2024-v2-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
+- **Publish Date**: `2026-11-29`
+- **Video**: `Exports/2026-11-29_max-verstappen-brazil-2024/max-verstappen-brazil-2024-v2.mp4` (`52.8s`)
+- **Cover**: `Exports/2026-11-29_max-verstappen-brazil-2024/max-verstappen-brazil-2024-v2-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
 
 ---
 

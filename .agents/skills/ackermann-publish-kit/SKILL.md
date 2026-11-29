@@ -11,9 +11,9 @@ description: >-
 
 # Ackermann GARAGE — Publish Kit Skill
 
-Every finalized video export (`Exports/<slug>-vX.mp4`) MUST ship with two companion publish assets using the exact same versioned stem:
-1. `Exports/<slug>-vX-cover.png` — **Cinematic Magazine Poster Cover** (`1080×1920`, `9:16` with `4:5` center IG Grid Safe Zone)
-2. `Exports/<slug>-vX-caption.md` — **Ready-to-Paste Title, Caption, `#Hashtags`, and Pinned Comment** (also included cleanly in the final chat reply)
+Every finalized video export lives inside its scheduled publish-date folder `Exports/YYYY-MM-DD_<slug>/` (and MUST strictly be **≤ 60.0 seconds**, target `≤ 59.5s`) and MUST ship with two companion publish assets using the exact same versioned stem inside that folder:
+1. `Exports/YYYY-MM-DD_<slug>/<slug>-vX-cover.png` — **Cinematic Magazine Poster Cover** (`1080×1920`, `9:16` with `4:5` center IG Grid Safe Zone)
+2. `Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption.md` — **Ready-to-Paste Title, Caption, `#Hashtags`, and Pinned Comment** (also included cleanly in the final chat reply)
 
 ---
 
@@ -45,7 +45,7 @@ Build a lightweight static cover composition (`cover.html`, `data-width="1080" d
 $env:PRODUCER_PLAYER_READY_TIMEOUT_MS="120000"
 hyperframes snapshot "<cover-dir>" --at "0.1" -o "<out-dir>" --json
 ```
-Copy `frame-00-at-0.1s.png` to `Exports/<slug>-vX-cover.png`.
+Copy `frame-00-at-0.1s.png` to `Exports/YYYY-MM-DD_<slug>/<slug>-vX-cover.png`.
 
 ### 1.5 Mandatory Visual QA (9:16 + 4:5 Crop Check)
 Before delivering any cover:
@@ -57,15 +57,16 @@ Before delivering any cover:
 
 ---
 
-## 2. Caption & `#Hashtags` Specification (`Exports/<slug>-vX-caption.md`)
+## 2. Caption & `#Hashtags` Specification (`Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption.md`)
 
-Save a clean UTF-8 Markdown file at `Exports/<slug>-vX-caption.md` AND present the ready-to-copy block concisely in the final Thai response using this exact structure:
+Save a clean UTF-8 Markdown file at `Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption.md` AND present the ready-to-copy block concisely in the final Thai response using this exact structure:
 
 ```markdown
 # Publish Kit — <Video Title>
 
-- **Video**: `Exports/<slug>-vX.mp4`
-- **Cover**: `Exports/<slug>-vX-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
+- **Publish Date**: `YYYY-MM-DD`
+- **Video**: `Exports/YYYY-MM-DD_<slug>/<slug>-vX.mp4` (`≤ 60.0s`)
+- **Cover**: `Exports/YYYY-MM-DD_<slug>/<slug>-vX-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
 
 ---
 

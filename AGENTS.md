@@ -15,9 +15,10 @@ Project workspace rules for `F:\AI\ackermann-creator`. All agents working in thi
 
 ### 1.2 Export & Quality Bar
 - **Primary Format**: Vertical `1080×1920` (9:16), **60 fps**, `H.264` (`yuv420p`), `AAC 48 kHz Stereo`.
+- **Strict Duration Cap (`≤ 60.0s`)**: Every short-form video export MUST strictly NOT exceed **60.0 seconds** (target **`≤ 59.5s`** so platform rounding never pushes it over 60s on YouTube Shorts, Instagram Reels, TikTok, or Facebook Reels). Always verify final duration via `ffprobe` before delivery.
 - **Render Quality**: Use `hyperframes render --fps 60 --quality looks --workers 3` (CRF 16) for final exports.
 - **Audio Normalization**: Normalize final mix to `-14 LUFS` integrated, `≤ -1 dBTP` true peak, `0` clipping samples. Duck music cleanly underneath commentary / team radio / voiceover.
-- **Never Overwrite Exports**: Always write new iterations to versioned filenames inside `Exports/` (e.g. `*-v2.mp4`, `*-v3.mp4`) so previous benchmarks stay intact for comparison.
+- **Dated Publish Folders & Version Hygiene**: Organize every video's deliverables into its own scheduled-date folder inside `Exports/` using `Exports/YYYY-MM-DD_<slug>/` (holding `<slug>-vX.mp4`, `<slug>-vX-cover.png`, and `<slug>-vX-caption.md`). Never overwrite previous exports — always bump versions (`-v2`, `-v3`) when iterating.
 
 ### 1.3 Asset Hygiene & Documentation
 - **Raw Footages**: Archive all downloaded source clips, 3D `.glb` models, official logos, and audio tracks under `Raw Footages/<project-or-category>/` and document their sources/licenses in `CREDITS.md`.
@@ -32,12 +33,12 @@ Project workspace rules for `F:\AI\ackermann-creator`. All agents working in thi
 - **Delivery Transparency**: Always note when audio loudness/sync was verified programmatically (`hyperframes audio` / `ffprobe`) rather than heard directly.
 
 ### 1.5 Mandatory Publish Kit (Cover + Caption + `#Hashtags`)
-Every finalized video export in `Exports/<slug>-vX.mp4` MUST automatically be delivered with its matching **Ackermann Publish Kit** (follow `.agents/skills/ackermann-publish-kit/SKILL.md`):
-- **Cover Poster (`Exports/<slug>-vX-cover.png`)**:
+Every finalized video export inside `Exports/YYYY-MM-DD_<slug>/<slug>-vX.mp4` MUST automatically be delivered with its matching **Ackermann Publish Kit** inside the same dated folder (follow `.agents/skills/ackermann-publish-kit/SKILL.md`):
+- **Cover Poster (`Exports/YYYY-MM-DD_<slug>/<slug>-vX-cover.png`)**:
   - Format: `1080×1920` (`9:16`) PNG designed so all headline text, key focal subjects, and brand logo stay strictly inside the center **`4:5` Instagram Grid Safe Zone (`1080×1350`, `y: 285px – 1635px`)** so one cover works cleanly across TikTok, IG Reels, YouTube Shorts, and Facebook Reels.
   - Visual Style: **Cinematic Magazine Poster** — built from razor-sharp **real hero frame(s)** extracted from clean source footage (never AI-distorted real driver faces), graded with rich film-poster lighting & gradients, big impactful **Thai display headline** (`Kanit Bold` / `Black`) paired with sleek small **English editorial subline** (`Montserrat` / `Playfair Display Italic`), and verbatim `Ackermann GARAGE` watermark.
   - Visual QA: Always inspect both the full `9:16` cover PNG and its simulated `4:5` center crop before delivery.
-- **Caption & `#Hashtags` (`Exports/<slug>-vX-caption.md` + pasted directly in final reply)**:
+- **Caption & `#Hashtags` (`Exports/YYYY-MM-DD_<slug>/<slug>-vX-caption.md` + pasted directly in final reply)**:
   - **YouTube Shorts Title**: High-CTR Thai/English title (`≤ 70` chars).
   - **TikTok / IG Reels / FB Reels Caption**: Emotional Thai storytelling structure — punchy 1st-line Hook + 2–3 line micro-story arc + comment-sparking question.
   - **Hashtags**: 8–12 curated Thai + English motorsport hashtags, always including `#AckermannGarage`.

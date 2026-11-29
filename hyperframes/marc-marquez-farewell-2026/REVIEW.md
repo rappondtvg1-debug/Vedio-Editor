@@ -40,3 +40,17 @@
 - **Audio Stream**: `AAC`, `48000 Hz`, Stereo (`2 ch`)
 - **Loudness (`hyperframes audio`)**: `-14.1 LUFS` integrated, `-11.1 LUFS` short-term max, `-2.4 dBTP` true peak, `0` clipping samples *(verified programmatically via `hyperframes audio` and `ffprobe`, not auditioned directly)*
 - **Rendered MP4 Frame Verification**: Confirmed frames at `23.2s`, `33.5s`, `49.8s`, and `60.6s` match QA snapshots with zero encoding artifacts.
+
+---
+
+## v2 Update — `≤ 60.0s` Cap Compliance (`59.40s` Final)
+- **Export Path**: `F:\AI\ackermann-creator\Exports\2026-11-30_marc-marquez-farewell-2026\marc-marquez-farewell-2026-v2.mp4`
+- **Changes**:
+  - Tightened P2→P3 crossfade (`1.5s`) and trimmed empty organ tail (`master-mix-v2.mp3`, `59.40s`) so every syllable of *"And I will try to fix you"* plays cleanly before `59.10s` with natural fade-out to `59.40s`.
+  - Re-cut closing kiss & goodbye wave (`m09b_kiss_wave_v2.mp4`, `1.36×` slow-mo, `3.80s`) so Marc completes both the kiss and goodbye wave cleanly inside `55.65s → 59.40s`.
+  - Preserved full `10.20s` Top/Bottom split-screen (`44.10s → 54.30s`) and all 4 live crowd/rider reaction shots.
+- **Final Programmatic Verification (`v2`)**:
+  - **Video Stream**: `H.264 (yuv420p)`, `1080×1920`, `60/1 fps`, **`59.400s` (`≤ 60.0s` PASS)**, `13.51 Mbps`, `95.7 MB`
+  - **Audio Stream**: `AAC`, `48000 Hz`, Stereo (`2 ch`)
+  - **Loudness (`hyperframes audio`)**: **`-14.0 LUFS`** integrated, `-10.7 LUFS` short-term max, **`-2.2 dBTP`** true peak, **`0` clipping samples** *(verified programmatically, not auditioned directly)*
+  - **Lint/Runtime Check**: `hyperframes check --json` passed `ok: true`, `0` errors, `0` runtime warnings.

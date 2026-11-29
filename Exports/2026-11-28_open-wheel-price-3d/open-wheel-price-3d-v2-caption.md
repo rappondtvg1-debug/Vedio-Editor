@@ -1,7 +1,8 @@
 # Publish Kit — Open-Wheel Motorsport Price Comparison 3D
 
-- **Video**: `Exports/open-wheel-price-3d-v2.mp4`
-- **Cover**: `Exports/open-wheel-price-3d-v2-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
+- **Publish Date**: `2026-11-28`
+- **Video**: `Exports/2026-11-28_open-wheel-price-3d/open-wheel-price-3d-v2.mp4` (`34.5s`)
+- **Cover**: `Exports/2026-11-28_open-wheel-price-3d/open-wheel-price-3d-v2-cover.png` (`1080×1920`, center `4:5` IG Grid safe)
 
 ---
 
