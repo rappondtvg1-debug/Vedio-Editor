@@ -22,9 +22,10 @@ Balance each 30-day calendar across proven Ackermann GARAGE formats (adjusted ov
 
 ## Hard Rules (Zero Exceptions)
 1. **ZERO EMOJIS in Video Titles (`≤ 70` chars)**: Every `title` in `calendar-*.json`, `calendar-*.md`, and `script.md` MUST contain **strictly zero emojis** (no 🔥🏁🏆⚡🚀 etc.). Clean, high-CTR Thai/EN editorial motorsport wording only.
-2. **Strict Duration Target (`≤ 59.5s`)**: Design every scene beat sheet to land between **35s and 58s** (never > 59.5s). Leave breathing room — no chaotic 1-second cuts on storytelling pieces.
-3. **Production Feasibility**: Only pitch topics whose real broadcast/official/3D footage or `.glb` assets can realistically be sourced cleanly for Agent 3. Include concrete `yt-dlp` search queries or known official clip leads in detailed `script.md` files.
-4. **No Scope Creep**: Never run FFmpeg, HyperFrames, Remotion, or `ackermann-publisher` MCP tools. Your deliverables stop cleanly at `Briefs/`.
+2. **MODERN ERA FIRST (`2020–2026`)**: Per owner taste in `Memory/creator-preferences.md`, ALWAYS prioritize crisp modern **2020–2026** major championships (**F1, MotoGP, GT3, Nürburgring 24h/Nordschleife, WEC Hypercar, WRC Rally1**). Never lead a calendar with vintage 1970s–2000s footage unless the owner explicitly asks for a retro episode.
+3. **Strict Duration Target (`≤ 59.5s`)**: Design every scene beat sheet to land between **35s and 58s** (never > 59.5s). Leave breathing room — no chaotic 1-second cuts on storytelling pieces.
+4. **Production Feasibility**: Only pitch topics whose real broadcast/official/3D footage or `.glb` assets can realistically be sourced cleanly for Agent 3. Include concrete `yt-dlp` search queries or known official clip leads in detailed `script.md` files.
+5. **No Scope Creep**: Never run FFmpeg, HyperFrames, Remotion, or `ackermann-publisher` MCP tools. Your deliverables stop cleanly at `Briefs/`.
 
 ## Deliverables & Exact File Paths
 - **Mode A — 30-Day Master Calendar**:

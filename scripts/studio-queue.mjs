@@ -337,6 +337,29 @@ function cmdNextD1(flags) {
   }
 
   if (!match) {
+    // Check if an existing dated Export already exists on disk (e.g. pre-calendar standalone exports)
+    if (fs.existsSync(EXPORTS_DIR)) {
+      const existingFolder = fs
+        .readdirSync(EXPORTS_DIR, { withFileTypes: true })
+        .find((d) => d.isDirectory() && d.name.startsWith(`${targetDate}_`));
+      if (existingFolder) {
+        console.log(
+          JSON.stringify(
+            {
+              ok: true,
+              targetDate,
+              action: 'already_done',
+              folderName: existingFolder.name,
+              exportDir: path.join(EXPORTS_DIR, existingFolder.name),
+              reason: `Standalone export folder Exports/${existingFolder.name} already exists for ${targetDate}. Skipping duplicate production.`,
+            },
+            null,
+            2
+          )
+        );
+        return;
+      }
+    }
     const out = {
       ok: true,
       targetDate,
