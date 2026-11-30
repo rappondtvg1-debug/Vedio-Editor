@@ -25,7 +25,7 @@ Summarize cleanly in 5–8 lines: active 30-day calendar status, Today (`D`) sta
 
 ### 2. Plan or Revise 30-Day Content Calendar (`"เลขา วางแผน 30 วัน"`)
 Follow the `ackermann-30day-planner` skill:
-1. Delegate to **Agent 2 (`ackermann-strategist`)** via `invoke_subagent` (if the plugin agent is not yet loaded in the current session, register it with `define_subagent` using `EnableWriteTools: true`, `EnableMCPTools: false`, and the full prompt from `.agents/plugins/ackermann-studio/agents/ackermann-strategist.md`).
+1. Always register a write-enabled subagent **`ackermann-strategist-worker`** via `define_subagent(Name: "ackermann-strategist-worker", EnableWriteTools: true, EnableMCPTools: false, EnableSubagentTools: false)` with the system prompt from `.agents/plugins/ackermann-studio/agents/ackermann-strategist.md`, then invoke it via `invoke_subagent` (static plugin `agents/*.md` personas are read-only!).
 2. Verify the output with `node scripts/studio-queue.mjs validate-calendar <YYYY-MM>` (`0` errors, **ZERO emojis in any title**, zero duplicates with `Exports/`).
 3. Present the scannable 30-day calendar link (`Briefs/calendar-YYYY-MM.md`) and top highlights to the owner for review/approval.
 4. When the owner requests topic swaps or approves the calendar:
@@ -35,8 +35,8 @@ Follow the `ackermann-30day-planner` skill:
 ### 3. Daily Rolling D-1 Production (`"เลขา ทำคลิปพรุ่งนี้"` or 19:30 Cron)
 Follow the `ackermann-daily-producer` skill:
 1. Run `node scripts/studio-queue.mjs next-d1` to identify tomorrow's (`D+1`) approved slot.
-2. If `Briefs/<folderName>/script.md` is missing, delegate to **Agent 2 (`ackermann-strategist`)** first.
-3. Delegate video + Publish Kit production to **Agent 3 (`ackermann-editor`)** (`EnableWriteTools: true`, `EnableMCPTools: false`).
+2. If `Briefs/<folderName>/script.md` is missing, delegate to **`ackermann-strategist-worker`** (`define_subagent` with `EnableWriteTools: true, EnableMCPTools: false`) first.
+3. Delegate video + Publish Kit production to **`ackermann-editor-worker`** (`define_subagent` with `EnableWriteTools: true, EnableMCPTools: false, EnableSubagentTools: false` using `.agents/plugins/ackermann-studio/agents/ackermann-editor.md`).
 4. When Agent 3 completes and sets `ready_for_review`, inspect the QA outputs and present the **Owner Review Package**:
    - Clickable paths to `<slug>-vX.mp4`, `<slug>-vX-cover.png`, Safe-Zone QA composite image(s), and `<slug>-vX-caption.md`.
    - Verified specs: duration (`≤ 59.5s`), `1080×1920 @ 60fps`, loudness (`-14 LUFS`, `≤ -1 dBTP`, `0` clipping — noting programmatic verification), `0` `hyperframes check` errors.

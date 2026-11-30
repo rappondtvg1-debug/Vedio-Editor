@@ -27,7 +27,8 @@ Inspect the returned JSON:
 Check if `Briefs/<folderName>/script.md` exists:
 - Per owner preference, once the monthly calendar is approved, **do NOT pause for script approval** — proceed directly to production so the owner reviews the finished MP4 + Cover in a single evening stop.
 - If `script.md` is missing (status is `calendar_approved`):
-  - Delegate to **Agent 2 (`ackermann-strategist`)** to read `Memory/creator-preferences.md` + `Briefs/calendar-<id>.json` and generate `Briefs/<folderName>/script.md` with verified motorsport facts, 3-act timestamped beats (`≤ 58s`), footage/audio search leads, no-emoji Title, Caption, Hashtags, and Cover headline brief.
+  - Register a write-enabled subagent `ackermann-strategist-worker` via `define_subagent(Name: "ackermann-strategist-worker", EnableWriteTools: true, EnableMCPTools: false, EnableSubagentTools: false)` using the instructions from `.agents/plugins/ackermann-studio/agents/ackermann-strategist.md` (note: built-in plugin `agents/*.md` personas are read-only, so always use `define_subagent` with `EnableWriteTools: true, EnableMCPTools: false`!).
+  - Invoke `ackermann-strategist-worker` to read `Memory/creator-preferences.md` + `Briefs/calendar-<id>.json` and generate `Briefs/<folderName>/script.md` with verified motorsport facts, 3-act timestamped beats (`≤ 58s`), footage/audio search leads, no-emoji Title, Caption, Hashtags, and Cover headline brief.
   - Mark status `scripted`:
     ```powershell
     node scripts/studio-queue.mjs set-status "<folderName>" scripted
@@ -38,7 +39,7 @@ Check if `Briefs/<folderName>/script.md` exists:
    ```powershell
    node scripts/studio-queue.mjs set-status "<folderName>" producing
    ```
-2. Delegate end-to-end production to **Agent 3 (`ackermann-editor`)** (`EnableWriteTools: true`, `EnableMCPTools: false`) with:
+2. Register & invoke a **write-enabled, MCP-disabled** editor subagent **`ackermann-editor-worker`** via `define_subagent(Name: "ackermann-editor-worker", EnableWriteTools: true, EnableMCPTools: false, EnableSubagentTools: false)` using the prompt from `.agents/plugins/ackermann-studio/agents/ackermann-editor.md` (NEVER invoke the read-only plugin `ackermann-editor` persona directly since it lacks shell/write tools!). Pass:
    - Assigned brief path: `F:\AI\ackermann-creator\Briefs\<folderName>\script.md`
    - Preferences path: `F:\AI\ackermann-creator\Memory\creator-preferences.md`
    - Hard constraints: `AGENTS.md` (≤ 59.5s, 60fps CRF 16, `--workers 3`, `$env:PRODUCER_PLAYER_READY_TIMEOUT_MS = "120000"`, `-14 LUFS`, `Ackermann GARAGE` watermark at `top: 258px`, mandatory `universal-safe-zone-1080x1920.png` overlay QA, 9:16 + 4:5 Cover PNG, no-emoji Title in `caption.md`).

@@ -86,19 +86,19 @@ Apply these exact rules whenever creating or iterating on a **3D Pillar Data Com
 
 ---
 
-## 3. Style Playbook — Storytelling & Emotional Tribute (`Max v2` & `Marc v1` Approved Benchmarks)
+## 3. Style Playbook — Storytelling & Emotional Tribute (`Day 1 v2` · `Max v2` · `Marc v2` Approved Benchmarks)
 
-Apply these exact rules whenever editing a **Motorsport Storytelling / Documentary / Emotional Tribute** Short (modeled after `max-verstappen-brazil-2024-v2.mp4` and `marc-marquez-farewell-2026-v1.mp4`):
+Apply these exact rules whenever editing a **Motorsport Storytelling / Documentary / Emotional Tribute** Short (permanent standard for Days 1–31, locked by owner feedback on `2026-11-30`):
 
-### 3.1 Narrative Pacing & Long Continuous Takes
-- **3-Act Emotional Arc**: Build every edit as a coherent story with breathing room — **Act 1 (Pain / Setback / Rock Bottom)** → **Act 2 (Explosion / Comeback / Peak Glory)** → **Act 3 (Climax / Payoff / Emotional Legacy)**.
-- **Zero Chaotic Chopping**: Use long, unbroken broadcast takes (`4–14s` per shot) rather than frantic 1-second cuts. Let the viewer absorb facial expressions, crashes, overtakes, and trophy celebrations completely.
-- **Color Grading Per Act**: Shift visual tone deliberately to mirror emotion — e.g., moody cold desaturated slate during setbacks/crashes → rich warm crimson/gold during triumph → natural intimate cinema tone during emotional farewells.
+### 3.1 Narrative Pacing, Cold-Open Hook & Escalating Drama
+- **Mandatory `0.0–3.5s` Cold-Open Flash-Forward Hook**: ALWAYS open immediately on the peak emotional/shock moment paired with an open curiosity loop (raw audio flash + bold Thai hook + unanswered question). **ZERO slow silent intros.**
+- **Tight High-Retention Pacing (`~45–50s` Target, strictly `≤ 59.5s`)**: Escalate narrative tension and stakes every **5–7 seconds** — **Cold-Open Hook (`0.0–3.5s`)** → **Tight Rock-Bottom Setback (`~7–9s` max)** → **Mid-Clip Tactical Twist / Escalating Gap-Stakes Drama** → **Explosive Climax & Emotional Payoff** → **Crisp Close**. Eliminate drifting filler takes while still letting crucial facial expressions, overtakes, and trophy moments breathe cleanly (no frantic 1-second chopping).
+- **Color Grading Per Act**: Shift visual tone deliberately to mirror emotion — e.g., intense high-contrast flash on Cold Open → moody cold desaturated slate during setbacks/crashes → crisp high-tension race contrast during tactical stakes → rich warm crimson/gold during triumph & emotional legacy.
 
-### 3.2 Smooth Audio Architecture (Zero Stutter)
-- **No Hard Volume Steps**: Never chop commentary/radio clips into sub-second fragments or use hard `volume='if(between(...))'` jumps.
-- **Seamless Transitions**: Join musical acts in the same key/tempo with smooth triangular `acrossfade` (`1.0–1.1s`) and shape dynamic lift between intimate acts and stadium climaxes while keeping final loudness at `-14 LUFS`, `≤ -1 dBTP`, `0` clipping.
-- **Smooth Ducking**: Whenever real broadcast commentary or team radio plays over music (as in Max `v2`), duck music gently using `sidechaincompress` (`attack=140:release=480`) with `apad=whole_dur=...` so the music tail never cuts short.
+### 3.2 Seamless Unbroken Audio Architecture (Zero Splice, Zero Pumping)
+- **ONE Continuous Unbroken Cinematic/Orchestral Instrumental Segment**: Always select **ONE single continuous, unbroken instrumental window** (no vocals, **ZERO mid-song bar jumps or `acrossfade` splices between distant parts of a track!**) whose natural musical build peaks right at the climax.
+- **Wide Gentle Volume Envelope Ramps (ZERO Pumping `sidechaincompress`)**: **NEVER use `sidechaincompress`** (causes audible pumping/"ฮึ่งๆ" artifacts) and **NEVER use hard `volume='if(between(...))'` steps**. Instead, dip music ONLY during spoken quotes using wide, smooth cosine/linear FFmpeg volume ramps (**`-4 to -5 dB` over `500–600ms`** entering and exiting each quote).
+- **Smooth Spoken Clip Fades & Clean Master**: Apply **`250ms` smooth head/tail fades** (`afade=t=in:d=0.25` + `afade=t=out:d=0.25`, plus gentle `highpass=f=120` on radio/broadcast clips so background engine room tone never cuts abruptly). Master final audio to **`-14.0 LUFS` (±0.5)**, **`≤ -1.0 dBTP`**, **`0` clipping samples**, and verify smooth per-second loudness programmatically (`ebur128` / `astats`).
 
 ### 3.3 Editorial Typography & Bilingual Subtitle Discipline
 - **Zero Boxed Stickers**: Float borderless editorial typography cleanly with deep diffused cinema shadows — never trap lyrics or titles inside heavy rectangular boxes.

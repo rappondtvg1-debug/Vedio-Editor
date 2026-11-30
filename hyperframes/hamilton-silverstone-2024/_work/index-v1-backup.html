@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lewis Hamilton Silverstone 2024 — 945 Days Drought — Ackermann GARAGE</title>
+  <script src="lib/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/fonts/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('assets/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: italic;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #05070a;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #05070a;
+    }
+
+    /* Full-Screen Video Layers (1080x1920) */
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity, transform;
+    }
+
+    .clip-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* 3-Act Deliberate Color Grading */
+    /* Act 1: Cold desaturated British rain slate-blue */
+    .grade-act1-mono video {
+      filter: saturate(0.28) contrast(1.18) brightness(0.88) hue-rotate(-10deg);
+    }
+
+    .grade-act1-cold video {
+      filter: saturate(0.64) contrast(1.15) brightness(0.88) hue-rotate(-8deg);
+    }
+
+    /* Act 2: Moody storm teal -> crisp Mercedes silver/emerald surge */
+    .grade-act2-storm video {
+      filter: saturate(0.98) contrast(1.14) brightness(0.95);
+    }
+
+    .grade-act2-surge video {
+      filter: saturate(1.12) contrast(1.12) brightness(0.99);
+    }
+
+    /* Act 3: Rich warm sunlit British summer gold */
+    .grade-act3-gold video {
+      filter: saturate(1.15) contrast(1.08) brightness(1.01) sepia(0.08);
+    }
+
+    /* Surgical 50:50 Split-Screen Stage (ONLY active at Act 3 climax 46.25s -> 53.30s) */
+    #split-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      z-index: 20;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .split-half {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      height: 960px;
+      overflow: hidden;
+      background: #06080c;
+    }
+
+    #split-top {
+      top: 0;
+    }
+
+    #split-bottom {
+      top: 960px;
+    }
+
+    .split-clip {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 960px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .split-clip video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.14) contrast(1.08) brightness(0.99) sepia(0.07);
+    }
+
+    /* Soft dark seam shading around y=960 for legible borderless bilingual subtitles */
+    #split-seam-glow {
+      position: absolute;
+      left: 0;
+      top: 810px;
+      width: 1080px;
+      height: 300px;
+      background: linear-gradient(
+        180deg,
+        rgba(4, 6, 10, 0) 0%,
+        rgba(4, 6, 10, 0.72) 40%,
+        rgba(4, 6, 10, 0.86) 50%,
+        rgba(4, 6, 10, 0.72) 60%,
+        rgba(4, 6, 10, 0) 100%
+      );
+      z-index: 26;
+      opacity: 0;
+    }
+
+    /* Glowing hairline divider at y=960px (NO CSS transform — GSAP owns scaleX!) */
+    #split-divider {
+      position: absolute;
+      left: 0;
+      top: 958px;
+      width: 1080px;
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 216, 102, 0) 0%,
+        rgba(0, 210, 190, 0.85) 18%,
+        #ffe799 50%,
+        rgba(0, 210, 190, 0.85) 82%,
+        rgba(255, 216, 102, 0) 100%
+      );
+      box-shadow: 0 0 22px rgba(255, 216, 102, 0.85), 0 0 12px rgba(0, 210, 190, 0.55);
+      transform-origin: center center;
+      z-index: 35;
+    }
+
+    /* Global Atmospheric Layers */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(4, 7, 13, 0.62) 0%,
+          rgba(4, 7, 13, 0.34) 18%,
+          rgba(4, 7, 13, 0.04) 30%,
+          rgba(4, 7, 13, 0.06) 58%,
+          rgba(4, 7, 13, 0.66) 76%,
+          rgba(4, 7, 13, 0.86) 100%
+        ),
+        radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.44) 100%);
+    }
+
+    /* Cold British Rain Wash (Act 1) */
+    #cold-wash {
+      position: absolute;
+      inset: 0;
+      z-index: 27;
+      opacity: 0.72;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 30%, rgba(110, 152, 200, 0.14) 0%, rgba(16, 30, 52, 0.22) 65%, rgba(6, 12, 24, 0.32) 100%);
+      mix-blend-mode: soft-light;
+    }
+
+    /* Warm Sunlit British Summer Gold Bloom (Act 3) */
+    #gold-bloom {
+      position: absolute;
+      inset: 0;
+      z-index: 28;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 34%, rgba(255, 212, 102, 0.20) 0%, rgba(255, 168, 56, 0.09) 48%, rgba(0, 0, 0, 0) 76%);
+      mix-blend-mode: screen;
+    }
+
+    /* Subtle Cinema Impact Flash at Act 2 Surge & Checkered Flag */
+    #impact-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 250, 232, 0.92) 0%, rgba(255, 216, 102, 0.42) 65%, rgba(0, 210, 190, 0.18) 100%);
+    }
+
+    /* =========================================================================
+       UNIVERSAL ORGANIC SAFE BOX (X: 90..890px, Y: 250..1380px)
+       Using left: 195px, width: 690px -> center is exact x=540px AND right edge is 885px < 890px!
+       ========================================================================= */
+
+    /* Official Ackermann GARAGE Watermark strictly centered at top: 258px */
+    #watermark-wrap {
+      position: absolute;
+      top: 258px;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    #wm-white {
+      height: 42px;
+      width: auto;
+      display: inline-block;
+      opacity: 0.72;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.92));
+    }
+
+    /* Minimal Chapter Stamp strictly at top: 314px, dead-center inside X: 215..865px */
+    .era-stamp {
+      position: absolute;
+      top: 314px;
+      left: 215px;
+      width: 650px;
+      text-align: center;
+      z-index: 38;
+      opacity: 0;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(242, 246, 255, 0.88);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.96), 0 0 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .era-stamp .dot {
+      color: #00d2be;
+      margin: 0 10px;
+    }
+
+    .era-stamp.gold .dot {
+      color: #ffd866;
+    }
+
+    /* Borderless Editorial Subtitle / Hook Blocks (Dead-center x=540px, strictly inside X: 215..865px, Y: 1080..1355px!) */
+    .sub-block {
+      position: absolute;
+      left: 215px;
+      width: 650px;
+      top: 1110px;
+      text-align: center;
+      z-index: 42;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sub-block.hook-pos {
+      top: 1105px;
+    }
+
+    .sub-block.lower-safe {
+      top: 1125px;
+    }
+
+    .speaker-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #00e5cf;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.98);
+    }
+
+    .speaker-tag.gold {
+      color: #ffd866;
+    }
+
+    .hook-th-main {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 700;
+      font-size: 50px;
+      line-height: 1.18;
+      color: #ffffff;
+      text-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1);
+      margin-bottom: 10px;
+    }
+
+    .hook-th-main .gold {
+      color: #ffd866;
+      text-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.98),
+        0 0 32px rgba(255, 216, 102, 0.45);
+    }
+
+    .hook-th-sub {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 31px;
+      line-height: 1.28;
+      color: rgba(232, 240, 252, 0.92);
+      text-shadow:
+        0 3px 18px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1);
+    }
+
+    .en-line {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 33px;
+      line-height: 1.18;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1);
+      margin-bottom: 10px;
+    }
+
+    .en-line.big {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .en-line .gold {
+      color: #ffd866;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.98),
+        0 0 28px rgba(255, 216, 102, 0.50);
+    }
+
+    .en-line .teal {
+      color: #52f3e2;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.98),
+        0 0 26px rgba(0, 210, 190, 0.48);
+    }
+
+    .en-line .crimson {
+      color: #ff5768;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.98),
+        0 0 26px rgba(255, 65, 86, 0.48);
+    }
+
+    .th-line {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 30px;
+      line-height: 1.28;
+      letter-spacing: 0.01em;
+      color: #ffe28a;
+      text-shadow:
+        0 3px 18px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1);
+    }
+
+    /* Split-Screen Overlay Container (above #vignette so divider & seam lockups pop!) */
+    #split-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Straddling Seam Subtitles (y: 900..1026px, dead-center inside X: 215..865px) */
+    .seam-sub {
+      position: absolute;
+      left: 215px;
+      width: 650px;
+      top: 902px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .seam-en {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 28px;
+      text-shadow:
+        0 3px 16px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1),
+        0 0 24px rgba(255, 216, 102, 0.35);
+    }
+
+    .seam-en .gold {
+      color: #ffd866;
+    }
+
+    .seam-th {
+      font-family: 'Kanit', sans-serif;
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #ffe28a;
+      line-height: 1.24;
+      text-shadow:
+        0 3px 18px rgba(0, 0, 0, 0.98),
+        0 1px 4px rgba(0, 0, 0, 1),
+        0 0 22px rgba(255, 200, 72, 0.32);
+    }
+
+    /* Split-Screen Bottom Reaction Tag strictly inside Safe Box (y: 1322px < 1380px!) */
+    .react-tag {
+      position: absolute;
+      left: 215px;
+      width: 650px;
+      top: 1322px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 22px rgba(0, 0, 0, 0.92);
+    }
+
+    .react-tag span {
+      color: #ffd866;
+      margin-left: 8px;
+    }
+
+    /* Closing Tribute Lockup strictly inside Safe Box on clean dark upper podium wall (y: 332..470px!) */
+    #final-tribute {
+      position: absolute;
+      left: 215px;
+      width: 650px;
+      top: 332px;
+      text-align: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #final-tribute .serif-tag {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 38px;
+      color: #ffd866;
+      margin-bottom: 6px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.96), 0 0 28px rgba(255, 216, 102, 0.45);
+    }
+
+    #final-tribute .name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.98), 0 0 26px rgba(255, 216, 102, 0.32);
+    }
+
+    #final-tribute .name span {
+      color: #00e5cf;
+    }
+
+    #final-tribute .sub {
+      margin-top: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(242, 232, 207, 0.92);
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.98);
+    }
+
+    /* End Fade to Black */
+    #end-fade {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      z-index: 55;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="hamilton-silverstone-2024" data-width="1080" data-height="1920" data-duration="56.5">
+
+    <!-- Master Audio: Hans Zimmer - Time (acrossfade) + 5 Real F1 Audio Takes (sidechaincompress, -13.9 LUFS, 0 clipping) -->
+    <audio id="aud-master" src="assets/audio/master-mix-v1.mp3" data-start="0" data-duration="56.5" preload="auto"></audio>
+
+    <!-- ACT 1: THE 945-DAY DROUGHT & SELF-DOUBT (0.00s -> 17.85s) -->
+    <div id="clip-01" class="clip-layer grade-act1-mono" style="z-index: 1;">
+      <video id="vid-01" src="assets/clips/c01_helmet_doubt.mp4" data-start="0.00" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-02a" class="clip-layer grade-act1-cold" style="z-index: 2;">
+      <video id="vid-02a" src="assets/clips/c02a_grid_walk.mp4" data-start="6.05" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-02b" class="clip-layer grade-act1-cold" style="z-index: 3;">
+      <video id="vid-02b" src="assets/clips/c02b_rain_visor.mp4" data-start="10.80" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 2: SILVERSTONE STORM, SOFT TIRE GAMBLE & FINAL HUNT (17.50s -> 39.75s) -->
+    <div id="clip-03" class="clip-layer grade-act2-storm" style="z-index: 4;">
+      <video id="vid-03" src="assets/clips/c03_wet_charge.mp4" data-start="17.50" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-04" class="clip-layer grade-act2-surge" style="z-index: 5;">
+      <video id="vid-04" src="assets/clips/c04_soft_pit.mp4" data-start="21.25" muted playsinline preload="auto"></video>
+    </div>
+    <div id="clip-05" class="clip-layer grade-act2-surge" style="z-index: 6;">
+      <video id="vid-05" src="assets/clips/c05_final_hunt.mp4" data-start="25.00" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 3A: TEARS ON THE RADIO — UNCUT COCKPIT BREAKDOWN (39.45s -> 46.55s) -->
+    <div id="clip-06" class="clip-layer grade-act3-gold" style="z-index: 7;">
+      <video id="vid-06" src="assets/clips/c06_cockpit_tears.mp4" data-start="39.45" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- ACT 3B: SURGICAL 50:50 SPLIT-SCREEN CLIMAX (46.25s -> 53.30s) -->
+    <div id="split-stage">
+      <!-- TOP HALF (1080x960): Lewis Hamilton embracing father Anthony Hamilton in parc ferme -->
+      <div id="split-top" class="split-half">
+        <div id="split-top-clip" class="split-clip" style="opacity: 1;">
+          <video id="vid-07-top" src="assets/clips/c07_top_father.mp4" data-start="46.25" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <!-- BOTTOM HALF (1080x960): Roaring Silverstone Grandstands -->
+      <div id="split-bottom" class="split-half">
+        <div id="bot-r1" class="split-clip" style="z-index: 1;">
+          <video id="vid-07-b1" src="assets/clips/c07_bot1_fans.mp4" data-start="46.25" muted playsinline preload="auto"></video>
+        </div>
+        <div id="bot-r2" class="split-clip" style="z-index: 2;">
+          <video id="vid-07-b2" src="assets/clips/c07_bot2_stands.mp4" data-start="49.55" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+
+      <div id="split-seam-glow"></div>
+    </div>
+
+    <!-- ACT 3C: CLOSING HERO FRAME — GOLD TROPHY & UNION JACK (52.95s -> 56.50s) -->
+    <div id="clip-08" class="clip-layer grade-act3-gold" style="z-index: 22;">
+      <video id="vid-08" src="assets/clips/c08_gold_trophy.mp4" data-start="52.95" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- Atmospheric Grades & Vignette -->
+    <div id="vignette"></div>
+    <div id="cold-wash"></div>
+    <div id="gold-bloom"></div>
+    <div id="impact-flash"></div>
+
+    <!-- Split-Screen Foreground Overlay (above vignette) -->
+    <div id="split-overlay">
+      <div id="split-divider"></div>
+
+      <div id="seam-sub-1" class="seam-sub">
+        <div class="seam-en">“IT MEANS A LOT... <span class="gold">I LOVE YOU, BONO.</span>”</div>
+        <div class="seam-th">“มีความหมายมากจริงๆ... ผมรักนายนะ โบโน่”</div>
+      </div>
+
+      <div id="seam-sub-2" class="seam-sub">
+        <div class="seam-en"><span class="gold">945 DAYS</span> · 9× SILVERSTONE · 104 WINS</div>
+        <div class="seam-th">น้ำตาของตำนานที่ไม่มีวันยอมแพ้</div>
+      </div>
+
+      <div id="tag-b1" class="react-tag">SILVERSTONE <span>· HOME CROWD ERUPTS</span></div>
+      <div id="tag-b2" class="react-tag">160,000+ FANS <span>· STANDING OVATION</span></div>
+    </div>
+
+    <!-- Minimal Chapter Stamps (strictly at top: 314px) -->
+    <div id="era-act1" class="era-stamp">945 DAYS <span class="dot">•</span> WITHOUT A WIN</div>
+    <div id="era-act2" class="era-stamp">SILVERSTONE <span class="dot">•</span> LAP 39 GAMBLE</div>
+    <div id="era-act3" class="era-stamp gold">HOME REDEMPTION <span class="dot">•</span> 2024</div>
+
+    <!-- ACT 1 OPENING HOOK & REAL INTERVIEW REFLECTION -->
+    <div id="sub-hook" class="sub-block hook-pos">
+      <div class="hook-th-main"><span class="gold">56 สนาม</span> ที่ไร้ชัยชนะ...</div>
+      <div class="hook-th-sub">จนแม้แต่แชมป์โลก 7 สมัยยังเกือบถอดใจ</div>
+    </div>
+
+    <div id="sub-doubt-1" class="sub-block lower-safe">
+      <div class="speaker-tag">LEWIS HAMILTON · #44</div>
+      <div class="en-line">“THERE'S BEEN DAYS <span class="teal">SINCE 2021</span>”</div>
+      <div class="th-line">“มีหลายวันตั้งแต่ปี 2021 จนถึงวันนี้...”</div>
+    </div>
+
+    <div id="sub-doubt-2" class="sub-block lower-safe">
+      <div class="speaker-tag">LEWIS HAMILTON · #44</div>
+      <div class="en-line">“WHERE I DIDN'T FEEL<br/><span class="crimson">GOOD ENOUGH</span>”</div>
+      <div class="th-line">“ที่ผมไม่รู้สึกว่าตัวเองดีพอ...<br/>หรือจะกลับมาได้อีกไหม”</div>
+    </div>
+
+    <!-- ACT 2 STRATEGY CALLOUT & 1:1 SYNCED FINISH COMMENTARY -->
+    <div id="sub-soft-gamble" class="sub-block lower-safe">
+      <div class="speaker-tag gold">THE FINAL STINT GAMBLE</div>
+      <div class="en-line">USED <span class="crimson">SOFT</span> TIRES<br/>VS MAX ON <span class="gold">HARDS</span></div>
+      <div class="th-line">เดิมพันยาง SOFT มือสอง<br/>สู้ MAX VERSTAPPEN ยาง HARD</div>
+    </div>
+
+    <div id="sub-hunt-1" class="sub-block lower-safe">
+      <div class="en-line">FINAL CORNERS AT <span class="teal">SILVERSTONE</span></div>
+      <div class="th-line">โค้งสุดท้ายที่ซิลเวอร์สโตน · ห่างแค่ 1.465 วินาที</div>
+    </div>
+
+    <div id="sub-hunt-2" class="sub-block lower-safe">
+      <div class="en-line big">THE CROWDS ARE<br/><span class="gold">GOING CRAZY!</span></div>
+      <div class="th-line">แฟนความเร็วอังกฤษทั้งสนามส่งเสียงเชียร์สนั่น!</div>
+    </div>
+
+    <div id="sub-win-1" class="sub-block lower-safe">
+      <div class="en-line big">LEWIS HAMILTON <span class="gold">WINS</span><br/>THE BRITISH GP!</div>
+      <div class="th-line">ลูอิส แฮมิลตัน คว้าแชมป์บริติช กรังด์ปรีซ์!</div>
+    </div>
+
+    <div id="sub-win-2" class="sub-block lower-safe">
+      <div class="en-line big">RECORD-BREAKING<br/><span class="gold">9TH WIN</span> AT HOME!</div>
+      <div class="th-line">แชมป์สนามบ้านเกิดสมัยที่ 9 ทำลายสถิติโลกตลอดกาล!</div>
+    </div>
+
+    <!-- ACT 3 TEAM RADIO OVER COCKPIT BREAKDOWN -->
+    <div id="sub-bono" class="sub-block lower-safe">
+      <div class="speaker-tag">BONO · RACE ENGINEER</div>
+      <div class="en-line big">“GET IN THERE, <span class="gold">LEWIS!</span> YOU'RE THE MAN!”</div>
+      <div class="th-line">“สุดยอดเลยลูอิส! นายมันตัวจริง!”</div>
+    </div>
+
+    <div id="sub-tears" class="sub-block lower-safe">
+      <div class="speaker-tag gold">LEWIS HAMILTON · TEAM RADIO</div>
+      <div class="en-line">“THANK YOU SO MUCH, GUYS...”</div>
+      <div class="th-line">“ขอบคุณทุกคนมาก... ผมรอวันนี้มานานเหลือเกิน”</div>
+    </div>
+
+    <!-- CLOSING TRIBUTE LOCKUP (inside Universal Safe Box Y <= 1350px) -->
+    <div id="final-tribute">
+      <div class="serif-tag">King of Silverstone</div>
+      <div class="name">LEWIS HAMILTON <span>· #44</span></div>
+      <div class="sub">9× BRITISH GP WINNER · 104 VICTORIES</div>
+    </div>
+
+    <!-- End Fade -->
+    <div id="end-fade"></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark strictly centered at top: 258px -->
+    <div id="watermark-wrap">
+      <img id="wm-white" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DURATION = 56.5;
+      const master = gsap.timeline({ paused: true });
+
+      master.set('#root', { opacity: 1 }, 0);
+      master.to({}, { duration: DURATION }, 0);
+
+      // Helper: Full-screen video clip dissolve + smooth continuous cinema scale
+      function placeClip(id, start, end, fadeIn, fadeOut, scaleFrom, scaleTo) {
+        const el = document.querySelector(id);
+        const vid = el.querySelector('video');
+        if (fadeIn > 0) {
+          master.fromTo(el, { opacity: 0 }, { opacity: 1, duration: fadeIn, ease: 'power1.inOut' }, start);
+        } else {
+          master.set(el, { opacity: 1 }, start);
+        }
+        master.fromTo(
+          vid,
+          { scale: scaleFrom },
+          { scale: scaleTo, duration: end - start, ease: 'none' },
+          start
+        );
+        if (fadeOut > 0) {
+          master.to(el, { opacity: 0, duration: fadeOut, ease: 'power1.inOut' }, end - fadeOut);
+        }
+      }
+
+      // Helper: Calm editorial subtitle entrance + clean non-overlapping exit
+      function placeSub(id, start, end, enterDur = 0.42, exitDur = 0.30) {
+        const el = document.querySelector(id);
+        master.fromTo(
+          el,
+          { opacity: 0, y: 18, filter: 'blur(6px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: enterDur, ease: 'power3.out' },
+          start
+        );
+        master.to(
+          el,
+          { opacity: 0, y: -10, filter: 'blur(4px)', duration: exitDur, ease: 'power2.in' },
+          Math.max(start + enterDur + 0.05, end - exitDur)
+        );
+      }
+
+      // =====================================================================
+      // ACT 1 — THE 945-DAY DROUGHT & SELF-DOUBT (0.00s -> 17.85s)
+      // =====================================================================
+      placeClip('#clip-01',  0.00,  6.40, 0.45, 0.35, 1.02, 1.08);
+      placeClip('#clip-02a', 6.05, 11.15, 0.35, 0.35, 1.01, 1.07);
+      placeClip('#clip-02b', 10.80, 17.85, 0.35, 0.35, 1.02, 1.08);
+
+      // Chapter Stamp: Act 1
+      master.fromTo('#era-act1', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.70, ease: 'power2.out' }, 0.45);
+      master.to('#era-act1', { opacity: 0, duration: 0.45, ease: 'power2.in' }, 16.95);
+
+      // Opening Hook + Real Hamilton Interview Reflection (synced to Whisper master-mix-v1!)
+      placeSub('#sub-hook',    0.60,  7.60, 0.55, 0.38);
+      placeSub('#sub-doubt-1', 8.55, 12.40, 0.38, 0.28);
+      placeSub('#sub-doubt-2', 12.50, 17.20, 0.38, 0.32);
+
+      // =====================================================================
+      // ACT 2 — SILVERSTONE STORM, SOFT TIRE GAMBLE & FINAL HUNT (17.50s -> 39.75s)
+      // =====================================================================
+      // Smooth cold-slate release + gentle flash lift right on the orchestral acrossfade!
+      master.to('#cold-wash', { opacity: 0.0, duration: 1.10, ease: 'power2.inOut' }, 17.30);
+      master.fromTo('#impact-flash', { opacity: 0 }, { opacity: 0.42, duration: 0.14, ease: 'power2.in' }, 17.45);
+      master.to('#impact-flash', { opacity: 0, duration: 0.65, ease: 'power3.out' }, 17.60);
+
+      placeClip('#clip-03', 17.50, 21.65, 0.30, 0.35, 1.05, 1.01);
+      placeClip('#clip-04', 21.25, 25.40, 0.35, 0.35, 1.02, 1.07);
+      placeClip('#clip-05', 25.00, 39.75, 0.35, 0.30, 1.01, 1.06);
+
+      // Chapter Stamp: Act 2
+      master.fromTo('#era-act2', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.60, ease: 'power2.out' }, 17.85);
+      master.to('#era-act2', { opacity: 0, duration: 0.45, ease: 'power2.in' }, 38.90);
+
+      // Subtle celebration flash as Hamilton crosses the checkered flag (33.90s!)
+      master.fromTo('#impact-flash', { opacity: 0 }, { opacity: 0.50, duration: 0.12, ease: 'power2.in', immediateRender: false }, 33.85);
+      master.to('#impact-flash', { opacity: 0, duration: 0.65, ease: 'power3.out' }, 33.98);
+
+      // Strategy Callout + 1:1 Synced Commentary Subtitles
+      placeSub('#sub-soft-gamble', 18.10, 24.75, 0.45, 0.32);
+      placeSub('#sub-hunt-1',      25.45, 29.80, 0.38, 0.28);
+      placeSub('#sub-hunt-2',      30.00, 33.45, 0.35, 0.25);
+      placeSub('#sub-win-1',       33.90, 36.85, 0.32, 0.24);
+      placeSub('#sub-win-2',       37.10, 39.65, 0.32, 0.25);
+
+      // =====================================================================
+      // ACT 3A — BREAKING DOWN IN THE COCKPIT (39.45s -> 46.55s)
+      // =====================================================================
+      master.to('#gold-bloom', { opacity: 1, duration: 0.90, ease: 'power2.out' }, 39.45);
+      placeClip('#clip-06', 39.45, 46.55, 0.35, 0.30, 1.01, 1.07);
+
+      master.fromTo('#era-act3', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.60, ease: 'power2.out' }, 39.85);
+      master.to('#era-act3', { opacity: 0, duration: 0.45, ease: 'power2.in' }, 45.80);
+
+      placeSub('#sub-bono',  39.95, 43.95, 0.35, 0.25);
+      placeSub('#sub-tears', 44.15, 46.20, 0.32, 0.24);
+
+      // =====================================================================
+      // ACT 3B — SURGICAL 50:50 SPLIT-SCREEN CLIMAX (46.25s -> 53.30s)
+      // Top: Father Anthony Hamilton embrace | Bottom: Roaring Silverstone Grandstands
+      // =====================================================================
+      master.set('#split-divider', { scaleX: 0 }, 0);
+      master.fromTo('#split-stage',   { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 46.25);
+      master.fromTo('#split-overlay', { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 46.25);
+      master.fromTo(
+        '#split-bottom',
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.out' },
+        46.27
+      );
+      master.to('#split-seam-glow', { opacity: 1, duration: 0.48, ease: 'power2.out' }, 46.32);
+      master.fromTo('#split-divider', { scaleX: 0 }, { scaleX: 1, duration: 0.62, ease: 'power3.out' }, 46.30);
+
+      // Subtle cinema push on Top Half (Father embrace)
+      master.fromTo('#vid-07-top', { scale: 1.01 }, { scale: 1.06, duration: 7.05, ease: 'none' }, 46.25);
+
+      // Bottom Half: 2 seamless crowd reaction cuts + safe-zone tags (y=1322px)
+      function placeSplitBot(clipId, tagId, start, end, fadeIn, fadeOut) {
+        const el = document.querySelector(clipId);
+        const vid = el.querySelector('video');
+        const tag = document.querySelector(tagId);
+        if (fadeIn > 0) {
+          master.fromTo(el, { opacity: 0 }, { opacity: 1, duration: fadeIn, ease: 'power1.inOut' }, start);
+        } else {
+          master.set(el, { opacity: 1 }, start);
+        }
+        master.fromTo(vid, { scale: 1.01 }, { scale: 1.06, duration: end - start, ease: 'none' }, start);
+        if (fadeOut > 0) {
+          master.to(el, { opacity: 0, duration: fadeOut, ease: 'power1.inOut' }, end - fadeOut);
+        }
+        master.fromTo(tag, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' }, start + 0.14);
+        master.to(tag, { opacity: 0, y: -6, duration: 0.25, ease: 'power2.in' }, end - 0.30);
+      }
+
+      placeSplitBot('#bot-r1', '#tag-b1', 46.25, 49.90, 0.00, 0.30);
+      placeSplitBot('#bot-r2', '#tag-b2', 49.55, 53.30, 0.30, 0.30);
+
+      // Straddling Seam Bilingual Subtitles (Zero face overlap, strictly inside X: 195..885px)
+      placeSub('#seam-sub-1', 46.55, 50.15, 0.42, 0.28);
+      placeSub('#seam-sub-2', 50.30, 53.05, 0.42, 0.28);
+
+      // Clean exit of split-screen back to full-screen
+      master.to('#split-divider', { scaleX: 0, duration: 0.32, ease: 'power2.in' }, 52.95);
+      master.to('#split-overlay', { opacity: 0, duration: 0.32, ease: 'power2.in' }, 52.98);
+      master.to('#split-stage',   { opacity: 0, duration: 0.38, ease: 'power2.inOut' }, 53.00);
+
+      // =====================================================================
+      // ACT 3C — CLOSING HERO FRAME: GOLD TROPHY & UNION JACK (52.95s -> 56.50s)
+      // Unobstructed full gold trophy & Hamilton face below the top-wall tribute lockup!
+      // =====================================================================
+      master.fromTo('#clip-08', { opacity: 0 }, { opacity: 1, duration: 0.38, ease: 'power1.inOut' }, 52.95);
+      master.fromTo('#vid-08', { scale: 1.06, y: 42 }, { scale: 1.11, y: 24, duration: 3.55, ease: 'none' }, 52.95);
+
+      master.fromTo(
+        '#final-tribute',
+        { opacity: 0, y: 20, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.72, ease: 'power3.out' },
+        53.30
+      );
+
+      // Gentle closing cinema fade to black on the final solo piano chord (56.50s)
+      master.to('#end-fade', { opacity: 1, duration: 0.85, ease: 'power2.inOut' }, 55.65);
+
+      // Register deterministic timeline for HyperFrames
+      window.__timelines = window.__timelines || {};
+      window.__timelines['hamilton-silverstone-2024'] = master;
+      window.addEventListener('hf-seek', (e) => {
+        const t = e.detail && typeof e.detail.time === 'number' ? e.detail.time : 0;
+        master.time(Math.max(0, Math.min(DURATION, t)), false);
+      });
+      master.time(0, false);
+
+      // Ensure local bundled fonts finish loading before frame capture
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.fonts = Promise.all([
+        document.fonts.load('700 20px "Montserrat"'),
+        document.fonts.load('800 36px "Montserrat"'),
+        document.fonts.load('900 44px "Montserrat"'),
+        document.fonts.load('italic 700 40px "Playfair Display"'),
+        document.fonts.load('600 33px "Kanit"'),
+        document.fonts.load('700 52px "Kanit"'),
+        document.fonts.ready,
+      ]);
+    })();
+  </script>
+</body>
+</html>

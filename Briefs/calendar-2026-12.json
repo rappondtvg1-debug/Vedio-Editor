@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-11-29T20:35:26+07:00",
+  "updatedAt": "2026-11-30T20:12:54+07:00",
   "items": [
     {
       "day": 1,
@@ -22,11 +22,11 @@
         "act2": "Silverstone 2024 ท่ามกลางฝนตกสลับแห้ง การเรียกเข้าพิตเปลี่ยนยางสลิกเป๊ะทุกจังหวะพาเขาต้านทาน Max Verstappen ช่วงท้าย",
         "act3": "เข้าเส้นชัยคว้าแชมป์สนามเดียวครบ 9 สมัยทำลายสถิติตลอดกาล พร้อมเสียงวิทยุสะอื้น I can't stop crying ท่ามกลางแฟนอังกฤษ"
       },
-      "status": "scripted",
-      "currentVersion": null,
+      "status": "ready_for_review",
+      "currentVersion": "v2",
       "youtubeVideoId": null,
       "tiktokPublishId": null,
-      "notes": ""
+      "notes": "v2 upgrade: 0-3.5s Cold-Open Hook, tight ~48s dramatic stakes (Soft vs Max gap), single unbroken orchestral instrumental track with smooth envelope ramps (zero splice, zero pumping)."
     },
     {
       "day": 2,

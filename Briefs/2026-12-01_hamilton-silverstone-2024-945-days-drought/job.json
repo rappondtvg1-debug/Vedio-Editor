@@ -7,10 +7,10 @@
   "folderName": "2026-12-01_hamilton-silverstone-2024-945-days-drought",
   "style": "storytelling_tribute",
   "title": "945 วันแห่งการรอคอย Hamilton ร่ำไห้คว้าแชมป์ Silverstone 2024",
-  "status": "scripted",
-  "currentVersion": null,
+  "status": "ready_for_review",
+  "currentVersion": "v2",
   "youtubeVideoId": null,
   "tiktokPublishId": null,
-  "notes": "",
-  "updatedAt": "2026-11-29T20:35:26+07:00"
+  "notes": "v2 upgrade: 0-3.5s Cold-Open Hook, tight ~48s dramatic stakes (Soft vs Max gap), single unbroken orchestral instrumental track with smooth envelope ramps (zero splice, zero pumping).",
+  "updatedAt": "2026-11-30T20:12:54+07:00"
 }
