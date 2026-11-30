@@ -86,18 +86,19 @@ Apply these exact rules whenever creating or iterating on a **3D Pillar Data Com
 
 ---
 
-## 3. Style Playbook — Storytelling & Emotional Tribute (`Day 1 v2` · `Max v2` · `Marc v2` Approved Benchmarks)
+## 3. Style Playbook — High-Energy Driver Aura, Hype Edits & Storytelling (PRIMARY STANDARD · 2026-11-30 Pivot)
 
-Apply these exact rules whenever editing a **Motorsport Storytelling / Documentary / Emotional Tribute** Short (permanent standard for Days 1–31, locked by owner feedback on `2026-11-30`):
+Apply these exact rules whenever editing a **Driver Aura / Badass Hype Edit** (primary Ackermann GARAGE format, `~45–50%` of calendar) or **Adrenaline Survival / Tech-Sound Short** (permanent standard locked by owner feedback on `2026-11-30`):
 
-### 3.1 Narrative Pacing, Cold-Open Hook & Escalating Drama
-- **Mandatory `0.0–3.5s` Cold-Open Flash-Forward Hook**: ALWAYS open immediately on the peak emotional/shock moment paired with an open curiosity loop (raw audio flash + bold Thai hook + unanswered question). **ZERO slow silent intros.**
-- **Tight High-Retention Pacing (`~45–50s` Target, strictly `≤ 59.5s`)**: Escalate narrative tension and stakes every **5–7 seconds** — **Cold-Open Hook (`0.0–3.5s`)** → **Tight Rock-Bottom Setback (`~7–9s` max)** → **Mid-Clip Tactical Twist / Escalating Gap-Stakes Drama** → **Explosive Climax & Emotional Payoff** → **Crisp Close**. Eliminate drifting filler takes while still letting crucial facial expressions, overtakes, and trophy moments breathe cleanly (no frantic 1-second chopping).
-- **Color Grading Per Act**: Shift visual tone deliberately to mirror emotion — e.g., intense high-contrast flash on Cold Open → moody cold desaturated slate during setbacks/crashes → crisp high-tension race contrast during tactical stakes → rich warm crimson/gold during triumph & emotional legacy.
+### 3.1 Driver Aura, High-Energy Pacing & Beat-Synced Velocity
+- **Primary Vibe — Pure Aura & Replayable Adrenaline (ZERO Slow Sad Docs)**: Prioritize badass driver swagger, cold-blooded race IQ, ruthless overtakes, millimeter wall-kissing precision, exhaust/engine hype, and jaw-dropping physics saves. Reserve emotional tribute arcs only when the owner explicitly requests a rare farewell/tribute piece.
+- **Snappy Adrenaline Runtime (`25–42s` Sweet Spot, strictly `≤ 59.5s`)**: Design every Aura/Hype edit for maximum loopability and zero dead air — **`0.0–2.5s` Instant Hook / Iconic Radio or Exhaust Ignition** → **`2.5–12.0s` Rapid Tension Build & Beat Pre-Drop** → **`12.0–32.0s` Bass-Drop Velocity Escalation & Ruthless Flex Montage** → **`32.0–38.0s` Cold-Blooded Signature Payoff / Loopable Mic-Drop Close**.
+- **Beat-Synced Velocity Cuts & Speed Ramps**: Lock visual cuts, slow-mo-to-snap speed ramps, overtake impacts, and exhaust flame pops tightly onto the music's real beat grid and bass drop — dynamic, razor-sharp, and rhythmic (never drifting 12-second filler takes, and never chaotic off-beat jitter).
+- **High-Contrast Aura Color Grading**: Shift tone deliberately with the beat drop — e.g., moody dark desaturated tension pre-drop → crisp high-contrast neon/track-lights/flame saturation explosion on the drop (rich crimson, emerald, championship gold, or midnight carbon contrast).
 
-### 3.2 Seamless Unbroken Audio Architecture (Zero Splice, Zero Pumping)
-- **ONE Continuous Unbroken Cinematic/Orchestral Instrumental Segment**: Always select **ONE single continuous, unbroken instrumental window** (no vocals, **ZERO mid-song bar jumps or `acrossfade` splices between distant parts of a track!**) whose natural musical build peaks right at the climax.
-- **Wide Gentle Volume Envelope Ramps (ZERO Pumping `sidechaincompress`)**: **NEVER use `sidechaincompress`** (causes audible pumping/"ฮึ่งๆ" artifacts) and **NEVER use hard `volume='if(between(...))'` steps**. Instead, dip music ONLY during spoken quotes using wide, smooth cosine/linear FFmpeg volume ramps (**`-4 to -5 dB` over `500–600ms`** entering and exiting each quote).
+### 3.2 Seamless Unbroken High-Energy Audio Architecture (Zero Splice, Zero Pumping)
+- **ONE Continuous Unbroken Hype Instrumental Segment**: Always select **ONE single continuous, unbroken track window** (driving Phonk / Dark Synth / Bass-Drop Electronic / Aggressive Hybrid-Orchestral instrumental — **ZERO mid-song bar jumps or `acrossfade` splices between distant parts of a track!**) whose natural pre-drop tension and main bass drop align directly with the edit's payoff moment.
+- **Engine & Exhaust Hype + Wide Gentle Envelope Ramps (ZERO Pumping `sidechaincompress`)**: Preserve raw high-impact engine screams, downshift crackles, and pit-exit V8 ignitions cleanly in the mix! **NEVER use `sidechaincompress`** (causes audible pumping/"ฮึ่งๆ" artifacts) and **NEVER use hard `volume='if(between(...))'` steps**. Dip music ONLY during short iconic radio/commentary bites using smooth wide cosine/linear FFmpeg volume ramps (**`-4 to -5 dB` over `400–550ms`** entering and exiting each quote).
 - **Smooth Spoken Clip Fades & Clean Master**: Apply **`250ms` smooth head/tail fades** (`afade=t=in:d=0.25` + `afade=t=out:d=0.25`, plus gentle `highpass=f=120` on radio/broadcast clips so background engine room tone never cuts abruptly). Master final audio to **`-14.0 LUFS` (±0.5)**, **`≤ -1.0 dBTP`**, **`0` clipping samples**, and verify smooth per-second loudness programmatically (`ebur128` / `astats`).
 
 ### 3.3 Editorial Typography & Bilingual Subtitle Discipline
