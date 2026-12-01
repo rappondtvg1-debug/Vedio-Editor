@@ -7,10 +7,10 @@
   "folderName": "2026-12-02_zero-to-100-formula-e-vs-f1-3d",
   "style": "3d_pillar_comparison",
   "title": "เทียบ 0-100 กม./ชม. 3D ทำไม Formula E ออกตัวไวกว่า F1",
-  "status": "scripted",
-  "currentVersion": null,
+  "status": "ready_for_review",
+  "currentVersion": "v2",
   "youtubeVideoId": null,
   "tiktokPublishId": null,
   "notes": "",
-  "updatedAt": "2026-11-29T20:35:26+07:00"
+  "updatedAt": "2026-12-02T00:12:29+07:00"
 }

@@ -220,7 +220,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .loading-pill.done { opacity: 0; }
 
-/* Minimal Floating 3D Pod Labels (Name + 1-word status pill ONLY) */
+/* Clean Non-Overlapping Floating Character Labels (Name · Status + 1 crisp action line) */
 .pod-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .pod-tag {
   position: absolute;
@@ -228,22 +228,26 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   pointer-events: auto;
   cursor: pointer;
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(10, 13, 20, 0.78);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: rgba(11, 14, 21, 0.84);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-  white-space: nowrap;
-  transition: border-color 0.16s, transform 0.16s, background 0.16s;
+  border: 1px solid color-mix(in srgb, var(--pc, #64748b) 42%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  max-width: 215px;
+  text-align: left;
+  transition: border-color 0.16s, background 0.16s;
 }
-.pod-tag:hover { border-color: rgba(255, 255, 255, 0.32); background: rgba(16, 20, 30, 0.92); }
-.pod-tag .p-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pc, var(--dim)); box-shadow: 0 0 8px var(--pc, transparent); }
-.pod-tag .p-name { font-size: 12px; font-weight: 600; color: #f8fafc; }
-.pod-tag .p-st { font-family: var(--en); font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pc, var(--mut)); }
+.pod-tag:hover { border-color: rgba(255, 255, 255, 0.36); background: rgba(16, 20, 30, 0.94); }
+.pod-tag .p-top { display: flex; align-items: center; gap: 6px; width: 100%; }
+.pod-tag .p-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--pc, var(--dim)); box-shadow: 0 0 8px var(--pc, transparent); }
+.pod-tag .p-name { font-size: 12px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
+.pod-tag .p-st { font-family: var(--en); font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pc, var(--mut)); margin-left: auto; }
+.pod-tag .p-task { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 192px; line-height: 1.25; }
 
 /* Slim Floating Glass Left Rail (240px) */
 .rail {

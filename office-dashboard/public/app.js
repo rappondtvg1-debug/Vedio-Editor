@@ -35,9 +35,9 @@ import './scene3d.js';
 
   const AGENT_MONOGRAM = {
     acker:      { text: 'AK', accent: '#fbbf24' },
-    strategist: { text: 'ST', accent: '#a78bfa' },
-    editor:     { text: 'ED', accent: '#f43f5e' },
-    monitor:    { text: 'MN', accent: '#38bdf8' },
+    strategist: { text: 'AP', accent: '#14b8a6' },
+    editor:     { text: 'NT', accent: '#f43f5e' },
+    monitor:    { text: 'RD', accent: '#38bdf8' },
   };
 
   const QUICK_COMMANDS = [
@@ -147,14 +147,28 @@ import './scene3d.js';
     if (card) card.innerHTML = '';
   }
 
-  // ───────── 3D floating minimal pod pills (Name + 1-word status ONLY) ─────────
+  // ───────── 3D floating character labels (Name · Status + 1 crisp task line, non-overlapping) ─────────
   function updatePodLabels(projected) {
     const wrap = $('#podLabels');
     if (!wrap || !state) return;
     const byId = Object.fromEntries((state.agents || []).map((a) => [a.id, a]));
     const visible = new Set();
 
-    for (const p of projected) {
+    // Anti-overlap stagger in 2D screen space
+    const sorted = [...projected].sort((a, b) => a.x - b.x);
+    const placed = [];
+    for (const p of sorted) {
+      let lx = Math.max(275, Math.min(wrap.clientWidth - 115, p.x));
+      let ly = Math.max(58, Math.min(wrap.clientHeight - 28, p.y));
+      for (const prev of placed) {
+        if (Math.abs(lx - prev.x) < 195 && Math.abs(ly - prev.y) < 48) {
+          ly = Math.max(58, prev.y - 50);
+        }
+      }
+      placed.push({ id: p.id, x: lx, y: ly, activity: p.activity });
+    }
+
+    for (const p of placed) {
       const a = byId[p.id];
       if (!a) continue;
       visible.add(p.id);
@@ -163,7 +177,7 @@ import './scene3d.js';
         el = document.createElement('button');
         el.type = 'button';
         el.className = 'pod-tag';
-        el.innerHTML = `<i class="p-dot"></i><span class="p-name"></span><span class="p-st"></span>`;
+        el.innerHTML = `<div class="p-top"><i class="p-dot"></i><span class="p-name"></span><span class="p-st"></span></div><div class="p-task"></div>`;
         el.addEventListener('click', () => selectAgent(p.id, true));
         wrap.appendChild(el);
         podTagEls.set(p.id, el);
@@ -175,9 +189,12 @@ import './scene3d.js';
       el.style.display = 'inline-flex';
       const nm = el.querySelector('.p-name');
       const st = el.querySelector('.p-st');
+      const tk = el.querySelector('.p-task');
       if (nm.textContent !== a.name) nm.textContent = a.name;
       const stTxt = String(a.state || 'idle');
       if (st.textContent !== stTxt) st.textContent = stTxt;
+      const line = p.activity || a.currentTask || '';
+      if (tk.textContent !== line) tk.textContent = line;
     }
     for (const [id, el] of podTagEls.entries()) {
       if (!visible.has(id)) el.style.display = 'none';

@@ -282,8 +282,8 @@ function buildAgents(calendar, cron, swarm, now) {
   else if (nd && nd.status !== 'published') acker = { ...acker, state: 'waiting', station: 'lounge', currentTask: `คิว D+1: Day ${nd.day} · ${clip(nd.title, 60)} (${nd.status})` };
   acker = { ...acker, swarm: ackSw.swarm || null, lastActive: acker.lastActive || ackSw.lastActive || null };
 
-  // Strategist — content & scripts
-  let strategist = { id: 'strategist', name: 'Strategist', role: 'Content · Scripts', state: 'idle', station: 'lounge', currentTask: 'คิดไอเดียคลิป Aura/Hype ใหม่ๆ ที่โซฟา', lastActive: null };
+  // คุณ Apex — Content & Script Strategist
+  let strategist = { id: 'strategist', name: 'คุณ Apex', role: 'Content · Scripts', state: 'idle', station: 'lounge', currentTask: 'คิดไอเดียคลิป Aura/Hype ใหม่ๆ ที่โซฟา', lastActive: null };
   const stSw = fromSwarm('strategist');
   const needScript = items.find((i) => i.publishDate >= calendar.tomorrow && i.status !== 'published' && !i.hasScript);
   if (stSw.state === 'working') strategist = { ...strategist, ...stSw, station: 'board' };
@@ -291,19 +291,19 @@ function buildAgents(calendar, cron, swarm, now) {
   else { const scripted = items.filter((i) => i.hasScript).length; strategist.currentTask = `สคริปต์พร้อม ${scripted}/${items.length} วัน · ปฏิทิน ${calendar.active?.calendarId || '-'}`; }
   strategist = { ...strategist, swarm: stSw.swarm || null, lastActive: strategist.lastActive || stSw.lastActive || null };
 
-  // Editor — RTX 3070 Ti render rig
-  let editor = { id: 'editor', name: 'Editor', role: 'Video · RTX 3070 Ti Rig', state: 'idle', station: 'lounge', currentTask: 'พักสายตา · Rig เย็นฉ่ำ', lastActive: null };
+  // คุณ Nitro — Lead Video Editor (RTX 3070 Ti rig)
+  let editor = { id: 'editor', name: 'คุณ Nitro', role: 'Lead Editor · RTX 3070 Ti', state: 'idle', station: 'lounge', currentTask: 'พักสายตา · Rig เย็นฉ่ำ', lastActive: null };
   const edSw = fromSwarm('editor');
   if (producing) editor = { ...editor, state: 'rendering', station: 'rig', currentTask: `เรนเดอร์ 60fps Day ${producing.day} · ${clip(producing.title, 56)}`, lastActive: iso(jobMs(producing)) };
   else if (edSw.state === 'working') editor = { ...editor, ...edSw, state: 'working', station: 'rig' };
   else if (nd && ['scripted', 'approved'].includes(nd.status)) editor = { ...editor, state: 'waiting', station: 'lounge', currentTask: `สแตนด์บาย Day ${nd.day} · เริ่มตัด 19:30` };
   editor = { ...editor, swarm: edSw.swarm || null, lastActive: editor.lastActive || edSw.lastActive || null };
 
-  // Monitor — cyber pit-crew bot (cron + swarm health)
-  let monitor = { id: 'monitor', name: 'Monitor', role: 'Cron · Swarm Radar', state: 'waiting', station: 'board', currentTask: 'เฝ้าเรดาร์ cron 19:30 / 21:30', lastActive: cron.modifiedAt || null };
+  // คุณ Radar — Ops & Automation Monitor (cron + swarm health)
+  let monitor = { id: 'monitor', name: 'คุณ Radar', role: 'Ops · Cron & Swarm', state: 'waiting', station: 'board', currentTask: 'เฝ้าเรดาร์ cron 19:30 / 21:30', lastActive: cron.modifiedAt || null };
   const moSw = fromSwarm('monitor');
   if (moSw.state === 'working') monitor = { ...monitor, ...moSw };
-  else if (cron.available && cron.nextCron) monitor.currentTask = `รอบถัดไป ${cron.nextCron.label} BKK (อีก ${cron.nextCron.inLabel}) · Auto-Edit D-1`;
+  else if (cron.available && cron.nextCron) monitor.currentTask = `รอบถัดไป ${cron.nextCron.label} BKK (อีก ${cron.nextCron.inLabel}) · Auto-Edit D-2`;
   else if (!cron.available) { monitor.state = 'idle'; monitor.currentTask = 'ไม่พบ cron log — เปิด sidecar Daily D-1'; }
   monitor = { ...monitor, swarm: moSw.swarm || null, lastActive: monitor.lastActive || moSw.lastActive || null };
 

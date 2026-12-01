@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-11-30T20:24:00+07:00",
+  "updatedAt": "2026-12-02T00:30:12+07:00",
   "items": [
     {
       "day": 1,
@@ -43,8 +43,8 @@
         "act2": "รถ F1 ทำเวลา ~2.6 วินาที ก่อนโดน Formula E Gen3 Evo แซงขาดที่ 1.86 วินาทีด้วยแรงบิดไฟฟ้าและระบบ AWD",
         "act3": "ดึงกล้องกว้างเฉลยจ้าวอัตราเร่ง Top Fuel 0.8 วินาที สรุปจุดแข็งแรงบิดออกตัวไฟฟ้า vs ความเร็วปลาย F1"
       },
-      "status": "scripted",
-      "currentVersion": null,
+      "status": "ready_for_review",
+      "currentVersion": "v2",
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": ""
@@ -64,8 +64,8 @@
         "act2": "Bass Drop สปีดแรมป์โชว์ 200-IQ DRS Trap: Sainz เลี้ยงระยะ Norris 0.8 วิเป๊ะทุกทางตรง ปิดประตูแซง Russell กับ Hamilton ตายสนิท",
         "act3": "รอบสุดท้ายแรงกดดันทำ Russell เสียหลักชนกำแพงโค้ง 10 Sainz คว้าชัยหยุดสถิติไร้พ่าย Red Bull พร้อมออร่าตัวพ่อสุดเย็นชา"
       },
-      "status": "scripted",
-      "currentVersion": null,
+      "status": "ready_for_review",
+      "currentVersion": "v1",
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": "Aura/Hype Pivot Kickoff — 34s snappy bass-drop edit"
