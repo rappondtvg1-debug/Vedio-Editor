@@ -687,6 +687,220 @@ function cmdSwapDates(args, flags) {
   process.exit(1);
 }
 
+// ---------------------------------------------------------------------------
+// shift-schedule — Quota-Safe Plan Deferral (Owner rule 2026-11-30)
+// Defers every non-published slot with publishDate >= fromDate forward by N days
+// across ALL Briefs/calendar-*.json files. Published slots never move. Dates that
+// stay occupied (published / earlier slots / standalone Exports) are skipped so
+// no two slots ever share a date. Briefs/ and Exports/ dated folders are renamed
+// via two-phase temp staging with rollback, so consecutive dates never collide.
+// ---------------------------------------------------------------------------
+
+function addDaysToDateString(dateStr, days) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+}
+
+function isValidDateString(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  return addDaysToDateString(dateStr, 0) === dateStr;
+}
+
+function rebasePublishAt(publishAt, newDate) {
+  if (typeof publishAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(publishAt)) {
+    return `${newDate}${publishAt.slice(10)}`;
+  }
+  return `${newDate}T18:30:00+07:00`;
+}
+
+function renameDirsAtomically(ops) {
+  // Phase 1: move every source to a unique temp name; Phase 2: temp -> final.
+  // Any failure rolls back everything already moved, leaving disk untouched.
+  const staged = [];
+  try {
+    ops.forEach((op, i) => {
+      const tmp = path.join(path.dirname(op.from), `_shift_tmp_${process.pid}_${i}`);
+      fs.renameSync(op.from, tmp);
+      staged.push({ ...op, tmp, done: false });
+    });
+    for (const s of staged) {
+      fs.renameSync(s.tmp, s.to);
+      s.done = true;
+    }
+  } catch (err) {
+    for (const s of [...staged].reverse()) {
+      try {
+        if (s.done) fs.renameSync(s.to, s.tmp);
+        fs.renameSync(s.tmp, s.from);
+      } catch {
+        // best-effort rollback; reported below
+      }
+    }
+    throw new Error(`Folder rename failed (${err.code || err.message}). All renames rolled back — close any running render/preview using these folders and retry.`);
+  }
+}
+
+function cmdShiftSchedule(args, flags) {
+  const fromDate = args[0];
+  if (!isValidDateString(fromDate)) {
+    console.error('Usage: node scripts/studio-queue.mjs shift-schedule <fromDate YYYY-MM-DD> [--days 1] [--reason "..."] [--dry-run]');
+    process.exit(1);
+  }
+  const days = flags.days === undefined || flags.days === true ? 1 : Number(flags.days);
+  if (!Number.isInteger(days) || days < 1 || days > 60) {
+    console.error(`Invalid --days "${flags.days}". Must be an integer between 1 and 60.`);
+    process.exit(1);
+  }
+  const reason = typeof flags.reason === 'string' && flags.reason.trim() ? flags.reason.trim() : 'AI quota limit reached';
+  const dryRun = Boolean(flags['dry-run']);
+  const calendars = loadAllCalendars();
+  if (calendars.length === 0) {
+    console.error('No Briefs/calendar-*.json files found.');
+    process.exit(1);
+  }
+
+  // 1. Collect shift targets (non-published, publishDate >= fromDate) across ALL calendars.
+  const targets = [];
+  const frozenDates = new Set();
+  const calendarFolderNames = new Set();
+  for (const cal of calendars) {
+    for (const item of cal.data.items || []) {
+      calendarFolderNames.add(item.folderName);
+      if (item.status !== 'published' && item.publishDate >= fromDate) {
+        targets.push({ cal, item });
+      } else {
+        frozenDates.add(item.publishDate);
+      }
+    }
+  }
+  // Standalone Exports/<date>_<slug> folders not owned by any calendar slot also block their date.
+  if (fs.existsSync(EXPORTS_DIR)) {
+    for (const entry of fs.readdirSync(EXPORTS_DIR, { withFileTypes: true })) {
+      const m = entry.isDirectory() && entry.name.match(/^(\d{4}-\d{2}-\d{2})_/);
+      if (m && !calendarFolderNames.has(entry.name)) frozenDates.add(m[1]);
+    }
+  }
+
+  if (targets.length === 0) {
+    console.log(JSON.stringify({ ok: true, dryRun, fromDate, days, shiftedCount: 0, shiftedItems: [], reason: `No unpublished slots on or after ${fromDate}. Nothing to shift.` }, null, 2));
+    return;
+  }
+
+  // 2. Assign new dates in ascending order: >= old+N, strictly after the previous shifted slot,
+  //    and never on a frozen date. In the normal case this is exactly +N for every slot.
+  targets.sort((a, b) => a.item.publishDate.localeCompare(b.item.publishDate));
+  let prevNewDate = null;
+  const plan = targets.map(({ cal, item }) => {
+    let candidate = addDaysToDateString(item.publishDate, days);
+    if (prevNewDate && candidate <= prevNewDate) candidate = addDaysToDateString(prevNewDate, 1);
+    while (frozenDates.has(candidate)) candidate = addDaysToDateString(candidate, 1);
+    prevNewDate = candidate;
+    const newFolderName = `${candidate}_${item.slug}`;
+    const oldBriefDir = path.join(BRIEFS_DIR, item.folderName);
+    const oldExportDir = path.join(EXPORTS_DIR, item.folderName);
+    const hasScript = fs.existsSync(path.join(oldBriefDir, 'script.md'));
+    // A slot stuck in "producing" would make next-d1 skip it forever; reset it so the next run retries.
+    const newStatus = item.status === 'producing' ? (hasScript ? 'scripted' : 'calendar_approved') : item.status;
+    return {
+      cal,
+      item,
+      oldDate: item.publishDate,
+      newDate: candidate,
+      oldFolderName: item.folderName,
+      newFolderName,
+      oldStatus: item.status,
+      newStatus,
+      briefDir: fs.existsSync(oldBriefDir) ? { from: oldBriefDir, to: path.join(BRIEFS_DIR, newFolderName) } : null,
+      exportDir: fs.existsSync(oldExportDir) ? { from: oldExportDir, to: path.join(EXPORTS_DIR, newFolderName) } : null,
+    };
+  });
+
+  // 3. Pre-flight: a rename target may only exist if it is itself one of the folders being moved.
+  const renameOps = plan.flatMap((p) => [p.briefDir, p.exportDir].filter(Boolean));
+  const movingSources = new Set(renameOps.map((op) => path.resolve(op.from)));
+  const conflicts = renameOps
+    .filter((op) => fs.existsSync(op.to) && !movingSources.has(path.resolve(op.to)))
+    .map((op) => path.relative(ROOT_DIR, op.to));
+
+  const summaryItems = plan.map((p) => ({
+    day: p.item.day,
+    slug: p.item.slug,
+    calendarId: p.cal.data.calendarId,
+    from: p.oldDate,
+    to: p.newDate,
+    folderName: p.newFolderName,
+    status: p.oldStatus === p.newStatus ? p.newStatus : `${p.oldStatus} -> ${p.newStatus}`,
+    renames: [p.briefDir && 'Briefs', p.exportDir && 'Exports'].filter(Boolean),
+  }));
+  const extraSkips = plan.filter((p) => p.newDate !== addDaysToDateString(p.oldDate, days)).length;
+
+  if (conflicts.length > 0) {
+    console.error(JSON.stringify({ ok: false, dryRun, error: 'Rename target folders already exist and are not part of this shift. Nothing was changed.', conflicts }, null, 2));
+    process.exit(1);
+  }
+
+  if (!dryRun) {
+    try {
+      renameDirsAtomically(renameOps);
+    } catch (err) {
+      console.error(JSON.stringify({ ok: false, dryRun, error: err.message }, null, 2));
+      process.exit(1);
+    }
+
+    const updatedAt = getBangkokIsoTimestamp();
+    for (const p of plan) {
+      const { item } = p;
+      item.publishDate = p.newDate;
+      item.publishAt = rebasePublishAt(item.publishAt, p.newDate);
+      item.folderName = p.newFolderName;
+      item.status = p.newStatus;
+      const note = `Deferred ${p.oldDate} -> ${p.newDate} (${reason})${p.oldStatus !== p.newStatus ? ` [reset ${p.oldStatus} -> ${p.newStatus}]` : ''}`;
+      item.notes = item.notes ? `${item.notes} | ${note}` : note;
+
+      const jobPath = path.join(BRIEFS_DIR, p.newFolderName, 'job.json');
+      if (fs.existsSync(jobPath)) {
+        const job = JSON.parse(fs.readFileSync(jobPath, 'utf8'));
+        Object.assign(job, {
+          publishDate: item.publishDate,
+          publishAt: item.publishAt,
+          folderName: item.folderName,
+          status: item.status,
+          notes: item.notes,
+          updatedAt,
+        });
+        fs.writeFileSync(jobPath, JSON.stringify(job, null, 2) + '\n', 'utf8');
+      }
+    }
+
+    for (const cal of new Set(plan.map((p) => p.cal))) {
+      cal.data.items.sort((a, b) => a.publishDate.localeCompare(b.publishDate));
+      cal.data.updatedAt = updatedAt;
+      fs.writeFileSync(cal.filePath, JSON.stringify(cal.data, null, 2) + '\n', 'utf8');
+      renderCalendarMarkdown(cal.data);
+    }
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        dryRun,
+        fromDate,
+        days,
+        reason,
+        shiftedCount: plan.length,
+        extraDaysSkippedForOccupiedDates: extraSkips,
+        renamedFolders: renameOps.length,
+        shiftedItems: summaryItems,
+      },
+      null,
+      2
+    )
+  );
+}
+
 const { command, args, flags } = parseArgs(process.argv.slice(2));
 
 switch (command) {
@@ -714,8 +928,11 @@ switch (command) {
   case 'log-feedback':
     cmdLogFeedback(flags);
     break;
+  case 'shift-schedule':
+    cmdShiftSchedule(args, flags);
+    break;
   default:
     console.error(`Unknown command: ${command}`);
-    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, swap-dates, log-feedback');
+    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, swap-dates, shift-schedule, log-feedback');
     process.exit(1);
 }

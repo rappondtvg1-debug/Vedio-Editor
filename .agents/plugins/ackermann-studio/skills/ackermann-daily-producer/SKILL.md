@@ -50,6 +50,13 @@ Check if `Briefs/<folderName>/script.md` exists:
      node scripts/studio-queue.mjs swap-dates "<targetDate>" "<nextReadyDate>" --reason "<exact asset blocker>"
      ```
    - Ensure the newly promoted slot has `script.md`, run Agent 3 to produce it cleanly at full `AGENTS.md` quality, and clearly report the automatic date swap in the Owner Review Summary (try at most 2 swaps before falling back to `blocked_needs_owner`).
+4. **QUOTA-SAFE PLAN DEFERRAL (Owner Locked `2026-11-30`)**:
+   - If the active model hits quota/capacity limits mid-production, switch to the backup model pool first (e.g. Gemini ↔ Claude Opus 5.5) and resume cleanly.
+   - If **ALL** available model pools hit quota limit and tomorrow's (`D+1`) episode cannot finish at full `AGENTS.md` quality, **NEVER skip/drop the episode or rush a low-quality cut**:
+     ```powershell
+     node scripts/studio-queue.mjs shift-schedule "<targetDate>" --days 1 --reason "AI quota limit reached"
+     ```
+   - This safely shifts every remaining unpublished slot `+1 day` (renaming `Briefs/` & `Exports/` folders atomically and leaving all `published` slots untouched) and resets any stuck `producing` slot back to `scripted`/`calendar_approved`. Report the `+1 day` deferral clearly to the owner — missing a daily streak is 100% acceptable.
 
 ### Step 4 — Final Verification & Pause for Owner Review
 1. Confirm files exist in `Exports/<folderName>/`:

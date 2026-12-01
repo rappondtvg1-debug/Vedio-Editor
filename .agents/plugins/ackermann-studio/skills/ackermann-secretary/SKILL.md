@@ -74,6 +74,15 @@ Follow the `ackermann-daily-producer` skill:
    ```
 6. **Final Delivery Reply**: Report YouTube Studio URL, scheduled release time (`18:30 น.`), TikTok Draft status, and paste the ready-to-copy Caption + `#Hashtags` for IG/FB Reels directly in chat.
 
+### 6. Quota Limit Fallback & Plan Deferral (`"ติดลิมิต / เลื่อนแผน +1 วัน"`)
+- If any agent hits an AI quota/capacity limit during production, switch to the backup model pool first (Gemini ↔ Claude Opus 5.5).
+- If **ALL** model pools are exhausted and tomorrow's episode cannot be completed at full quality, **NEVER drop the episode or compromise quality**. Preview or execute the deferral cleanly:
+  ```powershell
+  node scripts/studio-queue.mjs shift-schedule "<fromDate>" --days 1 --reason "AI quota limit reached" --dry-run
+  node scripts/studio-queue.mjs shift-schedule "<fromDate>" --days 1 --reason "AI quota limit reached"
+  ```
+- Confirm to the owner in concise Thai that all unpublished slots shifted `+1 day` (all `published` episodes remain untouched) and the episode will resume as soon as quota resets.
+
 ---
 
 ## Learning Loop Discipline (`Memory/`)

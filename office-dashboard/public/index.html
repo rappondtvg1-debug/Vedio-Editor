@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ackermann GARAGE · Pixel Studio Office Monitor</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="img/watermark-white.png" alt="Ackermann GARAGE" class="brand-logo">
+      <div class="brand-text"><span class="brand-sub">PIXEL STUDIO</span><span class="brand-tag">Tokyo Midnight Tuning Shop</span></div>
+      <span class="live" id="live" title="Live SSE"><i></i><b id="liveText">CONNECTING</b></span>
+    </div>
+    <div class="pub">
+      <div class="pub-label"><b id="pubCount">0/31</b><span>PUBLISHED</span><em id="calId">—</em></div>
+      <div class="pub-bar"><div class="pub-fill" id="pubFill"></div><div class="pub-cells" id="pubCells"></div></div>
+    </div>
+    <div class="clocks">
+      <div class="clk"><span>ASIA/BANGKOK</span><b id="clock">--:--:--</b><em id="clockDate">—</em></div>
+      <div class="clk edit"><span>19:30 AUTO-EDIT</span><b id="cdEdit">--:--:--</b><em>ตัดต่อ D+1</em></div>
+      <div class="clk prime"><span>18:30 PRIME-TIME</span><b id="cdPub">--:--:--</b><em>ปล่อยคลิป</em></div>
+    </div>
+    <button class="btn-shift" id="btnShift" type="button">⏭️ เลื่อนแผน +1 วัน <small>Quota Shift</small></button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="office" role="tab">🏢 OFFICE</button>
+    <button class="tab" data-tab="calendar" role="tab">📅 CALENDAR 31D</button>
+    <button class="tab" data-tab="exports" role="tab">🎬 EXPORTS &amp; PLAYER</button>
+    <button class="tab" data-tab="memory" role="tab">🧠 MEMORY &amp; LOGS</button>
+    <span class="tabs-right" id="swarmBadge"></span>
+  </nav>
+
+  <div class="layout">
+    <aside class="party">
+      <div class="panel-title">PARTY · 4 AGENTS</div>
+      <div class="party-list" id="partyList"></div>
+      <div class="next" id="nextCard"></div>
+    </aside>
+
+    <main class="main">
+      <section class="tab-panel active" id="tab-office">
+        <div class="stage" id="stage">
+          <div class="stage-inner" id="stageInner">
+            <canvas id="scene" width="480" height="270" aria-label="Pixel-art Ackermann GARAGE office"></canvas>
+            <div class="bubbles" id="bubbles"></div>
+          </div>
+        </div>
+        <div class="office-cards" id="officeCards"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-calendar">
+        <div class="cal-head"><div class="panel-title" id="calTitle">CALENDAR</div><div class="chips-status" id="calCounts"></div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-exports">
+        <div class="panel-title">EXPORTS · PUBLISH KITS <span class="muted" id="expCount"></span></div>
+        <div class="exp-grid" id="expGrid"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-memory">
+        <div class="mem-grid">
+          <div class="card"><div class="panel-title">FEEDBACK LOG <span class="muted" id="fbCount"></span></div><div class="timeline" id="fbList"></div></div>
+          <div class="mem-col">
+            <div class="card"><div class="panel-title">CREATOR PREFERENCES</div><div id="prefList"></div></div>
+            <div class="card"><div class="panel-title">CRON · DAILY D-1 PRODUCER</div><div id="cronBox"></div></div>
+            <div class="card"><div class="panel-title">LIVE SWARM BOARD</div><div id="swarmBox"></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="dock">
+    <div class="dock-chips" id="chips"></div>
+    <div class="ticker"><span class="ticker-tag">LIVE</span><div class="ticker-track"><div class="ticker-inner" id="ticker"></div></div></div>
+  </footer>
+
+  <div class="modal" id="modal" hidden><div class="modal-back" data-close></div><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
