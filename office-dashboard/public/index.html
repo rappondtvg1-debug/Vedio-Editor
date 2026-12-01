@@ -3,87 +3,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ackermann GARAGE · Pixel Studio Office Monitor</title>
+  <title>Ackermann GARAGE · 3D Studio Monitor</title>
   <script src="/preload.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <div class="tb-left">
       <img src="img/watermark-white.png" alt="Ackermann GARAGE" class="brand-logo">
-      <div class="brand-text"><span class="brand-sub">PIXEL STUDIO</span><span class="brand-tag">Tokyo Midnight Tuning Shop</span></div>
-      <span class="live" id="live" title="Live SSE"><i></i><b id="liveText">CONNECTING</b></span>
+      <span class="pill live" id="live" title="Live SSE"><i class="dot"></i><b id="liveText">LIVE</b></span>
+      <span class="pill pub-pill" title="Published / Total">
+        <b id="pubCount">0/31</b>
+        <span class="muted" id="calId">—</span>
+      </span>
     </div>
-    <div class="pub">
-      <div class="pub-label"><b id="pubCount">0/31</b><span>PUBLISHED</span><em id="calId">—</em></div>
-      <div class="pub-bar"><div class="pub-fill" id="pubFill"></div><div class="pub-cells" id="pubCells"></div></div>
+
+    <nav class="seg-tabs" role="tablist">
+      <button class="seg-tab active" data-tab="studio" role="tab">3D Studio</button>
+      <button class="seg-tab" data-tab="calendar" role="tab">Calendar 31D</button>
+      <button class="seg-tab" data-tab="exports" role="tab">Exports &amp; Video</button>
+      <button class="seg-tab" data-tab="memory" role="tab">Memory</button>
+    </nav>
+
+    <div class="tb-right">
+      <div class="time-pill" title="Asia/Bangkok · Auto-Edit 19:30 · Prime-Time 18:30">
+        <b id="clock">--:--</b>
+        <span class="sep"></span>
+        <span class="cd"><i class="cd-dot edit"></i><em id="cdEdit">--:--</em></span>
+        <span class="cd"><i class="cd-dot prime"></i><em id="cdPub">--:--</em></span>
+      </div>
+      <div class="quick-wrap">
+        <button class="btn-ghost" id="btnQuick" type="button" title="Quick Copy Commands">⚡ Quick</button>
+        <div class="popover" id="quickPop" hidden>
+          <div class="pop-title">QUICK COPY COMMANDS</div>
+          <div class="pop-list" id="quickList"></div>
+        </div>
+      </div>
+      <button class="btn-shift" id="btnShift" type="button">เลื่อนแผน +1 วัน</button>
     </div>
-    <div class="clocks">
-      <div class="clk"><span>ASIA/BANGKOK</span><b id="clock">--:--:--</b><em id="clockDate">—</em></div>
-      <div class="clk edit"><span>19:30 AUTO-EDIT</span><b id="cdEdit">--:--:--</b><em>ตัดต่อ D+1</em></div>
-      <div class="clk prime"><span>18:30 PRIME-TIME</span><b id="cdPub">--:--:--</b><em>ปล่อยคลิป</em></div>
-    </div>
-    <button class="btn-shift" id="btnShift" type="button">⏭️ เลื่อนแผน +1 วัน <small>Quota Shift</small></button>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="office" role="tab">🏢 OFFICE</button>
-    <button class="tab" data-tab="calendar" role="tab">📅 CALENDAR 31D</button>
-    <button class="tab" data-tab="exports" role="tab">🎬 EXPORTS &amp; PLAYER</button>
-    <button class="tab" data-tab="memory" role="tab">🧠 MEMORY &amp; LOGS</button>
-    <span class="tabs-right" id="swarmBadge"></span>
-  </nav>
+  <main class="viewport">
+    <!-- 3D Studio View (full-bleed 3D PBR Garage + slim floating left rail) -->
+    <section class="view active" id="tab-studio">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="studio3d" aria-label="Ackermann GARAGE 3D Tuning Studio"></canvas>
+        <div class="pod-labels" id="podLabels"></div>
+        <div class="loading-pill" id="loadingPill">Loading 3D Garage…</div>
+      </div>
 
-  <div class="layout">
-    <aside class="party">
-      <div class="panel-title">PARTY · 4 AGENTS</div>
-      <div class="party-list" id="partyList"></div>
-      <div class="next" id="nextCard"></div>
-    </aside>
-
-    <main class="main">
-      <section class="tab-panel active" id="tab-office">
-        <div class="stage" id="stage">
-          <div class="stage-inner" id="stageInner">
-            <canvas id="scene" width="480" height="270" aria-label="Pixel-art Ackermann GARAGE office"></canvas>
-            <div class="bubbles" id="bubbles"></div>
-          </div>
+      <aside class="rail">
+        <div class="rail-head">
+          <span>STUDIO TEAM</span>
+          <span class="rail-sub" id="swarmBadge">STANDBY</span>
         </div>
-        <div class="office-cards" id="officeCards"></div>
-      </section>
+        <div class="agent-list" id="partyList"></div>
+        <div class="rail-div"></div>
+        <div class="next-card" id="nextCard"></div>
+      </aside>
 
-      <section class="tab-panel" id="tab-calendar">
-        <div class="cal-head"><div class="panel-title" id="calTitle">CALENDAR</div><div class="chips-status" id="calCounts"></div></div>
+      <div class="cam-hud">
+        <span>Drag to orbit · Scroll to zoom</span>
+        <button class="cam-reset" id="btnResetCam" type="button">Reset View</button>
+      </div>
+    </section>
+
+    <!-- Calendar 31D -->
+    <section class="view scroll-view" id="tab-calendar">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="calTitle">Calendar 31D</h2>
+            <p class="sub" id="calSub">Rolling D-2 Review Buffer · 18:30 Prime-Time</p>
+          </div>
+          <div class="filter-bar" id="calFilters"></div>
+        </div>
         <div class="cal-grid" id="calGrid"></div>
-      </section>
+      </div>
+    </section>
 
-      <section class="tab-panel" id="tab-exports">
-        <div class="panel-title">EXPORTS · PUBLISH KITS <span class="muted" id="expCount"></span></div>
-        <div class="exp-grid" id="expGrid"></div>
-      </section>
-
-      <section class="tab-panel" id="tab-memory">
-        <div class="mem-grid">
-          <div class="card"><div class="panel-title">FEEDBACK LOG <span class="muted" id="fbCount"></span></div><div class="timeline" id="fbList"></div></div>
-          <div class="mem-col">
-            <div class="card"><div class="panel-title">CREATOR PREFERENCES</div><div id="prefList"></div></div>
-            <div class="card"><div class="panel-title">CRON · DAILY D-1 PRODUCER</div><div id="cronBox"></div></div>
-            <div class="card"><div class="panel-title">LIVE SWARM BOARD</div><div id="swarmBox"></div></div>
+    <!-- Exports & Video -->
+    <section class="view scroll-view" id="tab-exports">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Exports &amp; Publish Kits</h2>
+            <p class="sub" id="expCount">Loading…</p>
           </div>
         </div>
-      </section>
-    </main>
+        <div class="exp-grid" id="expGrid"></div>
+      </div>
+    </section>
+
+    <!-- Memory & Logs -->
+    <section class="view scroll-view" id="tab-memory">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Taste Memory &amp; Telemetry</h2>
+            <p class="sub" id="fbCount">—</p>
+          </div>
+        </div>
+        <div class="mem-grid">
+          <div class="glass-card">
+            <div class="card-k">OWNER FEEDBACK LOG</div>
+            <div class="timeline" id="fbList"></div>
+          </div>
+          <div class="mem-col">
+            <div class="glass-card">
+              <div class="card-k">LEARNED PREFERENCES</div>
+              <div id="prefList"></div>
+            </div>
+            <div class="glass-card">
+              <div class="card-k">DAILY CRON · AUTO-PRODUCER</div>
+              <div id="cronBox"></div>
+            </div>
+            <div class="glass-card">
+              <div class="card-k">LIVE SWARM TELEMETRY</div>
+              <div id="swarmBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-back" data-close></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
   </div>
-
-  <footer class="dock">
-    <div class="dock-chips" id="chips"></div>
-    <div class="ticker"><span class="ticker-tag">LIVE</span><div class="ticker-track"><div class="ticker-inner" id="ticker"></div></div></div>
-  </footer>
-
-  <div class="modal" id="modal" hidden><div class="modal-back" data-close></div><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
   <div class="toast" id="toast"></div>
 
-  <script src="scene.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

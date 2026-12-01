@@ -29,6 +29,7 @@ const PUBLIC_DIR = join(__dirname, 'public');
 const BRIEFS = join(ROOT, 'Briefs');
 const EXPORTS = join(ROOT, 'Exports');
 const MEMORY = join(ROOT, 'Memory');
+const MODELS = join(ROOT, 'Raw Footages', '3d-models');
 const QUEUE_SCRIPT = join(ROOT, 'scripts', 'studio-queue.mjs');
 const APP_DATA = process.env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
 const CRON_LOG_DIR = join(APP_DATA, 'sidecar_data', 'ackermann-daily-d1-producer', 'logs');
@@ -42,7 +43,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.md': 'text/markdown; charset=utf-8',
+  '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.glb': 'model/gltf-binary', '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -393,6 +394,19 @@ function serveMedia(req, res, folder, file) {
   streamFile(req, res, real, { cache: 'private, max-age=60' });
 }
 
+function serveModel(req, res, file) {
+  let n;
+  try { n = decodeURIComponent(file); } catch { res.writeHead(400); res.end('Bad request'); return; }
+  if (!/^[\w.-]+\.glb$/i.test(n) || n.includes('..')) { res.writeHead(403); res.end('Forbidden'); return; }
+  const target = join(MODELS, n);
+  if (!isInside(target, MODELS)) { res.writeHead(403); res.end('Forbidden'); return; }
+  let real;
+  try { real = realpathSync(target); } catch { res.writeHead(404); res.end('Not found'); return; }
+  let modelsReal; try { modelsReal = realpathSync(MODELS); } catch { modelsReal = MODELS; }
+  if (!isInside(real, modelsReal)) { res.writeHead(403); res.end('Forbidden'); return; }
+  streamFile(req, res, real, { cache: 'public, max-age=86400' });
+}
+
 function serveStatic(req, res, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch { res.writeHead(400); res.end('Bad request'); return; }
@@ -481,6 +495,8 @@ const server = createServer(async (req, res) => {
       }
       const media = p.match(/^\/api\/media\/([^/]+)\/([^/]+)$/);
       if (media) return serveMedia(req, res, media[1], media[2]);
+      const model = p.match(/^\/api\/models\/([^/]+)$/);
+      if (model) return serveModel(req, res, model[1]);
       if (p.startsWith('/api/')) return sendJson(res, 404, { ok: false, error: 'not found' });
       return serveStatic(req, res, p);
     }

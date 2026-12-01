@@ -323,9 +323,7 @@ function cmdStatus(flags) {
   }
 }
 
-function cmdNextD1(flags) {
-  const targetDate = typeof flags.date === 'string' ? flags.date : getBangkokDateString(1);
-  const calendars = loadAllCalendars();
+function inspectSlotForDate(calendars, targetDate) {
   let match = null;
 
   for (const { data, filePath } of calendars) {
@@ -343,31 +341,22 @@ function cmdNextD1(flags) {
         .readdirSync(EXPORTS_DIR, { withFileTypes: true })
         .find((d) => d.isDirectory() && d.name.startsWith(`${targetDate}_`));
       if (existingFolder) {
-        console.log(
-          JSON.stringify(
-            {
-              ok: true,
-              targetDate,
-              action: 'already_done',
-              folderName: existingFolder.name,
-              exportDir: path.join(EXPORTS_DIR, existingFolder.name),
-              reason: `Standalone export folder Exports/${existingFolder.name} already exists for ${targetDate}. Skipping duplicate production.`,
-            },
-            null,
-            2
-          )
-        );
-        return;
+        return {
+          ok: true,
+          targetDate,
+          action: 'already_done',
+          folderName: existingFolder.name,
+          exportDir: path.join(EXPORTS_DIR, existingFolder.name),
+          reason: `Standalone export folder Exports/${existingFolder.name} already exists for ${targetDate}. Skipping duplicate production.`,
+        };
       }
     }
-    const out = {
+    return {
       ok: true,
       targetDate,
       action: 'needs_calendar_approval',
-      reason: `No 30-day calendar entry covers tomorrow (${targetDate}). Ask Agent 2 (ackermann-strategist) to plan the next 30-day calendar and obtain owner approval.`,
+      reason: `No 30-day calendar entry covers ${targetDate}. Ask Agent 2 (ackermann-strategist) to plan the next 30-day calendar and obtain owner approval.`,
     };
-    console.log(JSON.stringify(out, null, 2));
-    return;
   }
 
   const { calendar, item } = match;
@@ -377,93 +366,138 @@ function cmdNextD1(flags) {
   const hasExportDir = fs.existsSync(exportDir);
 
   if (item.status === 'producing') {
-    console.log(
-      JSON.stringify(
-        {
-          ok: true,
-          targetDate,
-          action: 'already_in_progress',
-          calendarId: calendar.calendarId,
-          folderName: item.folderName,
-          status: item.status,
-          reason: `Slot ${item.folderName} is currently "producing" (active render in progress). Backup cron skipping to prevent RTX 3070 Ti GPU collision.`,
-        },
-        null,
-        2
-      )
-    );
-    return;
+    return {
+      ok: true,
+      targetDate,
+      action: 'already_in_progress',
+      calendarId: calendar.calendarId,
+      folderName: item.folderName,
+      status: item.status,
+      reason: `Slot ${item.folderName} is currently "producing" (active render in progress). Backup cron skipping to prevent RTX 3070 Ti GPU collision.`,
+    };
   }
 
   if (['ready_for_review', 'approved_to_publish', 'published'].includes(item.status)) {
-    console.log(
-      JSON.stringify(
-        {
-          ok: true,
-          targetDate,
-          action: 'already_done',
-          calendarId: calendar.calendarId,
-          folderName: item.folderName,
-          status: item.status,
-          currentVersion: item.currentVersion,
-          exportDir,
-          reason: `Slot ${item.folderName} is already "${item.status}". Skipping duplicate render.`,
-        },
-        null,
-        2
-      )
-    );
-    return;
+    return {
+      ok: true,
+      targetDate,
+      action: 'already_done',
+      calendarId: calendar.calendarId,
+      folderName: item.folderName,
+      status: item.status,
+      currentVersion: item.currentVersion,
+      exportDir,
+      reason: `Slot ${item.folderName} is already "${item.status}". Skipping duplicate render.`,
+    };
   }
 
   if (calendar.status !== 'approved' || item.status === 'planned') {
-    console.log(
-      JSON.stringify(
-        {
-          ok: true,
-          targetDate,
-          action: 'needs_calendar_approval',
-          calendarId: calendar.calendarId,
-          calendarStatus: calendar.status,
-          folderName: item.folderName,
-          itemStatus: item.status,
-          title: item.title,
-          reason: `Calendar "${calendar.calendarId}" or Day ${item.day} (${item.folderName}) is not approved yet. Pause and ask owner to review Briefs/calendar-${calendar.calendarId}.md first.`,
-        },
-        null,
-        2
-      )
-    );
+    return {
+      ok: true,
+      targetDate,
+      action: 'needs_calendar_approval',
+      calendarId: calendar.calendarId,
+      calendarStatus: calendar.status,
+      folderName: item.folderName,
+      itemStatus: item.status,
+      title: item.title,
+      reason: `Calendar "${calendar.calendarId}" or Day ${item.day} (${item.folderName}) is not approved yet. Pause and ask owner to review Briefs/calendar-${calendar.calendarId}.md first.`,
+    };
+  }
+
+  return {
+    ok: true,
+    targetDate,
+    action: 'produce',
+    calendarId: calendar.calendarId,
+    day: item.day,
+    publishDate: item.publishDate,
+    publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
+    slug: item.slug,
+    folderName: item.folderName,
+    style: item.style,
+    series: item.series,
+    title: item.title,
+    hook: item.hook,
+    threeActSummary: item.threeActSummary,
+    status: item.status,
+    hasScript,
+    scriptPath,
+    hasExportDir,
+    exportDir,
+  };
+}
+
+function cmdNextBuffer(flags, defaultAhead = 2) {
+  const ahead = flags.ahead === undefined || flags.ahead === true ? defaultAhead : Number(flags.ahead);
+  if (!Number.isInteger(ahead) || ahead < 1 || ahead > 7) {
+    console.error(`Invalid --ahead "${flags.ahead}". Must be an integer between 1 and 7.`);
+    process.exit(1);
+  }
+  const baseDate = typeof flags.from === 'string' && isValidDateString(flags.from) ? flags.from : getBangkokDateString(0);
+  const calendars = loadAllCalendars();
+  const checked = [];
+
+  for (let offset = 1; offset <= ahead; offset += 1) {
+    const targetDate = addDaysToDateString(baseDate, offset);
+    const res = inspectSlotForDate(calendars, targetDate);
+    checked.push({ offsetDays: offset, targetDate, res });
+  }
+
+  const bufferSummary = checked.map(({ offsetDays, targetDate, res }) => ({
+    offset: `D+${offsetDays}`,
+    targetDate,
+    folderName: res.folderName || null,
+    status: res.status || res.itemStatus || null,
+    action: res.action,
+  }));
+
+  // 1. Protect RTX 3070 Ti GPU if ANY slot in the buffer is actively rendering
+  const active = checked.find((c) => c.res.action === 'already_in_progress');
+  if (active) {
+    console.log(JSON.stringify({ ...active.res, offsetDays: active.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
     return;
   }
 
+  // 2. Return the FIRST slot in D+1..D+ahead that needs production
+  const toProduce = checked.find((c) => c.res.action === 'produce');
+  if (toProduce) {
+    console.log(JSON.stringify({ ...toProduce.res, offsetDays: toProduce.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
+    return;
+  }
+
+  // 3. Otherwise report if any slot in the buffer needs calendar approval
+  const needsApproval = checked.find((c) => c.res.action === 'needs_calendar_approval');
+  if (needsApproval) {
+    console.log(JSON.stringify({ ...needsApproval.res, offsetDays: needsApproval.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
+    return;
+  }
+
+  // 4. Entire Rolling D-2 (or D-N) buffer is already ready_for_review / approved_to_publish / published!
   console.log(
     JSON.stringify(
       {
         ok: true,
-        targetDate,
-        action: 'produce',
-        calendarId: calendar.calendarId,
-        day: item.day,
-        publishDate: item.publishDate,
-        publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
-        slug: item.slug,
-        folderName: item.folderName,
-        style: item.style,
-        series: item.series,
-        title: item.title,
-        hook: item.hook,
-        threeActSummary: item.threeActSummary,
-        status: item.status,
-        hasScript,
-        scriptPath,
-        hasExportDir,
-        exportDir,
+        action: 'already_done',
+        bufferAhead: ahead,
+        baseDate,
+        bufferSummary,
+        reason: `All ${ahead} upcoming buffer days (D+1..D+${ahead}) are already ready_for_review, approved_to_publish, or published. Nothing to render.`,
       },
       null,
       2
     )
   );
+}
+
+function cmdNextD1(flags) {
+  if (flags.ahead !== undefined) {
+    cmdNextBuffer(flags, 1);
+    return;
+  }
+  const targetDate = typeof flags.date === 'string' ? flags.date : getBangkokDateString(1);
+  const calendars = loadAllCalendars();
+  console.log(JSON.stringify(inspectSlotForDate(calendars, targetDate), null, 2));
 }
 
 function cmdValidateCalendar(args, flags) {
@@ -910,6 +944,9 @@ switch (command) {
   case 'next-d1':
     cmdNextD1(flags);
     break;
+  case 'next-buffer':
+    cmdNextBuffer(flags, 2);
+    break;
   case 'validate-calendar':
     cmdValidateCalendar(args, flags);
     break;
@@ -933,6 +970,6 @@ switch (command) {
     break;
   default:
     console.error(`Unknown command: ${command}`);
-    console.error('Available commands: status, next-d1, validate-calendar, render-md, approve-calendar, set-status, swap-dates, shift-schedule, log-feedback');
+    console.error('Available commands: status, next-d1, next-buffer, validate-calendar, render-md, approve-calendar, set-status, swap-dates, shift-schedule, log-feedback');
     process.exit(1);
 }

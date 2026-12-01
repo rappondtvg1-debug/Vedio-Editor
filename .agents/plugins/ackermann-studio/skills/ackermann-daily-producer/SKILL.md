@@ -3,25 +3,26 @@ name: ackermann-daily-producer
 description: Runbook for the automated Rolling D-1 daily video production pipeline (runs daily at 19:30 Asia/Bangkok inside the owner's 19:00-00:00 PC window). Selects tomorrow's (D+1) approved slot, ensures its script exists via Agent 2, produces the 60fps MP4 + Safe-Zone QA + Publish Kit via Agent 3, and pauses strictly at ready_for_review for owner inspection. Never publishes automatically.
 ---
 
-# Ackermann Daily Rolling D-1 Producer Runbook
+# Ackermann Daily Rolling D-2 Buffer Producer Runbook
 
-This runbook governs the **daily automated production cycle** ("ตัดของวันนี้เพื่อลงพรุ่งนี้") triggered every evening at **19:30 and 21:30 Asia/Bangkok** (idempotent 2-shot safety net — if 19:30 already ran or is rendering, 21:30 exits cleanly; if the PC booted after 19:30, 21:30 catches the slot automatically) or manually when the owner tells คุณ Acker `"คุณ Acker ทำคลิปวันพรุ่งนี้"`.
+This runbook governs the **daily automated production cycle** (**Rolling D-2 — 2-Day Advance Review Buffer**, owner locked `2026-12-02`) triggered every evening at **19:30 and 21:30 Asia/Bangkok** (idempotent 2-shot safety net — if 19:30 already ran or is rendering, 21:30 exits cleanly; if the PC booted after 19:30, 21:30 catches the slot automatically) or manually when the owner tells คุณ Acker `"คุณ Acker ทำคลิปวันพรุ่งนี้"`.
 
 ## Strict Safety Invariant
 > **NEVER call `ackermann-publisher` MCP tools during this runbook.** Automated daily runs MUST stop cleanly at `ready_for_review` and wait for explicit owner `"ยืนยัน"` in an interactive review turn.
 
 ## Execution Steps
 
-### Step 1 — Resolve Tomorrow's (`D+1`) Slot Deterministically
+### Step 1 — Resolve Next Unproduced Slot in the 2-Day Buffer (`D+1`, then `D+2`)
 Run:
 ```powershell
-node scripts/studio-queue.mjs next-d1 --json
+node scripts/studio-queue.mjs next-buffer --ahead 2 --json
 ```
+*(Backward-compatible `next-d1 --json` still works for single-day `D+1` inspection.)*
 Inspect the returned JSON:
-- **`action: "already_done"`** (slot is already `ready_for_review`, `approved_to_publish`, or `published`, OR a standalone `Exports/<targetDate>_*` folder exists): Report concisely as **คุณ Acker** that tomorrow's video is already ready/published and **STOP** without re-rendering.
-- **`action: "already_in_progress"`** (slot is currently `producing` from the 19:30 trigger): Report concisely and **STOP** immediately to avoid RTX 3070 Ti GPU contention.
-- **`action: "needs_calendar_approval"`** (slot is still `planned` or no active calendar covers `D+1`): Report clearly to the owner which calendar/day needs approval and **STOP** — never invent or edit an unapproved topic.
-- **`action: "produce"`**: Proceed to Step 2 with the exact `folderName`, `publishDate`, `slug`, `style`, and `title`.
+- **`action: "already_done"`** (BOTH `D+1` and `D+2` are already `ready_for_review`, `approved_to_publish`, or `published`): Report concisely as **คุณ Acker** that the 2-day review buffer (`D+1` & `D+2`) is already full and **STOP** without re-rendering.
+- **`action: "already_in_progress"`** (a slot in `D+1..D+2` is currently `producing` from the 19:30 trigger): Report concisely and **STOP** immediately to avoid RTX 3070 Ti GPU contention.
+- **`action: "needs_calendar_approval"`** (slot in `D+1..D+2` is still `planned` or no active calendar covers it): Report clearly to the owner which calendar/day needs approval and **STOP** — never invent or edit an unapproved topic.
+- **`action: "produce"`**: Proceed to Step 2 with the exact `folderName`, `publishDate` (`offsetDays: 1` or `2`), `slug`, `style`, and `title`.
 
 ### Step 2 — Ensure Detailed Production Script Exists (Agent 2 — Autonomous Once Calendar Approved)
 Check if `Briefs/<folderName>/script.md` exists:
