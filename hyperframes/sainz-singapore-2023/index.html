@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <title>Carlos Sainz Singapore 2023 v2 — Pure Driving Aura — Ackermann GARAGE</title>
+  <script src="lib/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/fonts/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('assets/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: italic;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/fonts/Kanit-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #040508;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #040508;
+    }
+
+    /* Full-Screen 1080x1920 Pure Driving Layers */
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity, transform;
+    }
+
+    .clip-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+    }
+
+    /* High-Contrast Nocturnal Aura Color Grading:
+       Pre-Drop (0..5.5s): Moody dark carbon-crimson tension
+       Drop (5.5..27.1s): Crisp neon Marina Bay lights, sparks & Ferrari Rosso Corsa punch
+       Finale (27.1..32.0s): Rich golden Singapore fireworks glow */
+    .grade-predrop video {
+      filter: saturate(0.92) contrast(1.20) brightness(0.92);
+    }
+
+    .grade-aura-drive video {
+      filter: saturate(1.24) contrast(1.18) brightness(0.98);
+    }
+
+    .grade-impact video {
+      filter: saturate(1.18) contrast(1.24) brightness(0.96);
+    }
+
+    .grade-fireworks video {
+      filter: saturate(1.26) contrast(1.14) brightness(1.00);
+    }
+
+    /* Subtle Nocturnal Vignette (keeps focus on the cars while ensuring top/bottom legibility) */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(4, 6, 11, 0.72) 0%,
+          rgba(4, 6, 11, 0.42) 19%,
+          rgba(4, 6, 11, 0.04) 32%,
+          rgba(4, 6, 11, 0.04) 58%,
+          rgba(4, 6, 11, 0.62) 76%,
+          rgba(4, 6, 11, 0.88) 100%
+        ),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 46%, rgba(0, 0, 0, 0.46) 100%);
+    }
+
+    /* Ferrari Crimson Aura Glow (ignites right on 5.50s Bass Drop) */
+    #crimson-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 66%, rgba(255, 36, 52, 0.20) 0%, rgba(255, 36, 52, 0.05) 45%, rgba(0, 0, 0, 0) 74%);
+      mix-blend-mode: screen;
+    }
+
+    /* Crisp Cinema Impact Flash (5.50s Main Bass Drop, 19.90s Turn 10 Hit, 27.10s Fireworks) */
+    #impact-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 250, 240, 0.92) 0%, rgba(255, 68, 68, 0.46) 58%, rgba(255, 200, 90, 0.14) 100%);
+    }
+
+    /* Seamless Blackout Close (31.65 -> 32.00s) */
+    #end-blackout {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      background: #040508;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark strictly centered at top: 258px */
+    #watermark-wrap {
+      position: absolute;
+      top: 258px;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    #wm-white {
+      height: 42px;
+      width: auto;
+      display: inline-block;
+      opacity: 0.74;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.96));
+    }
+
+    /* Minimal Persistent Driver Stamp strictly at top: 314px inside Universal Safe Box */
+    #driver-stamp {
+      position: absolute;
+      top: 314px;
+      left: 215px;
+      width: 650px;
+      text-align: center;
+      z-index: 40;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(246, 249, 255, 0.92);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 22px rgba(0, 0, 0, 0.92);
+    }
+
+    #driver-stamp .dot { color: #ff3b3b; margin: 0 8px; }
+
+    /* Ultra-Minimal Borderless Editorial Punches (X: 215..865px, Y: 1120..1310px) */
+    .punch {
+      position: absolute;
+      left: 215px;
+      width: 650px;
+      top: 1150px;
+      text-align: center;
+      z-index: 42;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .punch.quote-pos { top: 1120px; }
+
+    .en-punch {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      line-height: 1.14;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 6px 26px rgba(0, 0, 0, 0.98),
+        0 2px 6px rgba(0, 0, 0, 1);
+    }
+
+    .en-punch .crimson {
+      color: #ff3b3b;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 0 34px rgba(255, 59, 59, 0.62);
+    }
+
+    .en-punch .gold {
+      color: #ffe28a;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 0 28px rgba(255, 226, 138, 0.50);
+    }
+
+    .th-whisper {
+      margin-top: 10px;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      color: #ffe28a;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.98), 0 1px 4px rgba(0, 0, 0, 1);
+    }
+
+    .serif-close {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 56px;
+      color: #ffe28a;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 6px 28px rgba(0, 0, 0, 0.98),
+        0 0 34px rgba(255, 226, 138, 0.48);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="32"
+    data-width="1080"
+    data-height="1920"
+  >
+    <!-- 8 LONG, CLEAN, READABLE ON-TRACK DRIVING SHOTS (3.6s - 5.5s each · ZERO dizzy rapid cuts!) -->
+    <!-- S1 (0.00 -> 5.50s): Continuous low-angle night prowl of Sainz's scarlet Ferrari SF-23 -->
+    <div id="layer-s01" class="clip-layer grade-predrop" style="z-index: 1;" data-layout-ignore>
+      <video id="v01" class="clip" src="assets/clips_v2/s01_ferrari_prowl.mp4" data-start="0" data-duration="5.55" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S2 (5.50 -> 9.10s · MAIN +39 dB BASS DROP!): High-speed Sainz cockpit onboard flying past glowing walls -->
+    <div id="layer-s02" class="clip-layer grade-aura-drive" style="z-index: 2;" data-layout-ignore>
+      <video id="v02" class="clip" src="assets/clips_v2/s02_sainz_onboard.mp4" data-start="5.5" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S3 (9.10 -> 12.70s): Ferrari rear-wing cam carving chicanes with Norris locked behind in DRS -->
+    <div id="layer-s03" class="clip-layer grade-aura-drive" style="z-index: 3;" data-layout-ignore>
+      <video id="v03" class="clip" src="assets/clips_v2/s03_rearwing_drs.mp4" data-start="9.1" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S4 (12.70 -> 16.30s · 2ND DROP @15.1s): Wheel-to-wheel Turn 14 battle — Norris DRS shield vs Russell -->
+    <div id="layer-s04" class="clip-layer grade-aura-drive" style="z-index: 4;" data-layout-ignore>
+      <video id="v04" class="clip" src="assets/clips_v2/s04_wheel_battle.mp4" data-start="12.7" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S5 (16.30 -> 19.90s): Massive titanium sparks showering under Marina Bay floodlights -->
+    <div id="layer-s05" class="clip-layer grade-aura-drive" style="z-index: 5;" data-layout-ignore>
+      <video id="v05" class="clip" src="assets/clips_v2/s05_sparks_shower.mp4" data-start="16.3" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S6 (19.90 -> 23.50s · HEAVY BEAT IMPACT): Lap 62 onboard Russell clipping Turn 10 wall into Tecpro -->
+    <div id="layer-s06" class="clip-layer grade-impact" style="z-index: 6;" data-layout-ignore>
+      <video id="v06" class="clip" src="assets/clips_v2/s06_turn10_crash.mp4" data-start="19.9" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S7 (23.50 -> 27.10s): Checkered flag — scarlet Ferrari SF-23 slicing across the finish line P1 -->
+    <div id="layer-s07" class="clip-layer grade-aura-drive" style="z-index: 7;" data-layout-ignore>
+      <video id="v07" class="clip" src="assets/clips_v2/s07_checkered_flag.mp4" data-start="23.5" data-duration="3.65" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- S8 (27.10 -> 32.00s): Full-frame cinematic fireworks close — Sainz arms raised atop Ferrari -->
+    <div id="layer-s08" class="clip-layer grade-fireworks" style="z-index: 8;" data-layout-ignore>
+      <video id="v08" class="clip" src="assets/clips_v2/s08_fireworks_aura.mp4" data-start="27.1" data-duration="4.90" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- Atmospheric Lighting & Impact Flashes -->
+    <div id="vignette" data-layout-ignore></div>
+    <div id="crimson-glow" data-layout-ignore></div>
+    <div id="impact-flash" data-layout-ignore></div>
+    <div id="end-blackout" data-layout-ignore></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark at top: 258px -->
+    <div id="watermark-wrap" data-layout-ignore>
+      <img id="wm-white" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" data-layout-ignore />
+    </div>
+
+    <!-- Single Clean Borderless Driver Stamp at top: 314px -->
+    <div id="driver-stamp" data-layout-ignore>CARLOS SAINZ <span class="dot">·</span> #55</div>
+
+    <!-- Ultra-Minimal Editorial Punches (2-4 words ONLY — let driving & music rule!) -->
+    <div id="p-quote" class="punch quote-pos" data-layout-ignore>
+      <div class="en-punch">"YEAH, <span class="crimson">IT'S ON PURPOSE.</span>"</div>
+      <div class="th-whisper">"ใช่... ผมตั้งใจเอง"</div>
+    </div>
+
+    <div id="p-nights" class="punch" data-layout-ignore>
+      <div class="en-punch">SINGAPORE <span class="crimson">NIGHTS</span></div>
+    </div>
+
+    <div id="p-drs" class="punch" data-layout-ignore>
+      <div class="en-punch"><span class="crimson">0.8S</span> DRS SHIELD</div>
+    </div>
+
+    <div id="p-crash" class="punch" data-layout-ignore>
+      <div class="en-punch">TURN 10 <span class="crimson">·</span> GAME OVER</div>
+    </div>
+
+    <div id="p-close" class="punch" data-layout-ignore>
+      <div class="serif-close">Smooth Operator.</div>
+    </div>
+
+    <!-- ONE Single Continuous Unbroken 32.000s Banger Audio Track (-14.0 LUFS, 0 clips, ZERO sidechaincompress) -->
+    <audio
+      id="master-audio"
+      class="clip"
+      src="assets/audio/master-32s-v2.mp3"
+      data-start="0"
+      data-duration="32"
+      data-track-index="1"
+      data-volume="1"
+    ></audio>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      gsap.set(".clip-layer", { opacity: 0 });
+      gsap.set("#layer-s01", { opacity: 1 });
+
+      function cutTo(prevSel, nextSel, atTime, punchScale, dur) {
+        if (prevSel) tl.set(prevSel, { opacity: 0 }, atTime);
+        tl.set(nextSel, { opacity: 1 }, atTime);
+        if (punchScale && punchScale > 1.0) {
+          tl.fromTo(
+            nextSel + " video",
+            { scale: punchScale },
+            { scale: 1.0, duration: dur || 0.55, ease: "power3.out" },
+            atTime
+          );
+        }
+      }
+
+      function showPunch(sel, start, end) {
+        tl.fromTo(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, start);
+        tl.to(sel, { opacity: 0, y: -8, duration: 0.22, ease: "power2.in" }, end - 0.22);
+      }
+
+      function impactFlash(atTime, peak) {
+        tl.fromTo("#impact-flash", { opacity: peak || 0.72 }, { opacity: 0, duration: 0.36, ease: "power3.out" }, atTime);
+      }
+
+      // S1 (0.00 -> 5.50s): Slow cinematic zoom-in on Ferrari SF-23 prowling under Singapore night lights
+      tl.fromTo("#layer-s01 video", { scale: 1.00 }, { scale: 1.08, duration: 5.5, ease: "power1.inOut" }, 0);
+
+      // S2 (5.50s): MAIN +39 dB BASS DROP!
+      impactFlash(5.5, 0.80);
+      tl.to("#crimson-glow", { opacity: 0.80, duration: 0.30 }, 5.5);
+      cutTo("#layer-s01", "#layer-s02", 5.5, 1.10, 0.50);
+
+      // S3 (9.10s): Ferrari rear-wing DRS chicane flow
+      cutTo("#layer-s02", "#layer-s03", 9.1, 1.07, 0.50);
+
+      // S4 (12.70s): Wheel-to-wheel battle
+      cutTo("#layer-s03", "#layer-s04", 12.7, 1.08, 0.50);
+      // Subtle flash pulse right on 2nd bass drop at 15.10s
+      impactFlash(15.1, 0.36);
+
+      // S5 (16.30s): Titanium sparks shower
+      cutTo("#layer-s04", "#layer-s05", 16.3, 1.08, 0.50);
+
+      // S6 (19.90s): Lap 62 Russell Turn 10 barrier hit
+      cutTo("#layer-s05", "#layer-s06", 19.9, 1.08, 0.45);
+      impactFlash(21.1, 0.76); // Barrier smash impact flash!
+
+      // S7 (23.50s): Checkered flag P1
+      cutTo("#layer-s06", "#layer-s07", 23.5, 1.07, 0.55);
+
+      // S8 (27.10s -> 32.00s): Full-frame fireworks victory close
+      impactFlash(27.1, 0.55);
+      tl.to("#crimson-glow", { opacity: 0.35, duration: 0.45 }, 27.1);
+      cutTo("#layer-s07", "#layer-s08", 27.1, 1.07, 4.9);
+
+      // Seamless blackout close (31.65 -> 32.00s)
+      tl.to("#end-blackout", { opacity: 1, duration: 0.35, ease: "power2.in" }, 31.65);
+
+      // Minimal Editorial Punches (sparse, punchy, zero clutter!)
+      showPunch("#p-quote",  3.25,  5.35);
+      showPunch("#p-nights", 5.65,  8.65);
+      showPunch("#p-drs",   13.00, 15.85);
+      showPunch("#p-crash", 20.80, 23.25);
+      showPunch("#p-close", 27.55, 31.45);
+
+      // Anchor exact 32.000s timeline
+      tl.to("#vignette", { opacity: 1, duration: 32 }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.fonts = Promise.all([
+        document.fonts.load('900 40px "Montserrat"'),
+        document.fonts.load('700 32px "Kanit"'),
+        document.fonts.load('italic 700 56px "Playfair Display"'),
+        document.fonts.ready,
+      ]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"text": " Connection established.", "segments": [{"id": 1, "seek": 0, "start": 0.0, "end": 2.0, "text": " Connection established.", "tokens": [50365, 11653, 313, 7545, 13, 50465], "avg_logprob": -0.8013392686843872, "compression_ratio": 0.7419354838709677, "no_speech_prob": 0.0, "words": null, "temperature": 0.0}], "language": "en"}

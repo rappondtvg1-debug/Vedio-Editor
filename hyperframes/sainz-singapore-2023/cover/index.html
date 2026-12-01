@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cover — Carlos Sainz Singapore 2023 200 IQ Aura</title>
+  <style>
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('assets/PlayfairDisplay-Italic.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: italic;
+      font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #06070a;
+    }
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #06070a;
+    }
+    /* Real 1080p Official F1 Frame — Sainz's intensely focused calculating eyes behind Ferrari helmet visor */
+    #hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      object-position: 60% 44%;
+      transform: scale(1.04) translateY(-105px);
+      transform-origin: center 42%;
+      filter: contrast(1.22) saturate(1.18) brightness(0.92);
+    }
+    /* Deep carbon nocturnal vignette at top so Ackermann GARAGE watermark pops cleanly inside 4:5 safe box */
+    #top-grad {
+      position: absolute;
+      top: 0; left: 0; width: 1080px; height: 500px;
+      background: linear-gradient(180deg, rgba(4, 5, 9, 0.96) 0%, rgba(5, 6, 11, 0.78) 54%, rgba(5, 6, 11, 0.30) 80%, rgba(5, 6, 11, 0) 100%);
+      z-index: 2;
+    }
+    /* Subtle Ferrari Rosso Corsa & Marina Bay crimson-gold poster lighting glow */
+    #aura-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 36% at 52% 45%, rgba(255, 42, 54, 0.18) 0%, rgba(255, 42, 54, 0.04) 55%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(ellipse 74% 30% at 50% 72%, rgba(255, 198, 72, 0.10) 0%, rgba(0, 0, 0, 0) 70%);
+      mix-blend-mode: screen;
+      z-index: 3;
+    }
+    /* Layered film-poster bottom cinema gradient so headline is razor-sharp at phone grid thumbnail size */
+    #bottom-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 6, 10, 0) 0%,
+        rgba(5, 6, 10, 0) 51%,
+        rgba(5, 6, 10, 0.62) 60%,
+        rgba(4, 5, 9, 0.90) 68%,
+        rgba(4, 5, 8, 0.97) 79%,
+        rgba(3, 4, 7, 1) 100%
+      );
+      z-index: 4;
+    }
+    /* Verbatim Ackermann GARAGE Watermark strictly inside center 4:5 IG Grid Safe Box (y: 325px > 285px) */
+    #wm {
+      position: absolute;
+      top: 325px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 44px;
+      width: auto;
+      opacity: 0.94;
+      filter: drop-shadow(0 3px 16px rgba(0, 0, 0, 0.96));
+      z-index: 10;
+    }
+    /* Magazine Editorial Lockup strictly inside center 4:5 IG Grid Safe Box (y: 1135..1565px < 1635px) */
+    #lockup {
+      position: absolute;
+      left: 70px;
+      width: 940px;
+      top: 1135px;
+      text-align: center;
+      z-index: 10;
+    }
+    .eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #e0e6ed;
+      margin-bottom: 18px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.98);
+    }
+    .eyebrow .sep {
+      color: #ff3b3b;
+      margin: 0 10px;
+    }
+    .headline {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 900;
+      font-size: 94px;
+      line-height: 1.05;
+      letter-spacing: 0.005em;
+      color: #ffffff;
+      text-shadow:
+        0 8px 34px rgba(0, 0, 0, 0.98),
+        0 2px 6px rgba(0, 0, 0, 1);
+    }
+    .headline .crimson {
+      color: #ff3b3b;
+      text-shadow:
+        0 8px 34px rgba(0, 0, 0, 0.98),
+        0 0 40px rgba(255, 59, 59, 0.52);
+    }
+    .subline {
+      margin-top: 20px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 46px;
+      color: #ffe28a;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.98),
+        0 0 24px rgba(255, 226, 138, 0.34);
+    }
+    .accent-rule {
+      width: 210px;
+      height: 3px;
+      margin: 24px auto 0;
+      background: linear-gradient(90deg, rgba(255, 59, 59, 0) 0%, #ff3b3b 35%, #ffe28a 65%, rgba(255, 226, 138, 0) 100%);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="cover" data-width="1080" data-height="1920" data-duration="0.2">
+    <img id="hero-bg" src="assets/hero-visor.png" alt="Carlos Sainz Ferrari Helmet Eyes" />
+    <div id="top-grad"></div>
+    <div id="aura-glow"></div>
+    <div id="bottom-grad"></div>
+    <img id="wm" src="assets/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="lockup">
+      <div class="eyebrow">SINGAPORE GP 2023 <span class="sep">·</span> CARLOS SAINZ</div>
+      <div class="headline">
+        <div class="crimson">200 IQ ตัวพ่อ</div>
+        <div>แจก DRS เก็บเรียบ</div>
+      </div>
+      <div class="subline">"Yeah, It's On Purpose."</div>
+      <div class="accent-rule"></div>
+    </div>
+  </div>
+  <script>
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.fonts = Promise.all([
+      document.fonts.load('900 94px "Kanit"'),
+      document.fonts.load('800 22px "Montserrat"'),
+      document.fonts.load('italic 700 46px "Playfair Display"'),
+      document.fonts.ready,
+    ]);
+  </script>
+</body>
+</html>

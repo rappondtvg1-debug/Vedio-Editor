@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cover — 0-100 km/h 3D Formula E vs F1</title>
+  <style>
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Kanit';
+      src: url('assets/Kanit-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('assets/Montserrat-Variable.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('assets/PlayfairDisplay-Italic.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: italic;
+      font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0d1016;
+    }
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0d1016;
+    }
+    /* Real 3D Hero Frame extracted directly from rendered HyperFrames v2 3D scene (all 7 counters visible!) */
+    #hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      /* Lift hero staircase so ALL 7 3D machines + ALL 7 speed counters (3.70s..0.80s) shine above the magazine lockup */
+      transform: scale(1.04) translateY(-96px);
+      transform-origin: center 45%;
+      filter: contrast(1.08) saturate(1.16) brightness(1.04);
+    }
+    /* Smooth top mask cleanly hides raw video's top watermark/header (shifted to y~160..260) and frames cover watermark at y=318px */
+    #top-grad {
+      position: absolute;
+      top: 0; left: 0; width: 1080px; height: 375px;
+      background: linear-gradient(180deg, #1d1f24 0%, #24262b 62%, rgba(36, 38, 43, 0.88) 78%, rgba(36, 38, 43, 0) 100%);
+      z-index: 2;
+    }
+    /* Electric cyan studio rim aura behind Formula E & headline */
+    #cyan-aura {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 36% at 54% 58%, rgba(0, 180, 255, 0.16) 0%, rgba(0, 119, 255, 0.05) 55%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(ellipse 52% 24% at 74% 28%, rgba(255, 186, 72, 0.14) 0%, rgba(0, 0, 0, 0) 70%);
+      mix-blend-mode: screen;
+      z-index: 3;
+    }
+    /* Rich layered film-poster bottom dark gradient so typography pops effortlessly at phone thumbnail scale */
+    #bottom-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 9, 15, 0) 0%,
+        rgba(6, 9, 15, 0) 56%,
+        rgba(6, 10, 18, 0.56) 66%,
+        rgba(5, 8, 16, 0.88) 76%,
+        rgba(4, 7, 13, 0.96) 88%,
+        rgba(3, 5, 10, 0.99) 100%
+      );
+      z-index: 4;
+    }
+    /* Verbatim Ackermann GARAGE watermark strictly inside 4:5 center IG Grid Safe Zone (y: 316px > 285px) */
+    #wm {
+      position: absolute;
+      top: 316px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 44px;
+      width: auto;
+      opacity: 0.94;
+      filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.85));
+      z-index: 10;
+    }
+    /* Magazine Editorial Lockup strictly inside center 4:5 IG Grid Safe Box (y: 1255..1585px < 1635px) */
+    #lockup {
+      position: absolute;
+      left: 70px;
+      width: 940px;
+      top: 1255px;
+      text-align: center;
+      z-index: 10;
+    }
+    .eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #9fd6ff;
+      margin-bottom: 16px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.96);
+    }
+    .eyebrow .sep {
+      color: #00d4ff;
+      margin: 0 10px;
+    }
+    .headline {
+      font-family: 'Kanit', sans-serif;
+      font-weight: 900;
+      font-size: 92px;
+      line-height: 1.05;
+      letter-spacing: 0.005em;
+      color: #ffffff;
+      text-shadow:
+        0 8px 34px rgba(0, 0, 0, 0.98),
+        0 2px 6px rgba(0, 0, 0, 1);
+    }
+    .headline .cyan {
+      color: #00dcff;
+      text-shadow:
+        0 8px 34px rgba(0, 0, 0, 0.98),
+        0 0 36px rgba(0, 212, 255, 0.45);
+    }
+    .headline .vs {
+      font-size: 64px;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0 12px;
+    }
+    .headline .gold {
+      color: #ffd866;
+      text-shadow:
+        0 8px 34px rgba(0, 0, 0, 0.98),
+        0 0 28px rgba(255, 216, 102, 0.36);
+    }
+    .subline {
+      margin-top: 16px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 42px;
+      color: #e6eef8;
+      letter-spacing: 0.02em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.98);
+    }
+    .accent-rule {
+      width: 200px;
+      height: 3px;
+      margin: 22px auto 0;
+      background: linear-gradient(90deg, rgba(0, 212, 255, 0) 0%, #00dcff 35%, #ffd866 65%, rgba(255, 216, 102, 0) 100%);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="cover" data-width="1080" data-height="1920" data-duration="0.2">
+    <img id="hero-bg" src="assets/hero-3d.png" alt="3D 0-100 Lineup" />
+    <div id="top-grad"></div>
+    <div id="cyan-aura"></div>
+    <div id="bottom-grad"></div>
+    <img id="wm" src="assets/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="lockup">
+      <div class="eyebrow">0-100 KM/H ACCELERATION <span class="sep">•</span> 3D COMPARISON</div>
+      <div class="headline">
+        <div><span class="cyan">1.86 วิ</span><span class="vs">vs</span><span class="gold">2.60 วิ</span></div>
+        <div>ทำไม FE ไวกว่า F1</div>
+      </div>
+      <div class="subline">Instant Torque vs Aero King</div>
+      <div class="accent-rule"></div>
+    </div>
+  </div>
+  <script>
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.fonts = Promise.all([
+      document.fonts.load('900 92px "Kanit"'),
+      document.fonts.load('800 22px "Montserrat"'),
+      document.fonts.load('italic 700 42px "Playfair Display"'),
+      document.fonts.ready,
+    ]);
+  </script>
+</body>
+</html>
