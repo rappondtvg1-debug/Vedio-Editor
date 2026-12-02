@@ -17,7 +17,7 @@
  * Runtime costs 0% AI quota — pure file reads.
  */
 import { execFile } from 'node:child_process';
-import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
@@ -31,6 +31,34 @@ const EXPORTS = join(ROOT, 'Exports');
 const MEMORY = join(ROOT, 'Memory');
 const MODELS = join(ROOT, 'Raw Footages', '3d-models');
 const QUEUE_SCRIPT = join(ROOT, 'scripts', 'studio-queue.mjs');
+const CMD_HISTORY_FILE = join(__dirname, '.command-history.json');
+const TARGET_LABELS = {
+  acker: 'คุณ Acker (Secretary & Producer)',
+  apex: 'คุณ Apex (Content & Scripts)',
+  nitro: 'คุณ Nitro (Lead Video Editor)',
+  radar: 'คุณ Radar (Ops & Automation)',
+};
+const isBridgeConnected = () => Boolean(process.env.ANTIGRAVITY_LS_ADDRESS && process.env.ANTIGRAVITY_CSRF_TOKEN);
+
+function readCommandHistory() {
+  const arr = readJson(CMD_HISTORY_FILE);
+  return Array.isArray(arr) ? arr : [];
+}
+function appendCommandHistory(entry) {
+  const list = [entry, ...readCommandHistory()].slice(0, 30);
+  try { writeFileSync(CMD_HISTORY_FILE, JSON.stringify(list, null, 2), 'utf-8'); } catch { /* ignore */ }
+  return entry;
+}
+function runQueueCmd(args) {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [QUEUE_SCRIPT, ...args], { cwd: ROOT, timeout: 60000, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      const out = String(stdout || '').trim();
+      let parsed = null;
+      try { parsed = JSON.parse(out); } catch { const i = out.indexOf('{'); if (i >= 0) { try { parsed = JSON.parse(out.slice(i)); } catch { /* */ } } }
+      resolve({ ok: !err && (parsed ? parsed.ok !== false : true), parsed, stdout: out, stderr: String(stderr || '').trim(), error: err ? err.message : null });
+    });
+  });
+}
 const APP_DATA = process.env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
 const CRON_LOG_DIR = join(APP_DATA, 'sidecar_data', 'ackermann-daily-d1-producer', 'logs');
 const HOST = '127.0.0.1';
@@ -331,7 +359,9 @@ function buildState() {
     preferences: memory.preferences,
     cronLog,
     swarm,
-    capabilities: { shiftSchedule: (readText(QUEUE_SCRIPT) || '').includes('shift-schedule'), sidecarMode: Boolean(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT) },
+    bridgeConnected: isBridgeConnected(),
+    recentCommands: readCommandHistory().slice(0, 8),
+    capabilities: { shiftSchedule: (readText(QUEUE_SCRIPT) || '').includes('shift-schedule'), sidecarMode: Boolean(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT), bridgeConnected: isBridgeConnected() },
   };
 }
 
@@ -476,6 +506,99 @@ async function handleShift(req, res, url) {
   });
 }
 
+async function handleCommand(req, res, url) {
+  const authErr = checkWriteAuth(req, url);
+  if (authErr) return sendJson(res, authErr === 'unauthorized' ? 401 : 403, { ok: false, error: authErr });
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { ok: false, error: 'invalid JSON body' }); }
+  const text = String(body.text || '').trim().slice(0, 1000);
+  const target = TARGET_LABELS[body.target] ? body.target : 'acker';
+  if (!text) return sendJson(res, 400, { ok: false, error: 'กรุณาพิมพ์คำสั่งก่อนส่ง' });
+
+  const nowIso = bkkParts().iso;
+  const cmdId = `cmd-${Date.now().toString(36)}`;
+  const targetLabel = TARGET_LABELS[target];
+
+  // 1. Live Antigravity ConversationService bridge (available in Antigravity UI Sidecar)
+  if (isBridgeConnected()) {
+    try {
+      const promptText = target === 'acker'
+        ? `[คำสั่งจากเจ้าของช่องผ่าน Ackermann 3D Office Monitor · Workspace: ${ROOT}]\nถึง คุณ Acker (Personal Secretary): ${text}`
+        : `[คำสั่งจากเจ้าของช่องผ่าน Ackermann 3D Office Monitor · Workspace: ${ROOT}]\nถึง คุณ Acker (ประสานงาน ${targetLabel}): ${text}`;
+      const payload = {
+        title: `Ackermann Office · ${clip(text, 44)}`,
+        model: 'pro',
+        tags: ['ackermann-office'],
+        prompt: [{ text: promptText }],
+      };
+      if (process.env.ANTIGRAVITY_PROJECT_ID) payload.projectId = process.env.ANTIGRAVITY_PROJECT_ID;
+      const resp = await fetch(`http://${process.env.ANTIGRAVITY_LS_ADDRESS}/product.v1.ConversationService/CreateConversation`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Connect-Protocol-Version': '1',
+          'x-antigravity-csrf-token': process.env.ANTIGRAVITY_CSRF_TOKEN,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.message || `ConversationService HTTP ${resp.status}`);
+      const conversationId = data.conversation?.id || data.conversationId || null;
+      const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'antigravity_live', conversationId, summary: 'ส่งเข้า Antigravity สำเร็จ' });
+      setTimeout(broadcast, 150);
+      return sendJson(res, 200, { ok: true, mode: 'antigravity_live', conversationId, message: `ส่งคำสั่งถึง ${targetLabel} ใน Antigravity แล้ว!`, entry });
+    } catch (e) {
+      const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'bridge_error', summary: clip(e.message, 160) });
+      return sendJson(res, 502, { ok: false, mode: 'bridge_error', error: e.message, entry });
+    }
+  }
+
+  // 2. Standalone mode: execute instant native studio-queue.mjs commands when matched
+  if (/^(เช็กคิว|เช็คคิว|สถานะคิว|คิววันนี้|status)/i.test(text)) {
+    const r = await runQueueCmd(['status', '--json']);
+    const summary = r.ok && r.parsed
+      ? `เผยแพร่แล้ว ${r.parsed.publishedCount ?? '?'}/${r.parsed.total ?? 31} · D+1: ${r.parsed.nextD1?.title || r.parsed.nextUnpublished?.title || '—'}`
+      : clip(r.stdout || r.error || 'Done', 200);
+    const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'local_queue', summary });
+    setTimeout(broadcast, 150);
+    return sendJson(res, r.ok ? 200 : 500, { ok: r.ok, mode: 'local_queue', message: 'ดึงสถานะคิวล่าสุดแล้ว', summary, result: r.parsed || r.stdout, entry });
+  }
+
+  const shiftMatch = text.match(/(?:เลื่อนแผน|shift)\s*\+?(\d{1,2})\s*(?:วัน|days?)?/i);
+  if (shiftMatch) {
+    const days = Math.min(14, Math.max(1, Number(shiftMatch[1]) || 1));
+    const cal = buildCalendar(Date.now());
+    const fromDate = cal.nextUnpublished?.publishDate || cal.tomorrow || cal.today;
+    const r = await runQueueCmd(['shift-schedule', fromDate, '--days', String(days), '--reason', 'Owner web command']);
+    const summary = r.ok ? `เลื่อนแผนตั้งแต่ ${fromDate} ออกไป +${days} วันเรียบร้อย` : (r.error || 'Shift failed');
+    const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'local_queue', summary });
+    setTimeout(broadcast, 150);
+    return sendJson(res, r.ok ? 200 : 500, { ok: r.ok, mode: 'local_queue', message: summary, result: r.parsed || r.stdout, entry });
+  }
+
+  const swapMatch = text.match(/(?:สลับวัน(?:ที่)?|swap(?:-dates)?)\s+(\d{4}-\d{2}-\d{2})\s+(\d{4}-\d{2}-\d{2})/i);
+  if (swapMatch) {
+    const r = await runQueueCmd(['swap-dates', swapMatch[1], swapMatch[2]]);
+    const summary = r.ok ? `สลับวัน ${swapMatch[1]} ↔ ${swapMatch[2]} เรียบร้อย` : (r.error || 'Swap failed');
+    const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'local_queue', summary });
+    setTimeout(broadcast, 150);
+    return sendJson(res, r.ok ? 200 : 500, { ok: r.ok, mode: 'local_queue', message: summary, result: r.parsed || r.stdout, entry });
+  }
+
+  // 3. Standalone clipboard fallback for full AI tasks
+  const copiedText = target === 'acker' ? text : `ถึง ${targetLabel}: ${text}`;
+  const entry = appendCommandHistory({ id: cmdId, at: nowIso, target, targetLabel, text, mode: 'clipboard_fallback', summary: 'บันทึกคำสั่งแล้ว (Standalone)' });
+  setTimeout(broadcast, 150);
+  return sendJson(res, 200, {
+    ok: true,
+    mode: 'clipboard_fallback',
+    copiedText,
+    message: 'บันทึกคำสั่งและคัดลอกลงคลิปบอร์ดแล้ว',
+    hint: 'เปิดผ่านแถบข้าง Antigravity (Ackermann 3D Garage Studio) เพื่อยิงคำสั่งเข้า AI อัตโนมัติ หรือกด Paste ในแชต Antigravity ได้เลย!',
+    entry,
+  });
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}:${PORT}`);
   const p = url.pathname;
@@ -484,6 +607,7 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (p === '/healthz') return sendJson(res, 200, { ok: true, service: 'ackermann-office-monitor', port: PORT, time: bkkParts().iso });
       if (p === '/api/state') return sendJson(res, 200, buildState());
+      if (p === '/api/commands') return sendJson(res, 200, { ok: true, bridgeConnected: isBridgeConnected(), commands: readCommandHistory() });
       if (p === '/preload.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(getPreload()); }
       if (p === '/api/events') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -501,6 +625,7 @@ const server = createServer(async (req, res) => {
       return serveStatic(req, res, p);
     }
     if (req.method === 'POST' && p === '/api/shift-schedule') return handleShift(req, res, url);
+    if (req.method === 'POST' && p === '/api/command') return handleCommand(req, res, url);
     if (req.method === 'OPTIONS') { res.writeHead(204, { Allow: 'GET, HEAD, POST' }); return res.end(); }
     return sendJson(res, 405, { ok: false, error: 'Method Not Allowed' });
   } catch (e) {

@@ -233,6 +233,17 @@ import './scene3d.js';
       else if (st.cronLog?.available && st.cronLog.nextCron) badge.textContent = `CRON ${st.cronLog.nextCron.label}`;
       else badge.textContent = 'STANDBY';
     }
+
+    const bp = $('#bridgePill');
+    const bt = $('#bridgeText');
+    if (bp && bt) {
+      const live = Boolean(st.bridgeConnected);
+      bp.classList.toggle('live', live);
+      bt.textContent = live ? 'AI Bridge' : 'Local';
+      bp.title = live
+        ? 'AI Bridge Connected — ส่งคำสั่งตรงเข้า Antigravity อัตโนมัติ'
+        : 'Local Mode — สั่งคิวในเครื่องได้ทันที หรือเปิดใน Antigravity Sidecar เพื่อยิงเข้า AI โดยตรง';
+    }
   }
 
   // ───────── slim floating left rail ─────────
@@ -682,6 +693,117 @@ import './scene3d.js';
     };
   }
 
+  // ───────── Direct Web Command Bar ─────────
+  function showCommandDrawer(title, html) {
+    const dr = $('#cmdDrawer');
+    const dt = $('#cmdDrawerTitle');
+    const db = $('#cmdDrawerBody');
+    if (!dr || !dt || !db) return;
+    dt.textContent = title;
+    db.innerHTML = html;
+    dr.hidden = false;
+  }
+
+  function renderCommandHistory(list) {
+    if (!list || !list.length) {
+      showCommandDrawer('COMMAND HISTORY', '<div class="muted">ยังไม่มีประวัติคำสั่งจากหน้าเว็บ</div>');
+      return;
+    }
+    const html = list.slice(0, 8).map((c) => `
+      <div class="cmd-hist-row">
+        <div>
+          <b>${esc(c.targetLabel?.split(' ')[0] || c.target)}</b> · ${esc(c.text)}
+          ${c.summary ? `<div class="muted" style="font-size:11px">${esc(c.summary)}${c.conversationId ? ` · <code>${esc(c.conversationId.slice(0, 8))}</code>` : ''}</div>` : ''}
+        </div>
+        <em>${esc((c.at || '').slice(11, 16))}</em>
+      </div>
+    `).join('');
+    showCommandDrawer(`COMMAND HISTORY (${list.length})`, html);
+  }
+
+  function initCommandBar() {
+    const form = $('#cmdForm');
+    const input = $('#cmdInput');
+    const targetSel = $('#cmdTarget');
+    const sendBtn = $('#btnCmdSend');
+    const histBtn = $('#btnCmdHist');
+    const closeBtn = $('#btnCloseDrawer');
+    const drawer = $('#cmdDrawer');
+    if (!form || !input) return;
+
+    closeBtn?.addEventListener('click', () => { if (drawer) drawer.hidden = true; });
+
+    histBtn?.addEventListener('click', async () => {
+      if (drawer && !drawer.hidden && $('#cmdDrawerTitle')?.textContent.startsWith('COMMAND HISTORY')) {
+        drawer.hidden = true;
+        return;
+      }
+      try {
+        const r = await fetch('/api/commands', { cache: 'no-store' });
+        const d = await r.json();
+        renderCommandHistory(d.commands || []);
+      } catch {
+        renderCommandHistory(state?.recentCommands || []);
+      }
+    });
+
+    targetSel?.addEventListener('change', () => {
+      const names = { acker: 'คุณ Acker', apex: 'คุณ Apex', nitro: 'คุณ Nitro', radar: 'คุณ Radar' };
+      const nm = names[targetSel.value] || 'คุณ Acker';
+      input.placeholder = `สั่งงาน${nm} ได้เลย เช่น ตัด Day 4 เลย / เช็กคิว / เลื่อนแผน +1 วัน...`;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      const target = targetSel?.value || 'acker';
+      if (!text) return;
+      sendBtn.disabled = true;
+      try {
+        const headers = { 'Content-Type': 'application/json', 'X-Ackermann-Office': '1' };
+        const tok = getSidecarToken();
+        if (tok) headers['X-Sidecar-Token'] = tok;
+        const resp = await fetch('/api/command', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ text, target }),
+        });
+        const data = await resp.json().catch(() => ({ ok: false, error: `HTTP ${resp.status}` }));
+        if (data.ok) {
+          input.value = '';
+          if (data.mode === 'antigravity_live') {
+            showToast(`✓ ${data.message}`);
+            showCommandDrawer('🟢 SENT TO ANTIGRAVITY AI', `
+              <div><b>${esc(data.message)}</b></div>
+              ${data.conversationId ? `<div class="muted">Conversation ID: <code>${esc(data.conversationId)}</code></div>` : ''}
+            `);
+          } else if (data.mode === 'local_queue') {
+            showToast(`✓ ${data.message}`);
+            showCommandDrawer('⚡ LOCAL STUDIO QUEUE', `
+              <div><b>${esc(data.message)}</b></div>
+              ${data.summary ? `<div style="color:#fbbf24">${esc(data.summary)}</div>` : ''}
+            `);
+            fetchStateOnce();
+          } else {
+            if (data.copiedText) copyText(data.copiedText, 'คัดลอกคำสั่งไว้ในคลิปบอร์ดแล้ว');
+            showCommandDrawer('🟡 LOCAL MODE · CLIPBOARD READY', `
+              <div><b>${esc(data.message)}</b></div>
+              <div class="muted" style="font-size:11.5px">${esc(data.hint || '')}</div>
+            `);
+          }
+        } else {
+          showToast(`⚠ ${data.error || 'ส่งคำสั่งไม่สำเร็จ'}`);
+          showCommandDrawer('⚠ COMMAND ERROR', `<div style="color:var(--crimson)">${esc(data.error || 'Unknown error')}</div>`);
+        }
+      } catch (err) {
+        showToast('⚠ เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+  }
+
   // ───────── Boot ─────────
   function boot() {
     $$('.seg-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -697,6 +819,7 @@ import './scene3d.js';
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal && !modal.hidden) closeModal(); });
 
     initQuickPopover();
+    initCommandBar();
 
     const cv = $('#studio3d');
     if (cv && window.GarageScene3D) {

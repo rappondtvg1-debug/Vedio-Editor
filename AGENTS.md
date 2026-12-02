@@ -90,10 +90,13 @@ Apply these exact rules whenever creating or iterating on a **3D Pillar Data Com
 
 Apply these exact rules whenever editing a **Driver Aura / Badass Hype Edit** (primary Ackermann GARAGE format, `~45–50%` of calendar) or **Adrenaline Survival / Tech-Sound Short** (permanent standard locked by owner feedback on `2026-11-30`):
 
-### 3.1 Driver Aura, High-Energy Pacing & Beat-Synced Velocity
-- **Primary Vibe — Pure Aura & Replayable Adrenaline (ZERO Slow Sad Docs)**: Prioritize badass driver swagger, cold-blooded race IQ, ruthless overtakes, millimeter wall-kissing precision, exhaust/engine hype, and jaw-dropping physics saves. Reserve emotional tribute arcs only when the owner explicitly requests a rare farewell/tribute piece.
-- **Snappy Adrenaline Runtime (`25–42s` Sweet Spot, strictly `≤ 59.5s`)**: Design every Aura/Hype edit for maximum loopability and zero dead air — **`0.0–2.5s` Instant Hook / Iconic Radio or Exhaust Ignition** → **`2.5–12.0s` Rapid Tension Build & Beat Pre-Drop** → **`12.0–32.0s` Bass-Drop Velocity Escalation & Ruthless Flex Montage** → **`32.0–38.0s` Cold-Blooded Signature Payoff / Loopable Mic-Drop Close**.
-- **Beat-Synced Velocity Cuts & Speed Ramps**: Lock visual cuts, slow-mo-to-snap speed ramps, overtake impacts, and exhaust flame pops tightly onto the music's real beat grid and bass drop — dynamic, razor-sharp, and rhythmic (never drifting 12-second filler takes, and never chaotic off-beat jitter).
+### 3.1 Driver Aura, 3-Point Retention Hooks & Readable Driving Velocity (Locked `2026-12-02`)
+- **Primary Vibe — Pure On-Track Driving Aura & Replayable Adrenaline (ZERO Slow Sad Docs, ZERO Confusing Chatter)**: Prioritize 85%+ readable on-track driving coolness, ruthless overtakes, millimeter wall-kissing precision, exhaust/engine hype, and jaw-dropping saves synced to an exciting beat — keep spoken radio/dialogue minimal (at most 1 short iconic bite) so the cars, speed, and music rule the frame.
+- **Mandatory 3-Point Retention Hook Formula (Day 4 Onward)**:
+  1. **Start Context + Hook (`0.0–4.0s`)**: Immediately tell viewers *which race/moment this is* AND *what's about to happen* so they stay to watch the payoff (zero vague or confusing intros).
+  2. **Mid-Clip Tension Re-Hook (`~12–18s`)**: Inject a sharp 1-line twist, escalation, or anticipation prompt mid-clip to pull viewers all the way through the climax.
+  3. **Closing Payoff + 1-Line Thai Comment-Sparking Question (`last 3–5s`)**: Finish on the peak Aura visual paired with a crisp 1-line Thai question directly on screen (inside Universal Organic Safe Box `X: 90–890, Y: 980–1350`) to drive comments and loops.
+- **Snappy Adrenaline Runtime (`25–42s` Sweet Spot, strictly `≤ 59.5s`) & Readable Shots (`3.0–5.0s` each)**: Cut ~7–9 clean, readable on-track shots (`3.0–5.0s` each) locked squarely onto major musical bars and the main bass drop — dynamic, rhythmic, and effortless to follow (NEVER dizzying 16-cut back-and-forth chatter or drifting 12s filler takes).
 - **High-Contrast Aura Color Grading**: Shift tone deliberately with the beat drop — e.g., moody dark desaturated tension pre-drop → crisp high-contrast neon/track-lights/flame saturation explosion on the drop (rich crimson, emerald, championship gold, or midnight carbon contrast).
 
 ### 3.2 Seamless Unbroken High-Energy Audio Architecture (Zero Splice, Zero Pumping)
