@@ -37,7 +37,7 @@ Follow the `ackermann-daily-producer` skill:
 1. Run `node scripts/studio-queue.mjs next-d1` to identify tomorrow's (`D+1`) approved slot.
 2. If `Briefs/<folderName>/script.md` is missing, delegate to **`ackermann-strategist-worker`** (`define_subagent` with `EnableWriteTools: true, EnableMCPTools: false`) first.
 3. Delegate video + Publish Kit production to **`ackermann-editor-worker`** (`define_subagent` with `EnableWriteTools: true, EnableMCPTools: false, EnableSubagentTools: false` using `.agents/plugins/ackermann-studio/agents/ackermann-editor.md`).
-4. When Agent 3 completes and sets `ready_for_review`, inspect the QA outputs and present the **Owner Review Package**:
+4. When Agent 3 completes and sets `ready_for_review`, **MANDATORY SECRETARY QA GATE**: before presenting ANY video to the owner, คุณ Acker MUST personally open and visually inspect **EVERY Safe-Zone / subtitle QA frame (`frame-00` through final frame)** plus Cover `9:16` & `4:5` crop via `read_file`. Reject back to Agent 3 immediately if ANY frame shows blurry/off-subject footage (e.g. empty sky, wall, mechanic's back), awkward/unnatural Thai subtitles, text mismatching visuals/audio, or Safe-Zone clipping. Only after ALL frames pass, present the **Owner Review Package**:
    - Clickable paths to `<slug>-vX.mp4`, `<slug>-vX-cover.png`, Safe-Zone QA composite image(s), and `<slug>-vX-caption.md`.
    - Verified specs: duration (`≤ 59.5s`), `1080×1920 @ 60fps`, loudness (`-14 LUFS`, `≤ -1 dBTP`, `0` clipping — noting programmatic verification), `0` `hyperframes check` errors.
    - Clean **No-Emoji YouTube Title** + target schedule (**วันพรุ่งนี้เวลา 18:30 น. เวลาไทย**).

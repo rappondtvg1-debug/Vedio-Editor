@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-12-02T20:17:06+07:00",
+  "updatedAt": "2026-12-02T20:45:52+07:00",
   "items": [
     {
       "day": 1,
@@ -85,8 +85,8 @@
         "act2": "Bass Drop ตัดจังหวะเทียบเสียงคำราม NA V8 5.5L กับคู่แข่ง Hypercar เทอร์โบ ช็อตเปลวไฟท่อไอเสียและแรงสั่นกลางคืน Mulsanne Straight",
         "act3": "ปิดด้วยช็อตบินผ่านหน้ากล้อง 340 กม./ชม. สโลว์โมชันเปลวไฟท้ายรถ ตอกย้ำเสียงเครื่องที่แฟนมอเตอร์สปอร์ตคลั่งที่สุดในยุคนี้"
       },
-      "status": "producing",
-      "currentVersion": null,
+      "status": "ready_for_review",
+      "currentVersion": "v2",
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": "Aura/Hype Pivot — 32s pure exhaust-drop sensory hype edit"
