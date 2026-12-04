@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-12-02T20:45:52+07:00",
+  "updatedAt": "2026-12-05T02:32:14+07:00",
   "items": [
     {
       "day": 1,
@@ -85,11 +85,11 @@
         "act2": "Bass Drop ตัดจังหวะเทียบเสียงคำราม NA V8 5.5L กับคู่แข่ง Hypercar เทอร์โบ ช็อตเปลวไฟท่อไอเสียและแรงสั่นกลางคืน Mulsanne Straight",
         "act3": "ปิดด้วยช็อตบินผ่านหน้ากล้อง 340 กม./ชม. สโลว์โมชันเปลวไฟท้ายรถ ตอกย้ำเสียงเครื่องที่แฟนมอเตอร์สปอร์ตคลั่งที่สุดในยุคนี้"
       },
-      "status": "ready_for_review",
-      "currentVersion": "v2",
-      "youtubeVideoId": null,
-      "tiktokPublishId": null,
-      "notes": "Aura/Hype Pivot — 32s pure exhaust-drop sensory hype edit"
+      "status": "published",
+      "currentVersion": "v4",
+      "youtubeVideoId": "cLriU2t7LsM",
+      "tiktokPublishId": "v_inbox_file~v2.7714752871287457798",
+      "notes": "v3 F1HYPE Aura Edit (1:1 EV-to-V8 audio-video lock, teal/metallic grade, 36.0s); v1 (34.0s scripted edit) also retained in Exports."
     },
     {
       "day": 5,
@@ -106,10 +106,10 @@
         "act2": "Bass Drop ตัดสปีดแรมป์ช็อตสุดบ้าระห่ำของ Kevin Estre ทั้งจังหวะแชมป์ 24h ปี 2021 และรอบโพลปีศาจ 8:12.741 ปี 2025 แซงระดับมิลลิเมตร",
         "act3": "ปิดด้วยช็อตไฟท่อแลบกลางรัตติกาล Green Hell และช็อตค็อกพิทสุดนิ่งของ Estre ฉายาปีศาจแห่ง Nurburgring"
       },
-      "status": "scripted",
-      "currentVersion": null,
-      "youtubeVideoId": null,
-      "tiktokPublishId": null,
+      "status": "published",
+      "currentVersion": "v1",
+      "youtubeVideoId": "yEnqr3Tfans",
+      "tiktokPublishId": "v_inbox_file~v2.7715065132724684821",
       "notes": "Aura/Hype Pivot — 35s relentless GT3 night/wet aura edit"
     },
     {
@@ -127,10 +127,10 @@
         "act2": "Bass Drop ตัดสลับช็อต Elbow Save ระดับเหนือมนุษย์ยุค 2023-2025 ของ Marc Marquez, Pedro Acosta และ Bagnaia พร้อมตัวเลขมุมเอียง 64-65 องศา",
         "act3": "เฉลยแรงหนีศูนย์กลาง + ยางสลิค + ปฏิกิริยาเสี้ยววินาที ปิดด้วยช็อตงัดรถขึ้นแล้วเปิดคันเร่งพุ่งออกไปแบบไร้ความกลัว"
       },
-      "status": "scripted",
-      "currentVersion": null,
-      "youtubeVideoId": null,
-      "tiktokPublishId": null,
+      "status": "published",
+      "currentVersion": "v1",
+      "youtubeVideoId": "O8X2kX8-BrA",
+      "tiktokPublishId": "v_inbox_file~v2.7715533606395103252",
       "notes": "Aura/Hype Pivot — 34s high-adrenaline physics-defying save edit"
     },
     {

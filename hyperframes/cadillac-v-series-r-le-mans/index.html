@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Cadillac V-Series.R — Pure 5.5L NA V8 Sound Showcase (v4)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #020408;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #020408;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      /* Clean crisp motorsport grade — natural colors, zero muddiness */
+      filter: contrast(1.14) saturate(1.08) brightness(0.99);
+    }
+
+    /* Subtle top & bottom framing vignette so white/gold text stays razor-legible */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 6, 12, 0.56) 0%, rgba(2, 6, 12, 0.0) 24%, rgba(2, 6, 12, 0.0) 58%, rgba(2, 6, 12, 0.72) 100%);
+      z-index: 20;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark (Universal Safe Zone top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.74;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.90));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Minimal Clean Moment Label per Clip (top: 318px — strictly below watermark, NEVER covering the car!) */
+    .moment-stamp {
+      position: absolute;
+      top: 318px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98), 0 1px 4px rgba(0, 0, 0, 0.98);
+      opacity: 0;
+      z-index: 45;
+      pointer-events: none;
+    }
+    .moment-stamp .num {
+      color: #ffe28a;
+    }
+
+    /* Universal Organic Safe Box Text Container: X = 90..890px (width 800px), Y = 980..1350px */
+    .safe-text-box {
+      position: absolute;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+    }
+
+    /* Opening Hook (0.15 - 4.10s) */
+    #opening-hook {
+      top: 1110px;
+    }
+    #opening-hook .kicker {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.10em;
+      color: #7ee8ff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      margin-bottom: 8px;
+    }
+    #opening-hook .headline {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 58px;
+      line-height: 1.16;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+    #opening-hook .headline span.accent {
+      color: #ffe28a;
+    }
+
+    /* Closing Question (31.20 - 36.15s) — EXACT VERBATIM THAI */
+    #closing-cta {
+      top: 1115px;
+    }
+    #closing-cta .cta-kicker {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: 0.22em;
+      color: #7ee8ff;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      margin-bottom: 10px;
+    }
+    #closing-cta .cta-question {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 46px;
+      line-height: 1.22;
+      color: #ffe28a;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.98), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="36.3" data-width="1080" data-height="1920">
+    <!-- 100% PURE RAW 1:1 SYNCED 5.5L NA V8 ENGINE AUDIO (ZERO BACKGROUND MUSIC!) -->
+    <audio id="master-audio" src="assets/audio/master-36.3s-v4.mp3" data-start="0" data-duration="36.3"></audio>
+
+    <!-- 6 Real-Time (1.00x) Pure Sound Clips -->
+    <div class="clip-layer" id="clip-01">
+      <video id="v4_01" src="assets/clips_v4/v4_01_ev_startup.mp4" data-start="0" data-duration="6.2" muted playsinline preload="auto"></video>
+    </div>
+    <div class="clip-layer" id="clip-02">
+      <video id="v4_02" src="assets/clips_v4/v4_02_pit_exit_boom.mp4" data-start="6.2" data-duration="7.0" muted playsinline preload="auto"></video>
+    </div>
+    <div class="clip-layer" id="clip-03">
+      <video id="v4_03" src="assets/clips_v4/v4_03_night_launch.mp4" data-start="13.2" data-duration="6.2" muted playsinline preload="auto"></video>
+    </div>
+    <div class="clip-layer" id="clip-04">
+      <video id="v4_04" src="assets/clips_v4/v4_04_downshifts.mp4" data-start="19.4" data-duration="5.5" muted playsinline preload="auto"></video>
+    </div>
+    <div class="clip-layer" id="clip-05">
+      <video id="v4_05" src="assets/clips_v4/v4_05_full_throttle.mp4" data-start="24.9" data-duration="5.8" muted playsinline preload="auto"></video>
+    </div>
+    <div class="clip-layer" id="clip-06">
+      <video id="v4_06" src="assets/clips_v4/v4_06_lemans_rolex.mp4" data-start="30.7" data-duration="5.6" muted playsinline preload="auto"></video>
+    </div>
+
+    <div id="vignette"></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark -->
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+
+    <!-- Clean Minimal Moment Labels (top: 318px — never covering the car!) -->
+    <div class="moment-stamp" id="m-01"><span class="num">1.</span> EV → V8 STARTUP</div>
+    <div class="moment-stamp" id="m-02"><span class="num">2.</span> PIT EXIT BOOM</div>
+    <div class="moment-stamp" id="m-03"><span class="num">3.</span> NIGHT PIT LAUNCH</div>
+    <div class="moment-stamp" id="m-04"><span class="num">4.</span> BRUTAL DOWNSHIFTS</div>
+    <div class="moment-stamp" id="m-05"><span class="num">5.</span> FULL THROTTLE 8,800 RPM</div>
+    <div class="moment-stamp" id="m-06"><span class="num">6.</span> PURE V8 FLYBY</div>
+
+    <!-- Opening Hook (0.15 - 4.10s) -->
+    <div class="safe-text-box" id="opening-hook">
+      <div class="kicker">PURE SOUND · เปิดเสียงให้สุด</div>
+      <div class="headline">เงียบกริบก่อนระเบิด <span class="accent">V8 5.5L!</span></div>
+    </div>
+
+    <!-- Closing Question (31.20 - 36.15s) — EXACT VERBATIM THAI -->
+    <div class="safe-text-box" id="closing-cta">
+      <div class="cta-kicker">CADILLAC V-SERIES.R · 5.5L NA V8</div>
+      <div class="cta-question">ให้คะแนนเสียง V8 คันนี้กี่คะแนน เต็ม 10</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const clips = [
+        { cid: "#clip-01", mid: "#m-01", start: 0.0,  dur: 6.2 },
+        { cid: "#clip-02", mid: "#m-02", start: 6.2,  dur: 7.0 },
+        { cid: "#clip-03", mid: "#m-03", start: 13.2, dur: 6.2 },
+        { cid: "#clip-04", mid: "#m-04", start: 19.4, dur: 5.5 },
+        { cid: "#clip-05", mid: "#m-05", start: 24.9, dur: 5.8 },
+        { cid: "#clip-06", mid: "#m-06", start: 30.7, dur: 5.6 },
+      ];
+
+      clips.forEach((c, idx) => {
+        tl.set(c.cid, { opacity: 1, zIndex: 2 + idx }, c.start);
+        if (idx < clips.length - 1) {
+          tl.set(c.cid, { opacity: 0 }, c.start + c.dur);
+        }
+
+        // Clean moment label fade in/out for each clip
+        tl.fromTo(c.mid, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.30, ease: "power2.out" }, c.start + 0.15);
+        tl.to(c.mid, { opacity: 0, y: -6, duration: 0.22, ease: "power2.in" }, c.start + c.dur - 0.25);
+      });
+
+      // Opening Hook (0.15 -> 4.10s)
+      tl.fromTo("#opening-hook", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.15);
+      tl.to("#opening-hook", { opacity: 0, y: -10, duration: 0.28, ease: "power2.in" }, 3.82);
+
+      // Closing Verbatim Question (31.20 -> 36.15s)
+      tl.fromTo("#closing-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 31.20);
+      tl.to("#closing-cta", { opacity: 0, duration: 0.15, ease: "power1.in" }, 36.15);
+
+      tl.set({}, {}, 36.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

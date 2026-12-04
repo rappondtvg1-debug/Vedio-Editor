@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Kevin Estre & #911 Manthey Grello Porsche 911 GT3 R — Green Hell Aura Edit (v1)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #020604;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #020604;
+    }
+
+    /* Deterministic beat-synced camera rig (zoom-punch + 3-frame micro-shake) */
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      /* F1HYPE high-contrast dark grade making neon yellow-green Grello POP like radioactive fire */
+      filter: contrast(1.26) saturate(1.24) brightness(0.95);
+    }
+
+    /* Dark moody emerald/teal-shadow cinema LUT overlay */
+    #grade-emerald {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 48%,
+        rgba(180, 255, 60, 0.04) 0%,
+        rgba(0, 92, 74, 0.24) 64%,
+        rgba(2, 12, 10, 0.66) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.80;
+      z-index: 20;
+    }
+
+    /* Radioactive Grello lime-emerald halation bloom pulse on bass kicks */
+    #aura-bloom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 48%,
+        rgba(205, 255, 70, 0.36) 0%,
+        rgba(0, 210, 145, 0.14) 40%,
+        rgba(0, 0, 0, 0) 72%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      z-index: 22;
+    }
+
+    /* Deep cinema framing vignette */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 8, 6, 0.56) 0%, rgba(2, 8, 6, 0.0) 20%, rgba(2, 8, 6, 0.0) 62%, rgba(2, 8, 6, 0.78) 100%),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 54%, rgba(0, 6, 4, 0.60) 100%);
+      z-index: 24;
+    }
+
+    /* Crisp neon-white bass-drop exposure flash */
+    #flash-hit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(240, 255, 210, 0.92) 0%,
+        rgba(185, 255, 60, 0.45) 58%,
+        rgba(0, 195, 130, 0.22) 100%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      z-index: 26;
+    }
+
+    /* F1HYPE horizontal scanline glitch strip transition */
+    #glitch-hit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.26) 0px,
+          rgba(255, 255, 255, 0.26) 3px,
+          rgba(190, 255, 60, 0.18) 3px,
+          rgba(190, 255, 60, 0.18) 6px,
+          rgba(0, 0, 0, 0.36) 6px,
+          rgba(0, 0, 0, 0.36) 12px
+        );
+      mix-blend-mode: overlay;
+      opacity: 0;
+      z-index: 27;
+    }
+
+    /* Verbatim Ackermann GARAGE Watermark (Universal Safe Zone top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.74;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.90));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Universal Organic Safe Box Text Container: X = 90..890px (width 800px), Y = 980..1350px */
+    .safe-text-box {
+      position: absolute;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+    }
+
+    /* 1. Start Hook (0.15 - 3.45s) */
+    #hook-start {
+      top: 1090px;
+    }
+    #hook-start .kicker {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      letter-spacing: 0.08em;
+      color: #d4ff33;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98), 0 0 22px rgba(190, 255, 50, 0.55);
+      margin-bottom: 8px;
+    }
+    #hook-start .headline {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 46px;
+      line-height: 1.20;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+
+    /* 2. Main Bass Drop Punch (3.60 - 6.45s) */
+    #drop-punch {
+      top: 1090px;
+    }
+    #drop-punch .kicker {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 30px;
+      letter-spacing: 0.16em;
+      color: #d4ff33;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98), 0 0 26px rgba(190, 255, 50, 0.65);
+      margin-bottom: 8px;
+    }
+    #drop-punch .headline {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 52px;
+      line-height: 1.18;
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.98), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+
+    /* 3. Closing Question (31.80 - 35.80s) — EXACT VERBATIM THAI */
+    #closing-cta {
+      top: 1110px;
+    }
+    #closing-cta .cta-kicker {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      color: #d4ff33;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      margin-bottom: 10px;
+    }
+    #closing-cta .cta-question {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 44px;
+      line-height: 1.22;
+      color: #ffe28a;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.98), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="36" data-width="1080" data-height="1920">
+    <!-- ONE Continuous Unbroken Hard-Hitting Instrumental (infraction_dark_star.mp3, Drop @ t=3.60s) -->
+    <audio id="master-audio" src="assets/audio/master-36s-v1.mp3" data-start="0" data-duration="36"></audio>
+
+    <div id="camera-rig">
+      <!-- 11 Crisp 100% On-Subject #911 Grello Porsche 911 GT3 R Clips (ALL MUTED -an) -->
+      <div class="clip-layer" id="clip-01">
+        <video id="g01" src="assets/clips/g01_headlights_hook.mp4" data-start="0" data-duration="3.6" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-02">
+        <video id="g02" src="assets/clips/g02_grass_pass_drop.mp4" data-start="3.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-03">
+        <video id="g03" src="assets/clips/g03_onboard_traffic.mp4" data-start="6.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-04">
+        <video id="g04" src="assets/clips/g04_kerb_attack.mp4" data-start="9.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-05">
+        <video id="g05" src="assets/clips/g05_gt3r_macro.mp4" data-start="12.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-06">
+        <video id="g06" src="assets/clips/g06_heli_grass_p1.mp4" data-start="15.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-07">
+        <video id="g07" src="assets/clips/g07_pit_hero_911.mp4" data-start="18.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-08">
+        <video id="g08" src="assets/clips/g08_onboard_chase.mp4" data-start="21.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-09">
+        <video id="g09" src="assets/clips/g09_apex_closeup.mp4" data-start="24.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-10">
+        <video id="g10" src="assets/clips/g10_pit_crew_action.mp4" data-start="27.6" data-duration="3.0" muted playsinline preload="auto"></video>
+      </div>
+      <div class="clip-layer" id="clip-11">
+        <video id="g11" src="assets/clips/g11_finale_hero.mp4" data-start="30.6" data-duration="5.4" muted playsinline preload="auto"></video>
+      </div>
+    </div>
+
+    <!-- F1HYPE Radioactive Emerald-Teal Grade & After Effects FX -->
+    <div id="grade-emerald"></div>
+    <div id="aura-bloom"></div>
+    <div id="vignette"></div>
+    <div id="flash-hit"></div>
+    <div id="glitch-hit"></div>
+
+    <!-- Verbatim Ackermann GARAGE Watermark (Universal Safe Zone top: 258px) -->
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+
+    <!-- 1. Start Hook (0.15 - 3.45s) -->
+    <div class="safe-text-box" id="hook-start">
+      <div class="kicker">Nürburgring 24 ชม.</div>
+      <div class="headline">เห็นไฟหน้าปอร์เช่เหลืองเขียว... หลบให้ไว!</div>
+    </div>
+
+    <!-- 2. Main Bass Drop Punch (3.60 - 6.45s) -->
+    <div class="safe-text-box" id="drop-punch">
+      <div class="kicker">KEVIN ESTRE · #911 GRELLO</div>
+      <div class="headline">270 กม./ชม. กลางนรกสีเขียว!</div>
+    </div>
+
+    <!-- 3. Closing Question (31.80 - 35.80s) — EXACT VERBATIM THAI -->
+    <div class="safe-text-box" id="closing-cta">
+      <div class="cta-kicker">#911 MANTHEY GRELLO</div>
+      <div class="cta-question">ให้คะแนนความโหด Grello คันนี้กี่คะแนน เต็ม 10</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const clips = [
+        { id: "#clip-01", start: 0.0,  dur: 3.6, punch: 1.00, drift: 1.05 },
+        { id: "#clip-02", start: 3.6,  dur: 3.0, punch: 1.18, drift: 1.04 },
+        { id: "#clip-03", start: 6.6,  dur: 3.0, punch: 1.14, drift: 1.04 },
+        { id: "#clip-04", start: 9.6,  dur: 3.0, punch: 1.16, drift: 1.04 },
+        { id: "#clip-05", start: 12.6, dur: 3.0, punch: 1.14, drift: 1.04 },
+        { id: "#clip-06", start: 15.6, dur: 3.0, punch: 1.16, drift: 1.04 },
+        { id: "#clip-07", start: 18.6, dur: 3.0, punch: 1.14, drift: 1.04 },
+        { id: "#clip-08", start: 21.6, dur: 3.0, punch: 1.16, drift: 1.04 },
+        { id: "#clip-09", start: 24.6, dur: 3.0, punch: 1.14, drift: 1.04 },
+        { id: "#clip-10", start: 27.6, dur: 3.0, punch: 1.16, drift: 1.04 },
+        { id: "#clip-11", start: 30.6, dur: 5.4, punch: 1.16, drift: 1.05 },
+      ];
+
+      function addCameraShake(t, amp) {
+        tl.to("#camera-rig", { x: -amp, y: amp * 0.6, rotation: -0.45, duration: 0.04, ease: "none" }, t);
+        tl.to("#camera-rig", { x: amp * 0.85, y: -amp * 0.5, rotation: 0.35, duration: 0.04, ease: "none" }, t + 0.04);
+        tl.to("#camera-rig", { x: -amp * 0.4, y: amp * 0.25, rotation: -0.15, duration: 0.04, ease: "none" }, t + 0.08);
+        tl.to("#camera-rig", { x: 0, y: 0, rotation: 0, duration: 0.08, ease: "power2.out" }, t + 0.12);
+      }
+
+      function addBeatFlash(t, peak, withGlitch) {
+        tl.fromTo("#flash-hit", { opacity: peak }, { opacity: 0, duration: 0.22, ease: "power3.out" }, t);
+        tl.fromTo("#aura-bloom", { opacity: Math.min(0.85, peak * 1.1) }, { opacity: 0.18, duration: 0.48, ease: "power2.out" }, t);
+        if (withGlitch) {
+          tl.fromTo("#glitch-hit", { opacity: 0.62 }, { opacity: 0, duration: 0.13, ease: "power2.out" }, t);
+        }
+      }
+
+      clips.forEach((c, idx) => {
+        tl.set(c.id, { opacity: 1, zIndex: 2 + idx }, c.start);
+        if (idx === 0) {
+          tl.fromTo(c.id, { scale: 1.00 }, { scale: 1.06, duration: c.dur, ease: "none" }, 0.0);
+        } else {
+          tl.fromTo(c.id, { scale: c.punch }, { scale: 1.00, duration: 0.36, ease: "power4.out" }, c.start);
+          tl.to(c.id, { scale: c.drift, duration: c.dur - 0.36, ease: "none" }, c.start + 0.36);
+        }
+        if (idx < clips.length - 1) {
+          tl.set(c.id, { opacity: 0 }, c.start + c.dur);
+        }
+      });
+
+      // MAIN BASS DROP @ t = 3.60s (hard shake + neon flash + scan-glitch!)
+      tl.to("#grade-emerald", { opacity: 0.94, duration: 0.22, ease: "power2.out" }, 3.60);
+      addCameraShake(3.60, 18);
+      addBeatFlash(3.60, 0.78, true);
+
+      // Beat-locked kicks across every 3.00s bar
+      [6.60, 9.60, 12.60, 15.60, 18.60, 21.60, 24.60, 27.60, 30.60].forEach((t, i) => {
+        const isMajor = (i % 2 === 1 || t === 30.60);
+        const withGlitch = (t === 15.60 || t === 24.60 || t === 30.60);
+        addCameraShake(t, isMajor ? 12 : 7);
+        addBeatFlash(t, isMajor ? 0.42 : 0.22, withGlitch);
+      });
+
+      // Mid-bar bloom pulses (1.50s off-beat)
+      for (let t = 5.10; t < 35.0; t += 3.00) {
+        tl.fromTo("#aura-bloom", { opacity: 0.32 }, { opacity: 0.12, duration: 0.38, ease: "power2.out" }, t);
+      }
+
+      // 1. Start Hook (0.15 - 3.45s)
+      tl.fromTo("#hook-start", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.15);
+      tl.to("#hook-start", { opacity: 0, y: -12, duration: 0.22, ease: "power2.in" }, 3.25);
+
+      // 2. Main Bass Drop Punch (3.62 - 6.45s)
+      tl.fromTo("#drop-punch", { opacity: 0, scale: 1.22 }, { opacity: 1, scale: 1.00, duration: 0.30, ease: "power4.out" }, 3.62);
+      tl.to("#drop-punch", { opacity: 0, y: -12, duration: 0.24, ease: "power2.in" }, 6.22);
+
+      // 3. Closing Question (31.80 - 35.85s) — EXACT VERBATIM THAI
+      tl.fromTo("#closing-cta", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 31.80);
+      tl.to("#closing-cta", { opacity: 0, duration: 0.15, ease: "power1.in" }, 35.85);
+
+      tl.set({}, {}, 36.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>
