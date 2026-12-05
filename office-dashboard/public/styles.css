@@ -498,7 +498,12 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .section-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .section-head .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--mut); }
 
-.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-bar { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.track-group, .status-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.track-chip.active { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); color: #e0f2fe; }
+.track-chip.track-100d.active { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.55); color: #ffe4e6; }
+.badge-100d { font-family: var(--en); font-size: 9px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 6px; background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+.cal-cell.is-100d { background: linear-gradient(180deg, rgba(244, 63, 94, 0.05), var(--surface-solid)); }
 .f-chip {
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -556,6 +561,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .exp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .exp-cover .ver { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; }
 .exp-cover .ver span { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.15); }
+.exp-cover .ver span.ver-100d { background: rgba(244, 63, 94, 0.88); border-color: rgba(255, 255, 255, 0.28); color: #fff; font-weight: 700; }
+.exp-cover .ver span.ver-proj { background: rgba(56, 189, 248, 0.28); border-color: rgba(56, 189, 248, 0.5); color: #e0f2fe; font-weight: 700; }
 .exp-cover .play { position: absolute; right: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; background: rgba(15, 18, 26, 0.85); border: 1px solid rgba(255, 255, 255, 0.25); display: grid; place-items: center; font-size: 13px; color: #fff; }
 .exp-meta { padding: 11px 12px 13px; display: flex; flex-direction: column; gap: 5px; }
 .exp-meta .ti { font-weight: 600; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

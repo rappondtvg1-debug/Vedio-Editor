@@ -98,71 +98,143 @@ function parseVersion(filename) {
   return m ? Number(m[1]) : 0;
 }
 
+function listProjectSubdirs(exportsDir) {
+  if (!fs.existsSync(exportsDir)) return [];
+  return fs.readdirSync(exportsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^[\w.-]+$/.test(d.name) && !d.name.startsWith('.') && !/^\d{4}-\d{2}-\d{2}_/.test(d.name))
+    .map((d) => d.name)
+    .sort();
+}
+
+function isInsideDir(childPath, parentPath) {
+  const c = path.resolve(childPath);
+  const p = path.resolve(parentPath);
+  return c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep);
+}
+
 /**
  * List all dated publish kit folders in Exports/YYYY-MM-DD_<slug>/
+ * AND all project subfolders like Exports/Short/YYYY-MM-DD_<slug>/
+ * and Exports/100-days-100-drivers/YYYY-MM-DD_<slug>/.
  */
 export function listPublishKits() {
   const exportsDir = getExportsDir();
   if (!fs.existsSync(exportsDir)) return [];
 
-  const entries = fs.readdirSync(exportsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^\d{4}-\d{2}-\d{2}_/.test(d.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const kits = [];
+  const scanDir = (baseDir, projectSubdir = null) => {
+    const entries = fs.readdirSync(baseDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && /^\d{4}-\d{2}-\d{2}_/.test(d.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
-  return entries.map((d) => {
-    const folderPath = path.join(exportsDir, d.name);
-    const files = fs.readdirSync(folderPath);
-    const mp4s = files
-      .filter((f) => f.toLowerCase().endsWith('.mp4'))
-      .sort((a, b) => parseVersion(b) - parseVersion(a));
+    for (const d of entries) {
+      const folderPath = path.join(baseDir, d.name);
+      const files = fs.readdirSync(folderPath);
+      const mp4s = files
+        .filter((f) => f.toLowerCase().endsWith('.mp4'))
+        .sort((a, b) => parseVersion(b) - parseVersion(a));
 
-    const latestMp4 = mp4s[0] || null;
-    const stem = latestMp4 ? latestMp4.replace(/\.mp4$/i, '') : null;
-    const coverFile = stem && files.includes(`${stem}-cover.png`) ? `${stem}-cover.png` : null;
-    const captionFile = stem && files.includes(`${stem}-caption.md`) ? `${stem}-caption.md` : null;
+      const latestMp4 = mp4s[0] || null;
+      const stem = latestMp4 ? latestMp4.replace(/\.mp4$/i, '') : null;
+      const coverFile = stem && files.includes(`${stem}-cover.png`) ? `${stem}-cover.png` : null;
+      const captionFile = stem && files.includes(`${stem}-caption.md`) ? `${stem}-caption.md` : null;
 
-    let videoInfo = null;
-    if (latestMp4) {
-      try {
-        videoInfo = probeVideo(path.join(folderPath, latestMp4));
-      } catch (e) {
-        videoInfo = { error: e.message };
+      let videoInfo = null;
+      if (latestMp4) {
+        try {
+          videoInfo = probeVideo(path.join(folderPath, latestMp4));
+        } catch (e) {
+          videoInfo = { error: e.message };
+        }
       }
-    }
 
-    let youtubeTitle = null;
-    if (captionFile) {
-      const parsed = parseCaptionMarkdown(fs.readFileSync(path.join(folderPath, captionFile), 'utf8'));
-      youtubeTitle = parsed.youtubeTitle;
-    }
+      let youtubeTitle = null;
+      if (captionFile) {
+        const parsed = parseCaptionMarkdown(fs.readFileSync(path.join(folderPath, captionFile), 'utf8'));
+        youtubeTitle = parsed.youtubeTitle;
+      }
 
-    return {
-      folderName: d.name,
-      publishDate: d.name.slice(0, 10),
-      slug: d.name.slice(11),
-      latestVideo: latestMp4,
-      availableVersions: mp4s,
-      hasCover: Boolean(coverFile),
-      hasCaption: Boolean(captionFile),
-      youtubeTitle,
-      durationSeconds: videoInfo?.durationSeconds ?? null,
-      isShortCompliant: videoInfo?.isShortCompliant ?? false,
-      violations: videoInfo?.violations ?? [],
-    };
-  });
+      kits.push({
+        folderName: d.name,
+        relativeFolder: projectSubdir ? `${projectSubdir}/${d.name}` : d.name,
+        project: projectSubdir || 'Short',
+        projectSubdir,
+        track: projectSubdir === '100-days-100-drivers' ? '100drivers' : 'main',
+        publishDate: d.name.slice(0, 10),
+        slug: d.name.slice(11),
+        latestVideo: latestMp4,
+        availableVersions: mp4s,
+        hasCover: Boolean(coverFile),
+        hasCaption: Boolean(captionFile),
+        youtubeTitle,
+        durationSeconds: videoInfo?.durationSeconds ?? null,
+        isShortCompliant: videoInfo?.isShortCompliant ?? false,
+        violations: videoInfo?.violations ?? [],
+      });
+    }
+  };
+
+  scanDir(exportsDir, null);
+  for (const sub of listProjectSubdirs(exportsDir)) {
+    scanDir(path.join(exportsDir, sub), sub);
+  }
+
+  return kits.sort((a, b) => a.publishDate.localeCompare(b.publishDate) || a.folderName.localeCompare(b.folderName));
 }
 
 /**
  * Resolve and inspect a specific dated folder (optionally a specific version like "v2").
+ * Supports "Short/YYYY-MM-DD_<slug>", "100-days-100-drivers/YYYY-MM-DD_<slug>",
+ * OR short "YYYY-MM-DD_<slug>" (auto-resolved across Exports/ and all project subdirs).
  */
 export function loadPublishKit(folderName, version = null) {
   // Prevent path traversal strictly
-  if (!folderName || folderName.includes('..') || folderName.includes('/') || folderName.includes('\\')) {
-    throw new Error('Invalid folder_name. Pass the exact dated folder name inside Exports/, e.g. "2026-11-30_marc-marquez-farewell-2026".');
+  const raw = String(folderName || '').trim();
+  if (!raw || raw.includes('..') || raw.includes('\\') || raw.startsWith('/')) {
+    throw new Error('Invalid folder_name. Pass a dated folder name under Exports/ (e.g. "2026-12-08_100d-day01-max-verstappen", "Short/...", or "100-days-100-drivers/...").');
   }
-  const folderPath = path.join(getExportsDir(), folderName);
-  if (!fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
-    throw new Error(`Publish folder not found: ${folderPath}`);
+
+  const exportsDir = getExportsDir();
+  const projectSubdirs = listProjectSubdirs(exportsDir);
+  const parts = raw.split('/').filter(Boolean);
+  let folderPath = null;
+  let baseFolderName = null;
+  let projectSubdir = null;
+
+  if (parts.length === 2) {
+    if (!/^[\w.-]+$/.test(parts[0]) || parts[0].startsWith('.') || !/^\d{4}-\d{2}-\d{2}_[\w.-]+$/.test(parts[1])) {
+      throw new Error(`Invalid nested folder_name "${raw}".`);
+    }
+    projectSubdir = parts[0];
+    baseFolderName = parts[1];
+    folderPath = path.join(exportsDir, projectSubdir, baseFolderName);
+  } else if (parts.length === 1) {
+    baseFolderName = parts[0];
+    const direct = path.join(exportsDir, baseFolderName);
+    if (fs.existsSync(direct) && fs.statSync(direct).isDirectory()) {
+      folderPath = direct;
+    } else {
+      for (const sub of projectSubdirs) {
+        const nested = path.join(exportsDir, sub, baseFolderName);
+        if (fs.existsSync(nested) && fs.statSync(nested).isDirectory()) {
+          projectSubdir = sub;
+          folderPath = nested;
+          break;
+        }
+      }
+    }
+  } else {
+    throw new Error('Invalid folder_name depth. Stay within Exports/<folder> or Exports/<project>/<folder>.');
+  }
+
+  if (!folderPath || !fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
+    throw new Error(`Publish folder not found in Exports/ or project subfolders (${projectSubdirs.join(', ') || 'none'}): ${raw}`);
+  }
+
+  const realExports = fs.realpathSync(exportsDir);
+  const realFolder = fs.realpathSync(folderPath);
+  if (!isInsideDir(realFolder, realExports)) {
+    throw new Error('Path traversal blocked: resolved path escapes Exports/.');
   }
 
   const files = fs.readdirSync(folderPath);
@@ -179,7 +251,7 @@ export function loadPublishKit(folderName, version = null) {
     const cleanVer = version.toLowerCase().startsWith('v') ? version.toLowerCase() : `v${version}`;
     const match = mp4s.find((f) => f.toLowerCase().endsWith(`-${cleanVer}.mp4`));
     if (!match) {
-      throw new Error(`Version ${cleanVer} not found in ${folderName}. Available: ${mp4s.join(', ')}`);
+      throw new Error(`Version ${cleanVer} not found in ${baseFolderName}. Available: ${mp4s.join(', ')}`);
     }
     selectedMp4 = match;
   }
@@ -195,8 +267,10 @@ export function loadPublishKit(folderName, version = null) {
     : { youtubeTitle: '', caption: '', hashtags: [], tags: [], pinnedComment: '' };
 
   return {
-    folderName,
-    publishDate: folderName.slice(0, 10),
+    folderName: baseFolderName,
+    relativeFolder: projectSubdir ? `${projectSubdir}/${baseFolderName}` : baseFolderName,
+    projectSubdir,
+    publishDate: baseFolderName.slice(0, 10),
     folderPath,
     stem,
     videoPath,

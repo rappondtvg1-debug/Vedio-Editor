@@ -17,6 +17,7 @@ const EXPORTS_DIR = path.join(ROOT_DIR, 'Exports');
 const MEMORY_DIR = path.join(ROOT_DIR, 'Memory');
 const PREFS_MD = path.join(MEMORY_DIR, 'creator-preferences.md');
 const FEEDBACK_JSONL = path.join(MEMORY_DIR, 'feedback-log.jsonl');
+const SERIES_100D_FILE = path.join(BRIEFS_DIR, 'series-100-drivers.json');
 
 const VALID_STYLES = new Set([
   'storytelling_tribute',
@@ -30,6 +31,7 @@ const VALID_STATUSES = new Set([
   'calendar_approved',
   'scripted',
   'producing',
+  'in_production',
   'ready_for_review',
   'revision_requested',
   'approved_to_publish',
@@ -49,6 +51,7 @@ const STATUS_LABELS = {
   calendar_approved: 'Approved (รอเขียนสคริปต์)',
   scripted: 'Scripted (พร้อมตัดต่อ)',
   producing: 'Producing (กำลังตัดต่อ)',
+  in_production: 'Producing (กำลังตัดต่อ)',
   ready_for_review: 'Ready for Review (รอคุณตรวจ)',
   revision_requested: 'Revision Requested (รอแก้ vX)',
   approved_to_publish: 'Approved to Publish (กำลังอัปโหลด)',
@@ -116,8 +119,37 @@ function loadAllCalendars() {
   return files.map((file) => {
     const filePath = path.join(BRIEFS_DIR, file);
     const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    return { file, filePath, data };
+    return { file, filePath, track: 'main', data };
   });
+}
+
+function load100DriversSeries() {
+  if (!fs.existsSync(SERIES_100D_FILE)) return null;
+  try {
+    const data = JSON.parse(fs.readFileSync(SERIES_100D_FILE, 'utf8'));
+    if (!data || !Array.isArray(data.items)) return null;
+    return { file: 'series-100-drivers.json', filePath: SERIES_100D_FILE, track: '100drivers', data };
+  } catch {
+    return null;
+  }
+}
+
+function normalizeTrackFlag(raw) {
+  const v = String(raw || 'all').toLowerCase();
+  if (v === 'main' || v === 'a' || v === 'track-a') return 'main';
+  if (v === '100drivers' || v === '100d' || v === 'b' || v === 'track-b') return '100drivers';
+  return 'all';
+}
+
+function loadCalendarsByTrack(track = 'all') {
+  const t = normalizeTrackFlag(track);
+  const out = [];
+  if (t === 'all' || t === 'main') out.push(...loadAllCalendars());
+  if (t === 'all' || t === '100drivers') {
+    const s = load100DriversSeries();
+    if (s) out.push(s);
+  }
+  return out;
 }
 
 function getCalendarPath(calendarId) {
@@ -260,31 +292,47 @@ function validateCalendarObject(cal) {
 function cmdStatus(flags) {
   const today = getBangkokDateString(0);
   const tomorrow = getBangkokDateString(1);
-  const calendars = loadAllCalendars();
+  const trackFilter = normalizeTrackFlag(flags.track);
+  const calendars = loadCalendarsByTrack(trackFilter);
 
   const summary = {
     timezone: 'Asia/Bangkok',
+    track: trackFilter,
     today,
     tomorrow,
     calendars: [],
+    tracks: {
+      main: { todaySlot: null, tomorrowSlot: null },
+      '100drivers': { todaySlot: null, tomorrowSlot: null },
+    },
     todaySlot: null,
     tomorrowSlot: null,
     awaitingReview: [],
     blocked: [],
   };
 
-  for (const { data } of calendars) {
+  for (const { data, track } of calendars) {
+    const calId = data.calendarId || data.seriesId || (track === '100drivers' ? '100-days-100-drivers' : 'unknown');
     const statusCounts = {};
     for (const item of data.items || []) {
       statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
-      if (item.publishDate === today) summary.todaySlot = { calendarId: data.calendarId, ...item };
-      if (item.publishDate === tomorrow) summary.tomorrowSlot = { calendarId: data.calendarId, ...item };
-      if (item.status === 'ready_for_review') summary.awaitingReview.push({ calendarId: data.calendarId, folderName: item.folderName, title: item.title, version: item.currentVersion });
-      if (item.status === 'blocked_needs_owner') summary.blocked.push({ calendarId: data.calendarId, folderName: item.folderName, title: item.title, notes: item.notes });
+      const enriched = { calendarId: calId, track, ...item };
+      if (item.publishDate === today) {
+        if (summary.tracks[track]) summary.tracks[track].todaySlot = enriched;
+        if (track === 'main' || !summary.todaySlot) summary.todaySlot = enriched;
+      }
+      if (item.publishDate === tomorrow) {
+        if (summary.tracks[track]) summary.tracks[track].tomorrowSlot = enriched;
+        if (track === 'main' || !summary.tomorrowSlot) summary.tomorrowSlot = enriched;
+      }
+      if (item.status === 'ready_for_review') summary.awaitingReview.push({ calendarId: calId, track, folderName: item.folderName, title: item.title, version: item.currentVersion });
+      if (item.status === 'blocked_needs_owner') summary.blocked.push({ calendarId: calId, track, folderName: item.folderName, title: item.title, notes: item.notes });
     }
     summary.calendars.push({
-      calendarId: data.calendarId,
-      status: data.status,
+      calendarId: calId,
+      track,
+      publishTime: track === '100drivers' ? (data.defaultPublishTime || '12:00:00+07:00') : (data.defaultPublishTime || '18:30:00+07:00'),
+      status: data.status || 'approved',
       totalDays: data.items?.length || 0,
       dateRange: data.items?.length ? `${data.items[0].publishDate} .. ${data.items[data.items.length - 1].publishDate}` : 'empty',
       statusCounts,
@@ -296,23 +344,33 @@ function cmdStatus(flags) {
     return;
   }
 
-  console.log(`=== Ackermann GARAGE Studio Queue (${today} · Asia/Bangkok) ===`);
+  console.log(`=== Ackermann GARAGE Studio Queue (${today} · Asia/Bangkok · track=${trackFilter}) ===`);
   if (summary.calendars.length === 0) {
-    console.log('No 30-day calendars found in Briefs/. Run ackermann-30day-planner first.');
+    console.log('No calendars found in Briefs/. Run ackermann-30day-planner first.');
     return;
   }
   for (const c of summary.calendars) {
-    console.log(`\nCalendar [${c.calendarId}] (${c.dateRange}) — Status: ${c.status}`);
+    const tag = c.track === '100drivers' ? 'Track B · 12:00' : 'Track A · 18:30';
+    console.log(`\n[${tag}] ${c.calendarId} (${c.dateRange}) — Status: ${c.status}`);
     for (const [st, count] of Object.entries(c.statusCounts)) {
       console.log(`  - ${st}: ${count}`);
     }
   }
-  console.log(`\nToday (D = ${today}): ${summary.todaySlot ? `${summary.todaySlot.folderName} [${summary.todaySlot.status}]` : 'No slot in calendar'}`);
-  console.log(`Tomorrow (D+1 = ${tomorrow}): ${summary.tomorrowSlot ? `${summary.tomorrowSlot.folderName} [${summary.tomorrowSlot.status}]` : 'No slot in calendar'}`);
+  console.log(`\nToday (D = ${today}):`);
+  console.log(`  Track A (18:30): ${summary.tracks.main.todaySlot ? `${summary.tracks.main.todaySlot.folderName} [${summary.tracks.main.todaySlot.status}]` : 'No slot'}`);
+  if (summary.calendars.some((c) => c.track === '100drivers')) {
+    console.log(`  Track B (12:00): ${summary.tracks['100drivers'].todaySlot ? `${summary.tracks['100drivers'].todaySlot.folderName} [${summary.tracks['100drivers'].todaySlot.status}]` : 'No slot'}`);
+  }
+  console.log(`Tomorrow (D+1 = ${tomorrow}):`);
+  console.log(`  Track A (18:30): ${summary.tracks.main.tomorrowSlot ? `${summary.tracks.main.tomorrowSlot.folderName} [${summary.tracks.main.tomorrowSlot.status}]` : 'No slot'}`);
+  if (summary.calendars.some((c) => c.track === '100drivers')) {
+    console.log(`  Track B (12:00): ${summary.tracks['100drivers'].tomorrowSlot ? `${summary.tracks['100drivers'].tomorrowSlot.folderName} [${summary.tracks['100drivers'].tomorrowSlot.status}]` : 'No slot'}`);
+  }
   if (summary.awaitingReview.length > 0) {
     console.log('\nAwaiting Owner Review:');
     for (const r of summary.awaitingReview) {
-      console.log(`  * ${r.folderName} (${r.version || 'v1'}) — ${r.title}`);
+      const tag = r.track === '100drivers' ? '[100D 12:00]' : '[MAIN 18:30]';
+      console.log(`  * ${tag} ${r.folderName} (${r.version || 'v1'}) — ${r.title}`);
     }
   }
   if (summary.blocked.length > 0) {
@@ -323,26 +381,27 @@ function cmdStatus(flags) {
   }
 }
 
-function inspectSlotForDate(calendars, targetDate) {
+function inspectSlotForDate(calendars, targetDate, trackHint = 'main') {
   let match = null;
 
-  for (const { data, filePath } of calendars) {
+  for (const { data, filePath, track } of calendars) {
     const found = (data.items || []).find((i) => i.publishDate === targetDate);
     if (found) {
-      match = { calendar: data, calendarPath: filePath, item: found };
+      match = { calendar: data, calendarPath: filePath, track: track || trackHint, item: found };
       break;
     }
   }
 
   if (!match) {
-    // Check if an existing dated Export already exists on disk (e.g. pre-calendar standalone exports)
-    if (fs.existsSync(EXPORTS_DIR)) {
+    // Check if an existing dated Export already exists on disk (Track A only so Track B doesn't falsely match Track A)
+    if (trackHint !== '100drivers' && fs.existsSync(EXPORTS_DIR)) {
       const existingFolder = fs
         .readdirSync(EXPORTS_DIR, { withFileTypes: true })
-        .find((d) => d.isDirectory() && d.name.startsWith(`${targetDate}_`));
+        .find((d) => d.isDirectory() && d.name.startsWith(`${targetDate}_`) && !d.name.includes('_100d-'));
       if (existingFolder) {
         return {
           ok: true,
+          track: trackHint,
           targetDate,
           action: 'already_done',
           folderName: existingFolder.name,
@@ -353,36 +412,43 @@ function inspectSlotForDate(calendars, targetDate) {
     }
     return {
       ok: true,
+      track: trackHint,
       targetDate,
       action: 'needs_calendar_approval',
-      reason: `No 30-day calendar entry covers ${targetDate}. Ask Agent 2 (ackermann-strategist) to plan the next 30-day calendar and obtain owner approval.`,
+      reason: `No ${trackHint === '100drivers' ? '100 Days 100 Drivers' : '30-day calendar'} entry covers ${targetDate}.`,
     };
   }
 
-  const { calendar, item } = match;
+  const { calendar, item, track } = match;
+  const calId = calendar.calendarId || calendar.seriesId || (track === '100drivers' ? '100-days-100-drivers' : 'unknown');
+  const defaultTime = track === '100drivers' ? '12:00:00+07:00' : '18:30:00+07:00';
   const scriptPath = path.join(BRIEFS_DIR, item.folderName, 'script.md');
-  const exportDir = path.join(EXPORTS_DIR, item.folderName);
+  const exportDir = track === '100drivers'
+    ? path.join(EXPORTS_DIR, '100-days-100-drivers', item.folderName)
+    : path.join(EXPORTS_DIR, 'Short', item.folderName);
   const hasScript = fs.existsSync(scriptPath);
   const hasExportDir = fs.existsSync(exportDir);
 
-  if (item.status === 'producing') {
+  if (item.status === 'producing' || item.status === 'in_production') {
     return {
       ok: true,
+      track,
       targetDate,
       action: 'already_in_progress',
-      calendarId: calendar.calendarId,
+      calendarId: calId,
       folderName: item.folderName,
       status: item.status,
-      reason: `Slot ${item.folderName} is currently "producing" (active render in progress). Backup cron skipping to prevent RTX 3070 Ti GPU collision.`,
+      reason: `Slot ${item.folderName} is currently "${item.status}" (active render in progress). Backup cron skipping to prevent RTX 3070 Ti GPU collision.`,
     };
   }
 
   if (['ready_for_review', 'approved_to_publish', 'published'].includes(item.status)) {
     return {
       ok: true,
+      track,
       targetDate,
       action: 'already_done',
-      calendarId: calendar.calendarId,
+      calendarId: calId,
       folderName: item.folderName,
       status: item.status,
       currentVersion: item.currentVersion,
@@ -391,35 +457,38 @@ function inspectSlotForDate(calendars, targetDate) {
     };
   }
 
-  if (calendar.status !== 'approved' || item.status === 'planned') {
+  if ((calendar.status && calendar.status !== 'approved') || item.status === 'planned') {
     return {
       ok: true,
+      track,
       targetDate,
       action: 'needs_calendar_approval',
-      calendarId: calendar.calendarId,
+      calendarId: calId,
       calendarStatus: calendar.status,
       folderName: item.folderName,
       itemStatus: item.status,
       title: item.title,
-      reason: `Calendar "${calendar.calendarId}" or Day ${item.day} (${item.folderName}) is not approved yet. Pause and ask owner to review Briefs/calendar-${calendar.calendarId}.md first.`,
+      reason: `Calendar "${calId}" or Day ${item.day ?? item.driverDay} (${item.folderName}) is not approved yet.`,
     };
   }
 
   return {
     ok: true,
+    track,
     targetDate,
     action: 'produce',
-    calendarId: calendar.calendarId,
-    day: item.day,
+    calendarId: calId,
+    day: item.day ?? item.driverDay,
+    driverDay: item.driverDay ?? null,
     publishDate: item.publishDate,
-    publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
+    publishAt: item.publishAt || `${item.publishDate}T${defaultTime}`,
     slug: item.slug,
     folderName: item.folderName,
-    style: item.style,
-    series: item.series,
+    style: item.style || (track === '100drivers' ? '100_days_100_drivers' : null),
+    series: item.series || null,
     title: item.title,
-    hook: item.hook,
-    threeActSummary: item.threeActSummary,
+    hook: item.hook || null,
+    threeActSummary: item.threeActSummary || null,
     status: item.status,
     hasScript,
     scriptPath,
@@ -434,18 +503,27 @@ function cmdNextBuffer(flags, defaultAhead = 2) {
     console.error(`Invalid --ahead "${flags.ahead}". Must be an integer between 1 and 7.`);
     process.exit(1);
   }
+  const trackFilter = normalizeTrackFlag(flags.track);
   const baseDate = typeof flags.from === 'string' && isValidDateString(flags.from) ? flags.from : getBangkokDateString(0);
-  const calendars = loadAllCalendars();
+  const mainCals = (trackFilter === 'all' || trackFilter === 'main') ? loadAllCalendars() : [];
+  const d100Cal = (trackFilter === 'all' || trackFilter === '100drivers') ? load100DriversSeries() : null;
   const checked = [];
 
   for (let offset = 1; offset <= ahead; offset += 1) {
     const targetDate = addDaysToDateString(baseDate, offset);
-    const res = inspectSlotForDate(calendars, targetDate);
-    checked.push({ offsetDays: offset, targetDate, res });
+    if (trackFilter === 'all' || trackFilter === 'main') {
+      const res = inspectSlotForDate(mainCals, targetDate, 'main');
+      checked.push({ offsetDays: offset, targetDate, track: 'main', res });
+    }
+    if (d100Cal && (trackFilter === 'all' || trackFilter === '100drivers')) {
+      const res = inspectSlotForDate([d100Cal], targetDate, '100drivers');
+      checked.push({ offsetDays: offset, targetDate, track: '100drivers', res });
+    }
   }
 
-  const bufferSummary = checked.map(({ offsetDays, targetDate, res }) => ({
+  const bufferSummary = checked.map(({ offsetDays, targetDate, track, res }) => ({
     offset: `D+${offsetDays}`,
+    track,
     targetDate,
     folderName: res.folderName || null,
     status: res.status || res.itemStatus || null,
@@ -455,21 +533,21 @@ function cmdNextBuffer(flags, defaultAhead = 2) {
   // 1. Protect RTX 3070 Ti GPU if ANY slot in the buffer is actively rendering
   const active = checked.find((c) => c.res.action === 'already_in_progress');
   if (active) {
-    console.log(JSON.stringify({ ...active.res, offsetDays: active.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
+    console.log(JSON.stringify({ ...active.res, offsetDays: active.offsetDays, bufferAhead: ahead, trackFilter, bufferSummary }, null, 2));
     return;
   }
 
   // 2. Return the FIRST slot in D+1..D+ahead that needs production
   const toProduce = checked.find((c) => c.res.action === 'produce');
   if (toProduce) {
-    console.log(JSON.stringify({ ...toProduce.res, offsetDays: toProduce.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
+    console.log(JSON.stringify({ ...toProduce.res, offsetDays: toProduce.offsetDays, bufferAhead: ahead, trackFilter, bufferSummary }, null, 2));
     return;
   }
 
   // 3. Otherwise report if any slot in the buffer needs calendar approval
   const needsApproval = checked.find((c) => c.res.action === 'needs_calendar_approval');
   if (needsApproval) {
-    console.log(JSON.stringify({ ...needsApproval.res, offsetDays: needsApproval.offsetDays, bufferAhead: ahead, bufferSummary }, null, 2));
+    console.log(JSON.stringify({ ...needsApproval.res, offsetDays: needsApproval.offsetDays, bufferAhead: ahead, trackFilter, bufferSummary }, null, 2));
     return;
   }
 
@@ -479,10 +557,11 @@ function cmdNextBuffer(flags, defaultAhead = 2) {
       {
         ok: true,
         action: 'already_done',
+        trackFilter,
         bufferAhead: ahead,
         baseDate,
         bufferSummary,
-        reason: `All ${ahead} upcoming buffer days (D+1..D+${ahead}) are already ready_for_review, approved_to_publish, or published. Nothing to render.`,
+        reason: `All ${ahead} upcoming buffer days (D+1..D+${ahead}) for track=${trackFilter} are already ready_for_review, approved_to_publish, or published. Nothing to render.`,
       },
       null,
       2
@@ -572,10 +651,10 @@ function cmdSetStatus(args, flags) {
     process.exit(1);
   }
 
-  const calendars = loadAllCalendars();
+  const calendars = loadCalendarsByTrack('all');
   let updated = null;
 
-  for (const { filePath, data } of calendars) {
+  for (const { filePath, data, track } of calendars) {
     const item = (data.items || []).find((i) => i.folderName === folderName);
     if (!item) continue;
     item.status = newStatus;
@@ -585,22 +664,27 @@ function cmdSetStatus(args, flags) {
     if (typeof flags.notes === 'string') item.notes = flags.notes;
     data.updatedAt = getBangkokIsoTimestamp();
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    renderCalendarMarkdown(data);
+    if (track !== '100drivers') {
+      renderCalendarMarkdown(data);
+    }
 
     // Mirror status cleanly into Briefs/<folderName>/job.json
     const itemDir = path.join(BRIEFS_DIR, folderName);
     ensureDir(itemDir);
     const jobPath = path.join(itemDir, 'job.json');
     const existingJob = fs.existsSync(jobPath) ? JSON.parse(fs.readFileSync(jobPath, 'utf8')) : {};
+    const defaultTime = track === '100drivers' ? '12:00:00+07:00' : '18:30:00+07:00';
     const mergedJob = {
       ...existingJob,
-      calendarId: data.calendarId,
-      day: item.day,
+      track: track || 'main',
+      calendarId: data.calendarId || data.seriesId || (track === '100drivers' ? '100-days-100-drivers' : null),
+      day: item.day ?? item.driverDay ?? null,
+      driverDay: item.driverDay ?? null,
       publishDate: item.publishDate,
-      publishAt: item.publishAt || `${item.publishDate}T18:30:00+07:00`,
+      publishAt: item.publishAt || `${item.publishDate}T${defaultTime}`,
       slug: item.slug,
       folderName: item.folderName,
-      style: item.style,
+      style: item.style || (track === '100drivers' ? '100_days_100_drivers' : null),
       title: item.title,
       status: item.status,
       currentVersion: item.currentVersion || null,
@@ -610,12 +694,12 @@ function cmdSetStatus(args, flags) {
       updatedAt: data.updatedAt,
     };
     fs.writeFileSync(jobPath, JSON.stringify(mergedJob, null, 2) + '\n', 'utf8');
-    updated = { calendarPath: filePath, jobPath, item: mergedJob };
+    updated = { track: track || 'main', calendarPath: filePath, jobPath, item: mergedJob };
     break;
   }
 
   if (!updated) {
-    console.error(`Slot "${folderName}" not found in any Briefs/calendar-*.json`);
+    console.error(`Slot "${folderName}" not found in any Briefs/calendar-*.json or Briefs/series-100-drivers.json`);
     process.exit(1);
   }
   console.log(JSON.stringify({ ok: true, ...updated }, null, 2));

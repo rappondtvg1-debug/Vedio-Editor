@@ -127,6 +127,8 @@ import './scene3d.js';
   let clockOffsetMs = 0;
   let focusedAgent = null;
   let calFilter = 'all';
+  let trackFilter = 'all';
+  let expProjectFilter = 'all';
   const podTagEls = new Map();
 
   // ───────── modal ─────────
@@ -292,65 +294,132 @@ import './scene3d.js';
     }
   }
 
-  // ───────── Calendar 31D tab ─────────
+  // ───────── Calendar 31D + Dual-Track (Main 18:30 & 100 Drivers 12:00) ─────────
   function renderCalendar(st) {
     const cal = st.calendar || {};
-    $('#calTitle').textContent = `Calendar 31D · ${cal.active?.calendarId || '—'}`;
+    const s100 = cal.series100Drivers || { available: false, total: 0, items: [] };
+    const mainItems = cal.items || [];
+    const dualItems = cal.dualItems || mainItems;
+    const pool = trackFilter === 'main' ? mainItems : trackFilter === '100drivers' ? (s100.items || []) : dualItems;
+
+    $('#calTitle').textContent = `Calendar · ${cal.active?.calendarId || '—'}${s100.available ? ' + 100 Drivers' : ''}`;
+    const subEl = $('#calSub');
+    if (subEl) {
+      subEl.textContent = s100.available
+        ? `Dual-Track · Main 18:30 (${mainItems.length}d) + 100 Days 100 Drivers 12:00 (${s100.total}d)`
+        : 'Rolling D-2 Review Buffer · 18:30 Prime-Time';
+    }
+
     const filtersEl = $('#calFilters');
-    const items = cal.items || [];
     if (filtersEl) {
+      const trackChips = [
+        `<button class="f-chip track-chip ${trackFilter === 'all' ? 'active' : ''}" type="button" data-track="all">ALL<b>${dualItems.length}</b></button>`,
+        `<button class="f-chip track-chip ${trackFilter === 'main' ? 'active' : ''}" type="button" data-track="main">MAIN 18:30<b>${mainItems.length}</b></button>`,
+        `<button class="f-chip track-chip track-100d ${trackFilter === '100drivers' ? 'active' : ''}" type="button" data-track="100drivers">100 DRIVERS 12:00<b>${s100.total || 0}</b></button>`,
+      ];
+      const poolCounts = {};
+      for (const it of pool) poolCounts[it.status] = (poolCounts[it.status] || 0) + 1;
       const order = cal.statusOrder || Object.keys(STATUS_META);
-      const chips = [`<button class="f-chip ${calFilter === 'all' ? 'active' : ''}" type="button" data-filter="all">All<b>${items.length}</b></button>`];
+      const statusChips = [`<button class="f-chip ${calFilter === 'all' ? 'active' : ''}" type="button" data-filter="all">All Status<b>${pool.length}</b></button>`];
       for (const k of order) {
-        if (!cal.counts?.[k]) continue;
+        if (!poolCounts[k]) continue;
         const m = STATUS_META[k] || { label: k, color: '#94a3b8' };
-        chips.push(`<button class="f-chip ${calFilter === k ? 'active' : ''}" type="button" data-filter="${esc(k)}" style="border-color:${calFilter === k ? m.color : ''}">${esc(m.label)}<b>${cal.counts[k]}</b></button>`);
+        statusChips.push(`<button class="f-chip ${calFilter === k ? 'active' : ''}" type="button" data-filter="${esc(k)}" style="border-color:${calFilter === k ? m.color : ''}">${esc(m.label)}<b>${poolCounts[k]}</b></button>`);
       }
-      filtersEl.innerHTML = chips.join('');
-      $$('.f-chip', filtersEl).forEach((b) => {
+      filtersEl.innerHTML = `<div class="track-group">${trackChips.join('')}</div><div class="status-group">${statusChips.join('')}</div>`;
+      $$('[data-track]', filtersEl).forEach((b) => {
+        b.addEventListener('click', () => { trackFilter = b.dataset.track; calFilter = 'all'; renderCalendar(state); });
+      });
+      $$('[data-filter]', filtersEl).forEach((b) => {
         b.addEventListener('click', () => { calFilter = b.dataset.filter; renderCalendar(state); });
       });
     }
 
     const grid = $('#calGrid');
     if (!grid) return;
-    const filtered = calFilter === 'all' ? items : items.filter((i) => i.status === calFilter);
+    const filtered = calFilter === 'all' ? pool : pool.filter((i) => i.status === calFilter);
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1">ยังไม่มีรายการในแทร็ก/สถานะนี้</div>`;
+      return;
+    }
     grid.innerHTML = filtered.map((it) => {
       const m = STATUS_META[it.status] || { label: it.status, color: '#64748b' };
+      const is100d = it.track === '100drivers';
       const isToday = it.publishDate === cal.today;
       const isTom = it.publishDate === cal.tomorrow;
       const flag = isTom ? '<span class="flag">D+1</span>' : isToday ? '<span class="flag" style="background:var(--sky)">TODAY</span>' : '';
       return `
-        <div class="cal-cell ${isToday ? 'today' : ''} ${isTom ? 'tomorrow' : ''}" style="--sc:${m.color}" data-day="${esc(it.day)}">
+        <div class="cal-cell ${isToday ? 'today' : ''} ${isTom ? 'tomorrow' : ''} ${is100d ? 'is-100d' : ''}" style="--sc:${m.color}" data-folder="${esc(it.folderName)}" data-day="${esc(it.day)}">
           ${flag}
-          <div class="d"><b>D${esc(it.day)}</b><span>${esc(it.publishDate.slice(5))}</span></div>
+          <div class="d">
+            <b>${is100d ? `100D #${esc(it.day)}` : `D${esc(it.day)}`}</b>
+            <span>${esc((it.publishDate || '').slice(5))} · ${esc(it.publishSlotTime || '18:30')}</span>
+          </div>
           <div class="ti">${esc(it.title)}</div>
           <div class="ft">
-            ${it.series ? `<span class="ser">${esc(it.series)}</span>` : ''}
+            ${is100d ? `<span class="badge-100d">100D</span>` : (it.series ? `<span class="ser">${esc(it.series)}</span>` : '')}
+            ${is100d && it.rank ? `<span class="ser">${esc(it.rank)}</span>` : ''}
             <span class="st-pill" style="--c:${m.color}">${esc(m.label)}</span>
           </div>
         </div>
       `;
     }).join('');
     $$('.cal-cell', grid).forEach((cell) => {
-      cell.addEventListener('click', () => openDayModal(Number(cell.dataset.day)));
+      cell.addEventListener('click', () => openDayModal(cell.dataset.folder || Number(cell.dataset.day)));
     });
   }
 
-  // ───────── Exports & Video tab ─────────
+  // ───────── Exports & Video tab (Project Folder Filter Pills: ALL / Short / 100 Days 100 Drivers) ─────────
   function renderExports(st) {
     const kits = st.exports || [];
-    $('#expCount').textContent = `${kits.length} Publish Kits · Click to watch & copy caption`;
+    const projMap = new Map();
+    for (const k of kits) {
+      const p = k.project || (k.track === '100drivers' ? '100-days-100-drivers' : 'Short');
+      const lbl = k.projectLabel || (p === '100-days-100-drivers' ? '100 Days 100 Drivers' : p);
+      if (!projMap.has(p)) projMap.set(p, { id: p, label: lbl, count: 0 });
+      projMap.get(p).count++;
+    }
+
+    const head = $('#tab-exports .section-head');
+    if (head) {
+      let bar = $('#expFilters', head);
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'expFilters';
+        bar.className = 'track-group';
+        head.appendChild(bar);
+      }
+      const order = ['Short', '100-days-100-drivers', ...[...projMap.keys()].filter((p) => p !== 'Short' && p !== '100-days-100-drivers')];
+      const pills = [`<button class="f-chip track-chip ${expProjectFilter === 'all' ? 'active' : ''}" type="button" data-proj="all">ALL<b>${kits.length}</b></button>`];
+      for (const p of order) {
+        const info = projMap.get(p);
+        if (!info) continue;
+        const is100d = p === '100-days-100-drivers';
+        pills.push(`<button class="f-chip track-chip ${is100d ? 'track-100d' : ''} ${expProjectFilter === p ? 'active' : ''}" type="button" data-proj="${esc(p)}">${esc(info.label)}<b>${info.count}</b></button>`);
+      }
+      bar.innerHTML = pills.join('');
+      $$('[data-proj]', bar).forEach((b) => {
+        b.addEventListener('click', () => { expProjectFilter = b.dataset.proj; renderExports(state); });
+      });
+    }
+
+    const shown = expProjectFilter === 'all'
+      ? kits
+      : kits.filter((k) => (k.project || (k.track === '100drivers' ? '100-days-100-drivers' : 'Short')) === expProjectFilter);
+
+    $('#expCount').textContent = `${shown.length} / ${kits.length} Publish Kits · Click to watch & copy caption`;
     const grid = $('#expGrid');
     if (!grid) return;
-    if (!kits.length) {
-      grid.innerHTML = `<div class="glass-card">ยังไม่มีไฟล์ใน <code>Exports/</code></div>`;
+    if (!shown.length) {
+      grid.innerHTML = `<div class="glass-card">ยังไม่มีไฟล์ในโฟลเดอร์โปรเจกต์นี้</div>`;
       return;
     }
-    grid.innerHTML = kits.map((k) => {
+    grid.innerHTML = shown.map((k) => {
       const v = k.versions[0] || {};
       const stMeta = k.calendarStatus ? (STATUS_META[k.calendarStatus] || { label: k.calendarStatus, color: '#94a3b8' }) : null;
       const title = k.calendarTitle || v.title || k.slug;
+      const is100d = k.track === '100drivers' || k.project === '100-days-100-drivers';
+      const projTag = is100d ? '100D' : (k.projectLabel || k.project || 'Short');
       const cover = v.coverUrl
         ? `<img src="${esc(v.coverUrl)}" alt="${esc(title)}" loading="lazy">`
         : `<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--dim);font-family:var(--mono);font-size:11px">NO COVER</div>`;
@@ -359,6 +428,7 @@ import './scene3d.js';
           <div class="exp-cover">
             ${cover}
             <div class="ver">
+              <span class="${is100d ? 'ver-100d' : 'ver-proj'}">${esc(projTag)}</span>
               <span>${esc(k.latest)}</span>
               ${k.day != null ? `<span>D${esc(k.day)}</span>` : ''}
             </div>
@@ -496,33 +566,40 @@ import './scene3d.js';
     $('#inspReset')?.addEventListener('click', () => { window.GarageScene3D?.resetView(); closeModal(); });
   }
 
-  function openDayModal(dayNum) {
-    const it = (state?.calendar?.items || []).find((x) => x.day === dayNum);
+  function openDayModal(dayOrFolder) {
+    const allItems = state?.calendar?.dualItems || state?.calendar?.items || [];
+    const it = typeof dayOrFolder === 'string'
+      ? allItems.find((x) => x.folderName === dayOrFolder)
+      : (state?.calendar?.items || []).find((x) => x.day === dayOrFolder);
     if (!it) return;
+    const is100d = it.track === '100drivers';
     const m = STATUS_META[it.status] || { label: it.status, color: '#94a3b8', th: it.status };
     const kit = (state?.exports || []).find((k) => k.folder === it.folderName);
     openModal(`
-      <div class="card-k">DAY ${esc(it.day)} · ${esc(it.publishDate)}</div>
+      <div class="card-k">${is100d ? `100 DAYS 100 DRIVERS · DAY ${esc(it.day)} / 100` : `DAY ${esc(it.day)}`} · ${esc(it.publishDate)} (${esc(it.publishSlotTime || '18:30')} BKK)</div>
       <h3>${esc(it.title)}</h3>
       <div class="btns">
+        ${is100d ? `<span class="badge-100d">100D · 12:00</span>` : ''}
         <span class="st-pill" style="--c:${m.color}">${esc(m.label)} · ${esc(m.th)}</span>
         ${it.series ? `<span class="ser">${esc(it.series)}</span>` : ''}
+        ${is100d && it.overallRating != null ? `<span class="ser" style="color:#fbbf24">★ ${esc(it.overallRating)}/10 ${it.rank ? `(${esc(it.rank)})` : ''}</span>` : ''}
         ${it.hasScript ? `<span class="ser" style="color:var(--emerald)">📝 Script Ready</span>` : ''}
       </div>
       <div class="kv">
-        <span>PUBLISH AT</span><div>${esc(it.publishAt || it.publishDate + ' 18:30 BKK')}</div>
+        <span>PUBLISH AT</span><div>${esc(it.publishAt || it.publishDate + (is100d ? ' 12:00 BKK' : ' 18:30 BKK'))}</div>
         <span>FOLDER</span><div><code>${esc(it.folderName || '—')}</code></div>
+        ${it.driver ? `<span>DRIVER</span><div>${esc(it.driver)}</div>` : ''}
         ${it.hook ? `<span>HOOK</span><div>${esc(it.hook)}</div>` : ''}
         ${it.threeActSummary ? `<span>3-ACT ARC</span><div>${esc(it.threeActSummary)}</div>` : ''}
         ${it.youtubeVideoId ? `<span>YOUTUBE ID</span><div><code>${esc(it.youtubeVideoId)}</code></div>` : ''}
       </div>
       <div class="btns">
         ${kit ? `<button class="btn primary" type="button" id="dayOpenExp">▶ เปิด Video Player &amp; Publish Kit</button>` : ''}
-        <button class="btn" type="button" id="dayCopyCmd">📋 Copy คำสั่งผลิต Day ${esc(it.day)}</button>
+        <button class="btn" type="button" id="dayCopyCmd">📋 Copy คำสั่งผลิต ${is100d ? `100D Day ${esc(it.day)}` : `Day ${esc(it.day)}`}</button>
       </div>
     `);
     $('#dayOpenExp')?.addEventListener('click', () => openExportModal(kit.folder));
-    $('#dayCopyCmd')?.addEventListener('click', () => copyText(`เริ่มผลิตคลิป Day ${it.day} (${it.publishDate}) — ${it.title}`, 'คัดลอกคำสั่งแล้ว'));
+    $('#dayCopyCmd')?.addEventListener('click', () => copyText(`เริ่มผลิตคลิป ${is100d ? '100 Days 100 Drivers ' : ''}Day ${it.day} (${it.publishDate}) — ${it.title}`, 'คัดลอกคำสั่งแล้ว'));
   }
 
   function openExportModal(folder, verNum = null) {

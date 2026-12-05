@@ -102,8 +102,8 @@ function countdownTo(hh, mm, now = Date.now()) {
   return { targetIso: bkkParts(target).iso, seconds: s, label: `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` };
 }
 
-// ───────────────────────────── calendar ─────────────────────────────
-const STATUS_ORDER = ['planned', 'calendar_approved', 'scripted', 'approved', 'producing', 'ready_for_review', 'scheduled', 'published', 'blocked', 'skipped'];
+// ───────────────────────────── calendar (Dual-Track: Main 18:30 + 100 Drivers 12:00) ─────────────────────────────
+const STATUS_ORDER = ['planned', 'calendar_approved', 'scripted', 'approved', 'producing', 'in_production', 'ready_for_review', 'scheduled', 'published', 'blocked', 'skipped'];
 
 function readCalendars() {
   return safeReaddir(BRIEFS).filter((f) => /^calendar-\d{4}-\d{2}\.json$/.test(f)).sort().map((f) => {
@@ -112,34 +112,93 @@ function readCalendars() {
   }).filter(Boolean);
 }
 
+function read100DriversSeries() {
+  const s = readJson(join(BRIEFS, 'series-100-drivers.json'));
+  return s && Array.isArray(s.items) ? s : null;
+}
+
+function mapCalendarItem(it, track) {
+  const job = it.folderName ? readJson(join(BRIEFS, it.folderName, 'job.json')) : null;
+  const hasScript = it.folderName ? existsSync(join(BRIEFS, it.folderName, 'script.md')) : false;
+  const rawStatus = job?.status || it.status || 'planned';
+  const status = rawStatus === 'in_production' ? 'producing' : rawStatus;
+  const dayNum = track === '100drivers' ? (it.driverDay ?? it.day) : it.day;
+  return {
+    track,
+    publishSlotTime: track === '100drivers' ? '12:00' : '18:30',
+    day: dayNum,
+    driverDay: track === '100drivers' ? dayNum : null,
+    driver: it.driver || null,
+    overallRating: it.overallRating ?? null,
+    rank: it.rank || null,
+    skills: it.skills || null,
+    publishDate: it.publishDate,
+    publishAt: it.publishAt || (it.publishDate ? `${it.publishDate}T${track === '100drivers' ? '12:00:00+07:00' : '18:30:00+07:00'}` : null),
+    slug: it.slug,
+    folderName: it.folderName,
+    style: it.style || (track === '100drivers' ? '100_days_100_drivers' : null),
+    series: it.series || (track === '100drivers' ? '100 Days' : null),
+    title: it.title,
+    hook: it.hook || null,
+    threeActSummary: it.threeActSummary || null,
+    status,
+    calendarStatus: it.status,
+    jobStatus: job?.status || null,
+    jobUpdatedAt: job?.updatedAt || null,
+    currentVersion: job?.currentVersion ?? it.currentVersion ?? null,
+    youtubeVideoId: it.youtubeVideoId || job?.youtubeVideoId || null,
+    tiktokPublishId: it.tiktokPublishId || job?.tiktokPublishId || null,
+    notes: it.notes || job?.notes || '',
+    hasScript,
+  };
+}
+
 function buildCalendar(now) {
   const cals = readCalendars();
   const today = bkkParts(now).date;
   const tomorrow = addDays(today, 1);
   const contains = (c, d) => c.items.some((i) => i.publishDate === d);
   const active = cals.find((c) => contains(c, tomorrow)) || cals.find((c) => contains(c, today)) || cals[cals.length - 1] || null;
-  if (!active) return { active: null, calendars: [], items: [], counts: {}, publishedCount: 0, total: 0, today, tomorrow, nextD1: null, nextUnpublished: null };
-  const items = active.items.map((it) => {
-    const job = it.folderName ? readJson(join(BRIEFS, it.folderName, 'job.json')) : null;
-    const hasScript = it.folderName ? existsSync(join(BRIEFS, it.folderName, 'script.md')) : false;
-    const status = job?.status || it.status || 'planned';
-    return {
-      day: it.day, publishDate: it.publishDate, publishAt: it.publishAt, slug: it.slug, folderName: it.folderName,
-      style: it.style, series: it.series, title: it.title, hook: it.hook, threeActSummary: it.threeActSummary || null,
-      status, calendarStatus: it.status, jobStatus: job?.status || null, jobUpdatedAt: job?.updatedAt || null,
-      currentVersion: job?.currentVersion ?? it.currentVersion ?? null, youtubeVideoId: it.youtubeVideoId || job?.youtubeVideoId || null,
-      tiktokPublishId: it.tiktokPublishId || job?.tiktokPublishId || null, notes: it.notes || job?.notes || '', hasScript,
-    };
+  const items = active ? active.items.map((it) => mapCalendarItem(it, 'main')) : [];
+  const raw100d = read100DriversSeries();
+  const items100d = raw100d ? raw100d.items.map((it) => mapCalendarItem(it, '100drivers')) : [];
+  const dualItems = [...items, ...items100d].sort((a, b) => {
+    const dc = String(a.publishDate || '').localeCompare(String(b.publishDate || ''));
+    if (dc !== 0) return dc;
+    return a.publishSlotTime.localeCompare(b.publishSlotTime);
   });
+
   const counts = {};
   for (const it of items) counts[it.status] = (counts[it.status] || 0) + 1;
+  const dualCounts = {};
+  for (const it of dualItems) dualCounts[it.status] = (dualCounts[it.status] || 0) + 1;
   const publishedCount = items.filter((i) => i.status === 'published').length;
   const nextD1 = items.find((i) => i.publishDate === tomorrow) || null;
   const nextUnpublished = items.find((i) => i.publishDate >= tomorrow && i.status !== 'published') || items.find((i) => i.status !== 'published') || null;
+  const next100d = items100d.find((i) => i.publishDate >= tomorrow && i.status !== 'published') || items100d.find((i) => i.status !== 'published') || null;
+
   return {
-    active: { calendarId: active.calendarId, file: active.file, timezone: active.timezone, status: active.status, defaultPublishTime: active.defaultPublishTime, dailyEditTriggerTime: active.dailyEditTriggerTime, updatedAt: active.updatedAt },
+    active: active ? { calendarId: active.calendarId, file: active.file, timezone: active.timezone, status: active.status, defaultPublishTime: active.defaultPublishTime, dailyEditTriggerTime: active.dailyEditTriggerTime, updatedAt: active.updatedAt } : null,
     calendars: cals.map((c) => ({ calendarId: c.calendarId, file: c.file, items: c.items.length, status: c.status })),
-    items, counts, publishedCount, total: items.length, today, tomorrow, nextD1, nextUnpublished, statusOrder: STATUS_ORDER,
+    items,
+    dualItems,
+    series100Drivers: {
+      available: Boolean(raw100d),
+      seriesId: raw100d?.seriesId || '100-days-100-drivers',
+      total: items100d.length,
+      publishedCount: items100d.filter((i) => i.status === 'published').length,
+      nextUp: next100d,
+      items: items100d,
+    },
+    counts,
+    dualCounts,
+    publishedCount,
+    total: items.length,
+    today,
+    tomorrow,
+    nextD1,
+    nextUnpublished,
+    statusOrder: STATUS_ORDER,
   };
 }
 
@@ -157,38 +216,76 @@ function parseCaption(md) {
   return { title, caption: body, pinnedComment: section(3), hashtags, durationSec: durationMatch ? Number(durationMatch[1]) : null };
 }
 
+const PROJECT_LABELS = {
+  Short: 'Short',
+  '100-days-100-drivers': '100 Days 100 Drivers',
+};
+const formatProjectLabel = (p) => PROJECT_LABELS[p] || (p ? p.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'Short');
+
+function listExportProjectSubdirs() {
+  return safeReaddir(EXPORTS).filter((name) => {
+    if (!/^[\w.-]+$/.test(name) || name.startsWith('.') || /^\d{4}-\d{2}-\d{2}_/.test(name)) return false;
+    return Boolean(safeStat(join(EXPORTS, name))?.isDirectory());
+  }).sort();
+}
+
 function buildExports(calendarItems) {
   const byFolder = new Map(calendarItems.map((i) => [i.folderName, i]));
   const kits = [];
-  for (const folder of safeReaddir(EXPORTS).filter((f) => /^\d{4}-\d{2}-\d{2}_[\w.-]+$/.test(f)).sort().reverse()) {
-    const dir = join(EXPORTS, folder);
-    if (!safeStat(dir)?.isDirectory()) continue;
-    const files = safeReaddir(dir);
-    const versions = new Map();
-    for (const f of files) {
-      const m = f.match(/^(.+)-v(\d+)(-cover\.png|-caption\.md|\.mp4)$/i);
-      if (!m) continue;
-      const v = Number(m[2]);
-      if (!versions.has(v)) versions.set(v, { version: `v${v}`, n: v, slug: m[1] });
-      const e = versions.get(v);
-      const kind = m[3].toLowerCase();
-      const st = safeStat(join(dir, f));
-      const url = `/api/media/${encodeURIComponent(folder)}/${encodeURIComponent(f)}`;
-      if (kind === '.mp4') { e.mp4 = f; e.mp4Url = url; e.mp4Bytes = st?.size || 0; e.renderedAt = st ? new Date(st.mtimeMs).toISOString() : null; }
-      else if (kind === '-cover.png') { e.cover = f; e.coverUrl = url; }
-      else { e.captionFile = f; e.captionUrl = url; Object.assign(e, parseCaption(readText(join(dir, f)))); }
+
+  const scanRoot = (baseDir, subdir = null) => {
+    for (const folder of safeReaddir(baseDir).filter((f) => /^\d{4}-\d{2}-\d{2}_[\w.-]+$/.test(f))) {
+      const dir = join(baseDir, folder);
+      if (!safeStat(dir)?.isDirectory()) continue;
+      const files = safeReaddir(dir);
+      const versions = new Map();
+      const urlPrefix = subdir
+        ? `/api/media/${encodeURIComponent(subdir)}/${encodeURIComponent(folder)}`
+        : `/api/media/${encodeURIComponent(folder)}`;
+      for (const f of files) {
+        const m = f.match(/^(.+)-v(\d+)(-cover\.png|-caption\.md|\.mp4)$/i);
+        if (!m) continue;
+        const v = Number(m[2]);
+        if (!versions.has(v)) versions.set(v, { version: `v${v}`, n: v, slug: m[1] });
+        const e = versions.get(v);
+        const kind = m[3].toLowerCase();
+        const st = safeStat(join(dir, f));
+        const url = `${urlPrefix}/${encodeURIComponent(f)}`;
+        if (kind === '.mp4') { e.mp4 = f; e.mp4Url = url; e.mp4Bytes = st?.size || 0; e.renderedAt = st ? new Date(st.mtimeMs).toISOString() : null; }
+        else if (kind === '-cover.png') { e.cover = f; e.coverUrl = url; }
+        else { e.captionFile = f; e.captionUrl = url; Object.assign(e, parseCaption(readText(join(dir, f)))); }
+      }
+      const list = [...versions.values()].sort((a, b) => b.n - a.n);
+      if (!list.length) continue;
+      const cal = byFolder.get(folder);
+      const date = folder.slice(0, 10);
+      const project = subdir || (folder.includes('_100d-') ? '100-days-100-drivers' : 'Short');
+      kits.push({
+        folder,
+        relativeFolder: subdir ? `${subdir}/${folder}` : folder,
+        project,
+        projectLabel: formatProjectLabel(project),
+        projectSubdir: subdir,
+        date,
+        slug: folder.slice(11),
+        latest: list[0].version,
+        versions: list,
+        track: project === '100-days-100-drivers' ? '100drivers' : (cal?.track || 'main'),
+        calendarStatus: cal?.status || null,
+        day: cal?.day ?? null,
+        youtubeVideoId: cal?.youtubeVideoId || null,
+        calendarTitle: cal?.title || null,
+        extraFiles: files.filter((f) => !/-v\d+(-cover\.png|-caption\.md|\.mp4)$/i.test(f)),
+      });
     }
-    const list = [...versions.values()].sort((a, b) => b.n - a.n);
-    if (!list.length) continue;
-    const cal = byFolder.get(folder);
-    const date = folder.slice(0, 10);
-    kits.push({
-      folder, date, slug: folder.slice(11), latest: list[0].version, versions: list,
-      calendarStatus: cal?.status || null, day: cal?.day ?? null, youtubeVideoId: cal?.youtubeVideoId || null,
-      calendarTitle: cal?.title || null, extraFiles: files.filter((f) => !/-v\d+(-cover\.png|-caption\.md|\.mp4)$/i.test(f)),
-    });
+  };
+
+  scanRoot(EXPORTS, null);
+  for (const sub of listExportProjectSubdirs()) {
+    scanRoot(join(EXPORTS, sub), sub);
   }
-  return kits;
+
+  return kits.sort((a, b) => b.date.localeCompare(a.date) || b.folder.localeCompare(a.folder));
 }
 
 // ───────────────────────────── memory ─────────────────────────────
@@ -288,8 +385,8 @@ function buildSwarm(now) {
 
 // ───────────────────────────── 4 studio agents ─────────────────────────────
 function buildAgents(calendar, cron, swarm, now) {
-  const items = calendar.items || [];
-  const producing = items.find((i) => i.status === 'producing');
+  const items = calendar.dualItems || calendar.items || [];
+  const producing = items.find((i) => i.status === 'producing' || i.status === 'in_production');
   const review = items.filter((i) => i.status === 'ready_for_review');
   const sm = (n) => swarm.members.find((m) => m.name === n);
   const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
@@ -353,7 +450,7 @@ function buildState() {
     countdownToPublish1830: countdownTo(18, 30, now),
     calendar,
     agents: buildAgents(calendar, cronLog, swarm, now),
-    exports: buildExports(calendar.items || []),
+    exports: buildExports(calendar.dualItems || calendar.items || []),
     feedbackLog: memory.feedbackLog,
     feedbackTotal: memory.feedbackTotal,
     preferences: memory.preferences,
@@ -411,11 +508,22 @@ function streamFile(req, res, file, { cache = 'no-cache' } = {}) {
   createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }
 
-function serveMedia(req, res, folder, file) {
-  let f; let n;
-  try { f = decodeURIComponent(folder); n = decodeURIComponent(file); } catch { res.writeHead(400); res.end('Bad request'); return; }
+function serveMedia(req, res, folder, file, subdir = null) {
+  let f; let n; let sub = null;
+  try {
+    f = decodeURIComponent(folder);
+    n = decodeURIComponent(file);
+    if (subdir != null) sub = decodeURIComponent(subdir);
+  } catch { res.writeHead(400); res.end('Bad request'); return; }
+  if (sub && (!/^[\w.-]+$/.test(sub) || sub.startsWith('.') || sub.includes('..'))) { res.writeHead(403); res.end('Forbidden'); return; }
   if (!/^\d{4}-\d{2}-\d{2}_[\w.-]+$/.test(f) || f.includes('..') || !/^[\w.-]+\.(png|jpe?g|webp|mp4|md)$/i.test(n) || n.includes('..')) { res.writeHead(403); res.end('Forbidden'); return; }
-  const target = join(EXPORTS, f, n);
+  let target = sub ? join(EXPORTS, sub, f, n) : join(EXPORTS, f, n);
+  if (!sub && !existsSync(target)) {
+    for (const s of listExportProjectSubdirs()) {
+      const alt = join(EXPORTS, s, f, n);
+      if (existsSync(alt)) { target = alt; break; }
+    }
+  }
   if (!isInside(target, EXPORTS)) { res.writeHead(403); res.end('Forbidden'); return; }
   let real;
   try { real = realpathSync(target); } catch { res.writeHead(404); res.end('Not found'); return; }
@@ -617,8 +725,10 @@ const server = createServer(async (req, res) => {
         req.on('close', () => { sseClients.delete(res); ensureSseTimer(); });
         return;
       }
+      const mediaSub = p.match(/^\/api\/media\/([^/]+)\/([^/]+)\/([^/]+)$/);
+      if (mediaSub) return serveMedia(req, res, mediaSub[2], mediaSub[3], mediaSub[1]);
       const media = p.match(/^\/api\/media\/([^/]+)\/([^/]+)$/);
-      if (media) return serveMedia(req, res, media[1], media[2]);
+      if (media) return serveMedia(req, res, media[1], media[2], null);
       const model = p.match(/^\/api\/models\/([^/]+)$/);
       if (model) return serveModel(req, res, model[1]);
       if (p.startsWith('/api/')) return sendJson(res, 404, { ok: false, error: 'not found' });

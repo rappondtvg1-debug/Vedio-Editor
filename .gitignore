@@ -20,7 +20,14 @@ out/
 .remotion/
 *.log
 
-# Heavy media & 3D binaries (video, audio, 3D models)
+# Heavy media, exports, raw footages & QA snapshots (Code & Settings ONLY in Git — Owner Locked 2026-12-05)
+Exports/
+Raw Footages/
+References/Song/
+References/motorsport-shorts/*/video.mp4
+hyperframes/*/assets/
+hyperframes/*/qa/
+office-dashboard/.command-history.json
 *.mp4
 *.mov
 *.mkv
