@@ -8,10 +8,12 @@
   "style": "storytelling_tribute",
   "format": "champions_zoom_highlight",
   "title": "ทำเนียบแชมป์โลก F1 2021 รอบสุดท้ายตัดสินแชมป์ Max Verstappen",
-  "status": "in_production",
-  "currentVersion": null,
+  "status": "ready_for_review",
+  "currentVersion": "v1",
   "youtubeVideoId": null,
   "tiktokPublishId": null,
   "notes": "World Champions Zoom-In #1 (Sequence 01_8.mp4 style) — currently in production by Agent 3 (Editor).",
-  "updatedAt": "2026-12-05T21:05:00+07:00"
+  "updatedAt": "2026-12-06T02:17:03+07:00",
+  "track": "main",
+  "driverDay": null
 }

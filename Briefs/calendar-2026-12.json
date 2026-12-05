@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-12-05T21:05:00+07:00",
+  "updatedAt": "2026-12-06T02:17:03+07:00",
   "items": [
     {
       "day": 1,
@@ -170,8 +170,8 @@
         "act2": "Safety Car เข้าพิต รอบ 58/58 Max Verstappen ยาง Soft สดเสียบในโค้ง 5 แซง Lewis Hamilton และป้องกันสุดชีวิตตลอดทางตรง",
         "act3": "เข้าเส้นชัยคว้าแชมป์โลกสมัยแรกพร้อมเสียงวิทยุจริงสุดขนลุก \"Max Verstappen, you are the World Champion!\" จบสะอาดไร้ end-bait"
       },
-      "status": "in_production",
-      "currentVersion": null,
+      "status": "ready_for_review",
+      "currentVersion": "v1",
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": "World Champions Zoom-In #1 (Sequence 01_8.mp4 style) — currently in production by Agent 3 (Editor)."
