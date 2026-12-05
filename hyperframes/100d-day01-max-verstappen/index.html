@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>100 Days 100 Drivers — Day 01: Max Verstappen v2 (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #04060c;
+      font-family: "Montserrat", "Kanit", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #04060c;
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.22) saturate(1.18) brightness(0.95);
+    }
+
+    #grade-f1hype {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        rgba(255, 200, 60, 0.04) 0%,
+        rgba(8, 34, 72, 0.24) 64%,
+        rgba(2, 6, 16, 0.72) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.85;
+      z-index: 20;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 6, 14, 0.62) 0%, rgba(2, 6, 14, 0.0) 22%, rgba(2, 6, 14, 0.0) 54%, rgba(2, 6, 14, 0.84) 100%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 54%, rgba(0, 4, 12, 0.60) 100%);
+      z-index: 24;
+    }
+
+    #flash-hit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 245, 220, 0.90) 0%,
+        rgba(235, 45, 65, 0.35) 60%,
+        rgba(10, 40, 120, 0.18) 100%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      z-index: 26;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark (Universal Safe Zone top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.76;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.92));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Sleek Series Header Stamp right below Watermark (top: 312px) */
+    #series-stamp {
+      position: absolute;
+      top: 312px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.22em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      z-index: 48;
+      pointer-events: none;
+    }
+    #series-stamp .gold { color: #ffd452; }
+
+    /* Universal Organic Safe Box Container: X = 90..890px (width 800px), Y = 980..1350px */
+    .chapter-card {
+      position: absolute;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+    }
+
+    /* Intro Hero Title (0.00 - 4.50s) */
+    #card-intro {
+      top: 1035px;
+    }
+    #card-intro .day-pill {
+      display: inline-block;
+      padding: 6px 26px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e11d36, #ff512f);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.20em;
+      box-shadow: 0 6px 24px rgba(225, 29, 54, 0.55);
+      margin-bottom: 14px;
+    }
+    #card-intro .driver-name {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 82px;
+      line-height: 1.02;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.98), 0 0 28px rgba(255, 212, 82, 0.40);
+    }
+    #card-intro .driver-team {
+      margin-top: 8px;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.24em;
+      color: #ffd452;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+    }
+
+    /* Ultra-Clean Skill Rating Cards (ZERO "SKILL 01/06" clutter! Over-100% overflowing bar!) */
+    .skill-card {
+      top: 1068px;
+    }
+    .skill-card .skill-sub {
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.22em;
+      color: #9ec5ff;
+      text-transform: uppercase;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      margin-bottom: 4px;
+    }
+    .skill-card .skill-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 24px;
+    }
+    .skill-card .skill-name {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 62px;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98);
+    }
+    .skill-card .skill-score {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 78px;
+      color: #ffd452;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.98), 0 0 32px rgba(255, 165, 30, 0.72);
+    }
+    .skill-card .skill-score.overdrive {
+      color: #fff0a8;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.98), 0 0 38px rgba(255, 65, 45, 0.90), 0 0 22px rgba(255, 220, 80, 0.95);
+    }
+    .skill-card .skill-score span.denom {
+      font-size: 38px;
+      color: rgba(255, 255, 255, 0.80);
+    }
+
+    /* Bar Track (560px = 100% cap) with overflow: visible so >10/10 hilariously blasts PAST the cap! */
+    .skill-bar-track {
+      position: relative;
+      width: 560px;
+      height: 18px;
+      margin: 14px auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      overflow: visible;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .skill-bar-cap {
+      position: absolute;
+      right: 0;
+      top: -6px;
+      width: 3px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 2px;
+      z-index: 3;
+    }
+    .skill-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e11d36 0%, #ff7b00 50%, #ffd452 80%, #fff6c2 100%);
+      box-shadow: 0 0 24px rgba(255, 190, 50, 0.88), 0 0 12px rgba(225, 29, 54, 0.75);
+    }
+
+    /* Closing Premium Overall Rating Card (35.50 - 41.00s) — ZERO "FINAL RATING" clutter, ZERO comment-bait! */
+    #card-overall {
+      top: 995px;
+    }
+    .overall-panel {
+      width: 750px;
+      margin: 0 auto;
+      padding: 34px 36px 36px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(10, 14, 24, 0.88) 0%, rgba(28, 10, 18, 0.92) 100%);
+      border: 2.5px solid rgba(255, 212, 82, 0.78);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.90), 0 0 36px rgba(225, 29, 54, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+    .overall-driver {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 64px;
+      line-height: 1.04;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    }
+    .overall-divider {
+      width: 500px;
+      height: 2px;
+      margin: 0 auto 22px;
+      background: linear-gradient(90deg, transparent, rgba(255, 212, 82, 0.92), transparent);
+    }
+    .overall-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+    }
+    .overall-score-block {
+      text-align: center;
+    }
+    .overall-label {
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.20em;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 6px;
+    }
+    .overall-inf-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+    }
+    .inf-svg {
+      width: 118px;
+      height: 62px;
+      filter: drop-shadow(0 0 18px rgba(255, 212, 82, 0.80));
+      transform: translateY(6px);
+    }
+    .overall-denom {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 46px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .rank-badge {
+      padding: 12px 30px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #ffe066 0%, #ff8c00 45%, #e11d36 100%);
+      box-shadow: 0 8px 34px rgba(255, 110, 20, 0.65);
+      text-align: center;
+    }
+    .rank-label {
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      color: #1a0606;
+    }
+    .rank-tier {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 72px;
+      line-height: 0.96;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="41" data-width="1080" data-height="1920">
+    <!-- Clean Original Audio from References/Song/Max Verstappen Song.mp4 (-14.00 LUFS, 0 clips) -->
+    <audio id="master-audio" src="assets/audio/master-41s-v1.mp3" data-start="0" data-duration="41"></audio>
+
+    <div id="camera-rig">
+      <div class="clip-layer" id="clip-01"><video id="v01" src="assets/clips/d01_01_intro.mp4" data-start="0" data-duration="4.5" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-02"><video id="v02" src="assets/clips/d01_02_race_start.mp4" data-start="4.5" data-duration="5.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-03"><video id="v03" src="assets/clips/d01_03_raw_pace.mp4" data-start="9.5" data-duration="5.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-04"><video id="v04" src="assets/clips/d01_04_overtaking.mp4" data-start="14.5" data-duration="5.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-05"><video id="v05" src="assets/clips/d01_05_defending.mp4" data-start="19.5" data-duration="5.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-06"><video id="v06" src="assets/clips/d01_06_clutch_wet.mp4" data-start="24.5" data-duration="5.5" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-07"><video id="v07" src="assets/clips/d01_07_achievements.mp4" data-start="30.0" data-duration="5.5" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-08"><video id="v08" src="assets/clips/d01_08_overall_card.mp4" data-start="35.5" data-duration="5.5" muted playsinline preload="auto"></video></div>
+    </div>
+
+    <div id="grade-f1hype"></div>
+    <div id="vignette"></div>
+    <div id="flash-hit"></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark (top: 258px) -->
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="series-stamp">100 DAYS · 100 DRIVERS · <span class="gold">DAY 01</span></div>
+
+    <!-- Intro (0.00 - 4.50s) -->
+    <div class="chapter-card" id="card-intro">
+      <div class="day-pill">DAY 01 / 100</div>
+      <div class="driver-name">MAX VERSTAPPEN</div>
+      <div class="driver-team">F1 · RED BULL RACING</div>
+    </div>
+
+    <!-- Skill 1: RACE START 12/10 (ZERO "SKILL 01/06" clutter!) -->
+    <div class="chapter-card skill-card" id="card-s1">
+      <div class="skill-row">
+        <div class="skill-name">RACE START</div>
+        <div class="skill-score">12<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s1"></div></div>
+    </div>
+
+    <!-- Skill 2: RAW PACE 15/10 -->
+    <div class="chapter-card skill-card" id="card-s2">
+      <div class="skill-row">
+        <div class="skill-name">RAW PACE</div>
+        <div class="skill-score">15<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s2"></div></div>
+    </div>
+
+    <!-- Skill 3: OVERTAKING 15/10 -->
+    <div class="chapter-card skill-card" id="card-s3">
+      <div class="skill-row">
+        <div class="skill-name">OVERTAKING</div>
+        <div class="skill-score">15<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s3"></div></div>
+    </div>
+
+    <!-- Skill 4: DEFENDING 12/10 -->
+    <div class="chapter-card skill-card" id="card-s4">
+      <div class="skill-row">
+        <div class="skill-name">DEFENDING</div>
+        <div class="skill-score">12<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s4"></div></div>
+    </div>
+
+    <!-- Skill 5: CLUTCH / WET 20/10 (BRAZIL 2024 P17->P1!) -->
+    <div class="chapter-card skill-card" id="card-s5">
+      <div class="skill-sub">BRAZIL 2024 · P17 → P1</div>
+      <div class="skill-row">
+        <div class="skill-name">CLUTCH / WET</div>
+        <div class="skill-score overdrive">20<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s5"></div></div>
+    </div>
+
+    <!-- Skill 6: ACHIEVEMENTS 15/10 -->
+    <div class="chapter-card skill-card" id="card-s6">
+      <div class="skill-sub">4× F1 WORLD CHAMPION</div>
+      <div class="skill-row">
+        <div class="skill-name">ACHIEVEMENTS</div>
+        <div class="skill-score">15<span class="denom">/10</span></div>
+      </div>
+      <div class="skill-bar-track"><div class="skill-bar-cap"></div><div class="skill-bar-fill" id="bar-s6"></div></div>
+    </div>
+
+    <!-- Closing Overall Rating Card (35.50 - 41.00s) — ZERO "FINAL RATING", CRISP INLINE SVG ∞/10, RANK S+++! -->
+    <div class="chapter-card" id="card-overall">
+      <div class="overall-panel">
+        <div class="overall-driver">MAX VERSTAPPEN</div>
+        <div class="overall-divider"></div>
+        <div class="overall-metrics">
+          <div class="overall-score-block">
+            <div class="overall-label">OVERALL</div>
+            <div class="overall-inf-row">
+              <!-- Razor-sharp inline SVG infinity glyph (zero missing-font-glyph risk!) -->
+              <svg class="inf-svg" viewBox="0 0 140 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="infGrad" x1="0" y1="0" x2="140" y2="70" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fff4b8"/>
+                    <stop offset="50%" stop-color="#ffd452"/>
+                    <stop offset="100%" stop-color="#ff8c00"/>
+                  </linearGradient>
+                </defs>
+                <path d="M36 14C20 14 10 23.5 10 35C10 46.5 20 56 36 56C54 56 64 40 70 35C76 30 86 14 104 14C120 14 130 23.5 130 35C130 46.5 120 56 104 56C86 56 76 40 70 35C64 30 54 14 36 14Z"
+                      stroke="url(#infGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="overall-denom">/10</span>
+            </div>
+          </div>
+          <div class="rank-badge">
+            <div class="rank-label">RANK</div>
+            <div class="rank-tier">S+++</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const chapters = [
+        { cid: "#clip-01", card: "#card-intro",   bar: null,      pct: 0,   start: 0.0,  dur: 4.5 },
+        { cid: "#clip-02", card: "#card-s1",      bar: "#bar-s1", pct: 112, start: 4.5,  dur: 5.0 },
+        { cid: "#clip-03", card: "#card-s2",      bar: "#bar-s2", pct: 118, start: 9.5,  dur: 5.0 },
+        { cid: "#clip-04", card: "#card-s3",      bar: "#bar-s3", pct: 118, start: 14.5, dur: 5.0 },
+        { cid: "#clip-05", card: "#card-s4",      bar: "#bar-s4", pct: 112, start: 19.5, dur: 5.0 },
+        { cid: "#clip-06", card: "#card-s5",      bar: "#bar-s5", pct: 126, start: 24.5, dur: 5.5 },
+        { cid: "#clip-07", card: "#card-s6",      bar: "#bar-s6", pct: 118, start: 30.0, dur: 5.5 },
+        { cid: "#clip-08", card: "#card-overall", bar: null,      pct: 0,   start: 35.5, dur: 5.5 },
+      ];
+
+      function addCutFX(t, amp, flashPeak) {
+        tl.to("#camera-rig", { x: -amp, y: amp * 0.5, rotation: -0.35, duration: 0.04, ease: "none" }, t);
+        tl.to("#camera-rig", { x: amp * 0.8, y: -amp * 0.4, rotation: 0.25, duration: 0.04, ease: "none" }, t + 0.04);
+        tl.to("#camera-rig", { x: 0, y: 0, rotation: 0, duration: 0.08, ease: "power2.out" }, t + 0.08);
+        tl.fromTo("#flash-hit", { opacity: flashPeak }, { opacity: 0, duration: 0.22, ease: "power3.out" }, t);
+      }
+
+      chapters.forEach((ch, idx) => {
+        tl.set(ch.cid, { opacity: 1, zIndex: 2 + idx }, ch.start);
+        if (idx === 0) {
+          tl.fromTo(ch.cid, { scale: 1.00 }, { scale: 1.06, duration: ch.dur, ease: "none" }, 0.0);
+        } else {
+          tl.fromTo(ch.cid, { scale: 1.15 }, { scale: 1.00, duration: 0.36, ease: "power4.out" }, ch.start);
+          tl.to(ch.cid, { scale: 1.045, duration: ch.dur - 0.36, ease: "none" }, ch.start + 0.36);
+          addCutFX(ch.start, idx === 7 ? 15 : 9, idx === 7 ? 0.68 : 0.35);
+        }
+        if (idx < chapters.length - 1) {
+          tl.set(ch.cid, { opacity: 0 }, ch.start + ch.dur);
+        }
+
+        tl.fromTo(ch.card, { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.36, ease: "power3.out" }, ch.start + 0.14);
+        if (ch.bar) {
+          // Hilariously blasts past 100% cap with subtle elastic punch!
+          tl.fromTo(ch.bar, { width: "0%" }, { width: ch.pct + "%", duration: 0.85, ease: "back.out(1.4)" }, ch.start + 0.26);
+        }
+        if (idx < chapters.length - 1) {
+          tl.to(ch.card, { opacity: 0, y: -12, duration: 0.22, ease: "power2.in" }, ch.start + ch.dur - 0.24);
+        }
+      });
+
+      tl.set({}, {}, 41.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

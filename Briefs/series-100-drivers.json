@@ -18,7 +18,7 @@
   "totalSeriesTarget": 100,
   "plannedDays": 100,
   "createdAt": "2026-12-05T20:05:00+07:00",
-  "updatedAt": "2026-12-05T20:35:47+07:00",
+  "updatedAt": "2026-12-05T20:45:36+07:00",
   "items": [
     {
       "track": "100drivers",
@@ -75,10 +75,10 @@
       },
       "overallRating": 9.7,
       "rank": "S+",
-      "status": "ready_for_review",
+      "status": "published",
       "currentVersion": "v1",
-      "youtubeVideoId": null,
-      "tiktokPublishId": null,
+      "youtubeVideoId": "y-yqiJd4EQ4",
+      "tiktokPublishId": "v_inbox_file~v2.7715815253846476807",
       "notes": "Tentative planned driver — ask owner for viewer comment request before cutting.",
       "exportSubdir": "100-days-100-drivers"
     },

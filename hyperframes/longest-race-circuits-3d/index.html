@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Longest Race Circuits 3D (Real Extruded Track Layouts) — Ackermann GARAGE</title>
+    <script src="lib/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./lib/three/build/three.module.js",
+          "three/addons/": "./lib/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      @font-face {
+        font-family: "KanitDisplay";
+        src: url("assets/fonts/Kanit-BlackItalic.ttf") format("truetype");
+        font-weight: 900;
+        font-style: italic;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "MontserratHeader";
+        src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #141517;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: radial-gradient(
+          ellipse 90% 80% at 42% 24%,
+          #38393d 0%,
+          #252629 45%,
+          #141518 82%,
+          #0c0d0f 100%
+        );
+      }
+
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        display: block;
+      }
+
+      #vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 84% 78% at 50% 48%,
+          rgba(0, 0, 0, 0) 56%,
+          rgba(0, 0, 0, 0.44) 100%
+        );
+        z-index: 2;
+      }
+
+      /* Official Verbatim Ackermann GARAGE Watermark strictly centered at top: 258px inside Universal Safe Zone */
+      #wm-wrap {
+        position: absolute;
+        top: 258px;
+        left: 0;
+        width: 1080px;
+        height: 44px;
+        pointer-events: none;
+        z-index: 5;
+        user-select: none;
+      }
+
+      .wm-img {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        height: 42px;
+        width: auto;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      #wm-white {
+        opacity: 0.72;
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.78));
+      }
+
+      #wm-dark {
+        opacity: 0;
+        filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.50));
+      }
+
+      /* Clean minimal borderless editorial metric stamp centered directly under watermark at top: 314px */
+      #metric-header {
+        position: absolute;
+        top: 314px;
+        left: 0;
+        width: 1080px;
+        text-align: center;
+        font-family: "MontserratHeader", "KanitDisplay", sans-serif;
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        line-height: 1.15;
+        color: rgba(255, 255, 255, 0.93);
+        text-shadow:
+          0 4px 20px rgba(0, 0, 0, 0.88),
+          0 1px 4px rgba(0, 0, 0, 0.96);
+        pointer-events: none;
+        z-index: 5;
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="46"
+      data-width="1080"
+      data-height="1920"
+    >
+      <canvas id="stage" width="1080" height="1920" data-layout-ignore></canvas>
+      <div id="vignette" data-layout-ignore></div>
+
+      <div id="wm-wrap" data-layout-ignore>
+        <img
+          id="wm-white"
+          class="wm-img"
+          src="assets/logos/watermark-white.png"
+          alt="Ackermann GARAGE"
+          data-layout-ignore
+        />
+        <img
+          id="wm-dark"
+          class="wm-img"
+          src="assets/logos/watermark-dark.png"
+          alt="Ackermann GARAGE"
+          data-layout-ignore
+        />
+      </div>
+
+      <div id="metric-header" data-layout-ignore>TRACK LENGTH</div>
+
+      <!-- Owner's Curated References/Song/ Pool: Ogryzek - AURA Slowed (8.0->54.0s, -14.00 LUFS, 0 clips) -->
+      <audio
+        id="bgm"
+        class="clip"
+        src="assets/audio/aura-bgm-46s.mp3"
+        data-start="0"
+        data-duration="46"
+        data-track-index="1"
+        data-volume="1"
+      ></audio>
+    </div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { Reflector } from "three/addons/objects/Reflector.js";
+
+      // =========================================================================
+      // 1. DATA — 7 REAL 3D EXTRUDED CIRCUIT TRACK-LAYOUT MODELS + OVERSIZED BADGES
+      //    Real-world GPS/SVG polylines loaded from local bundled assets/circuits.json!
+      // =========================================================================
+      const DURATION = 46.0;
+
+      const ITEMS = [
+        {
+          id: "monaco",
+          km: 3.34,
+          startKm: 1.20,
+          pillarColor: "#162c52",
+          reflectTint: "#2a4f8c",
+          trackBodyColor: "#eef4ff",
+          trackGlowColor: "#58b8ff",
+          metalness: 0.38,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          targetHeight: 2.8,
+          startHeight: 1.4,
+          logoUrl: "assets/logos/01-monaco.png",
+          logoWidth: 2.66,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#7e96bd",
+          riseStart: 0.0,
+          riseEnd: 3.30,
+          finaleLabel: { scale: 1.08, x: -1.60, y: 2.55, z: 2.45, revealAt: 0.56 },
+        },
+        {
+          id: "suzuka",
+          km: 5.81,
+          startKm: 3.34,
+          pillarColor: "#8f1d28",
+          reflectTint: "#bf3543",
+          trackBodyColor: "#ffffff",
+          trackGlowColor: "#ff6670",
+          isFigureEight: true,
+          metalness: 0.36,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          targetHeight: 6.2,
+          startHeight: 2.0,
+          logoUrl: "assets/logos/02-suzuka.png",
+          logoWidth: 2.66,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#c47c83",
+          riseStart: 3.80,
+          riseEnd: 8.90,
+          finaleLabel: { scale: 1.12, x: -1.60, y: 2.70, z: 2.45, revealAt: 0.58 },
+        },
+        {
+          id: "spa",
+          km: 7.00,
+          startKm: 5.81,
+          pillarColor: "#f4f6fa",
+          reflectTint: "#d5d8e0",
+          // Dark glossy obsidian carbon track with crimson racing-line highlight on pure white pillar!
+          trackBodyColor: "#141820",
+          trackGlowColor: "#e6222c",
+          metalness: 0.08,
+          roughness: 0.10,
+          clearcoat: 1.0,
+          targetHeight: 9.8,
+          startHeight: 4.6,
+          logoUrl: "assets/logos/03-spa.png",
+          logoWidth: 2.66,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#8f94a0",
+          riseStart: 9.30,
+          riseEnd: 14.50,
+          finaleLabel: { scale: 1.16, x: -1.60, y: 2.85, z: 2.45, revealAt: 0.60 },
+        },
+        {
+          id: "lemans",
+          km: 13.63,
+          startKm: 7.00,
+          pillarColor: "#0f3b8c",
+          reflectTint: "#2762cc",
+          trackBodyColor: "#f4f8ff",
+          trackGlowColor: "#ffd04d",
+          metalness: 0.38,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          targetHeight: 14.4,
+          startHeight: 7.5,
+          logoUrl: "assets/logos/04-lemans.png",
+          logoWidth: 2.66,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#6d95db",
+          riseStart: 14.90,
+          riseEnd: 20.20,
+          finaleLabel: { scale: 1.24, x: -1.60, y: 3.05, z: 2.45, revealAt: 0.62 },
+        },
+        {
+          id: "nordschleife",
+          km: 20.83,
+          startKm: 13.63,
+          pillarColor: "#0e4d31",
+          reflectTint: "#1c8054",
+          trackBodyColor: "#f4fff4",
+          trackGlowColor: "#c8ff33",
+          metalness: 0.36,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          targetHeight: 19.6,
+          startHeight: 11.4,
+          logoUrl: "assets/logos/05-nordschleife.png",
+          logoWidth: 2.68,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#6ec495",
+          riseStart: 20.50,
+          riseEnd: 25.80,
+          finaleLabel: { scale: 1.32, x: -1.65, y: 3.25, z: 2.45, revealAt: 0.64 },
+        },
+        {
+          id: "nurb24h",
+          km: 25.38,
+          startKm: 20.83,
+          pillarColor: "#1c2128",
+          reflectTint: "#343d4a",
+          trackBodyColor: "#f0f4fa",
+          trackGlowColor: "#ff4d4d",
+          metalness: 0.44,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          targetHeight: 25.4,
+          startHeight: 16.0,
+          logoUrl: "assets/logos/06-nurb24h.png",
+          logoWidth: 2.68,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#a2aab8",
+          riseStart: 26.10,
+          riseEnd: 31.80,
+          finaleLabel: { scale: 1.44, x: -1.72, y: 3.45, z: 2.45, revealAt: 0.66 },
+        },
+        {
+          id: "iomtt",
+          km: 60.72,
+          startKm: 25.38,
+          pillarColor: "#0e1015",
+          reflectTint: "#2d2518",
+          trackBodyColor: "#fff4d2",
+          trackGlowColor: "#ffbb33",
+          metalness: 0.44,
+          roughness: 0.13,
+          clearcoat: 1.0,
+          targetHeight: 42.0,
+          startHeight: 20.0,
+          logoUrl: "assets/logos/07-iomtt.png",
+          logoWidth: 2.68,
+          logoMaxH: 1.52,
+          logoY: -1.04,
+          extrudeColor: "#d9b15f",
+          riseStart: 30.20,
+          riseEnd: 41.20,
+          finaleLabel: { scale: 1.82, x: -1.50, y: 3.55, z: 0.90, revealAt: 0.0 },
+        },
+      ];
+
+      const PILLAR_W = 2.95;
+      const PILLAR_D = 5.55;
+      const PILLAR_SPACING = 4.10;
+      const BASE_Y = 0;
+
+      const CAM_DIR = new THREE.Vector3(0.84, 0.58, 0.76).normalize();
+
+      // =========================================================================
+      // 2. MONOTONE CUBIC HERMITE (PCHIP) C2 SPLINES (SILKY ZERO-STUTTER CAMERA!)
+      // =========================================================================
+      function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function smootherstep(x) { const t = clamp01(x); return t * t * t * (t * (t * 6 - 15) + 10); }
+      function lerp(a, b, u) { return a + (b - a) * u; }
+      function expLerp(d0, d1, u) { return d0 * Math.pow(d1 / d0, clamp01(u)); }
+
+      function createMonotoneSpline(xs, ys) {
+        const n = xs.length;
+        const dxs = [], dys = [], ms = [];
+        for (let i = 0; i < n - 1; i++) {
+          const dx = xs[i + 1] - xs[i], dy = ys[i + 1] - ys[i];
+          dxs.push(dx); dys.push(dy); ms.push(dy / dx);
+        }
+        const c1s = [ms[0]];
+        for (let i = 0; i < dxs.length - 1; i++) {
+          const m0 = ms[i], m1 = ms[i + 1];
+          if (m0 * m1 <= 0) c1s.push(0);
+          else {
+            const dx0 = dxs[i], dx1 = dxs[i + 1], common = dx0 + dx1;
+            c1s.push((3 * common) / ((common + dx1) / m0 + (common + dx0) / m1));
+          }
+        }
+        c1s.push(ms[ms.length - 1]);
+        const c2s = [], c3s = [];
+        for (let i = 0; i < c1s.length - 1; i++) {
+          const c1 = c1s[i], m = ms[i], invDx = 1 / dxs[i], common = c1 + c1s[i + 1] - m - m;
+          c2s.push((m - c1 - common) * invDx);
+          c3s.push(common * invDx * invDx);
+        }
+        return function evalSpline(x) {
+          if (x <= xs[0]) return ys[0];
+          if (x >= xs[n - 1]) return ys[n - 1];
+          let lo = 0, hi = n - 2;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (xs[mid] <= x && x <= xs[mid + 1]) {
+              const diff = x - xs[mid];
+              return ys[mid] + diff * (c1s[mid] + diff * (c2s[mid] + diff * c3s[mid]));
+            }
+            if (xs[mid] < x) lo = mid + 1;
+            else hi = mid - 1;
+          }
+          return ys[n - 1];
+        };
+      }
+
+      const sSpline = createMonotoneSpline(
+        [0.0, 2.1, 4.0, 6.5, 8.0, 9.6, 12.1, 13.6, 15.2, 17.7, 19.2, 20.8, 23.3, 24.8, 26.4, 29.2, 31.2, 33.1, 35.0, 36.9, 46.0],
+        [0.0, 0.04, 0.14, 0.88, 1.00, 1.12, 1.88, 2.00, 2.12, 2.88, 3.00, 3.12, 3.88, 4.00, 4.12, 4.90, 5.03, 5.38, 5.88, 6.00, 6.00]
+      );
+
+      const ttHeightSpline = createMonotoneSpline(
+        [29.7, 30.2, 31.8, 33.3, 34.4, 35.9, 38.0, 40.0, 41.2, 41.8],
+        [20.0, 20.0, 22.0, 25.2, 28.8, 35.0, 39.6, 41.6, 42.0, 42.0]
+      );
+      const ttKmSpline = createMonotoneSpline(
+        [29.7, 30.2, 31.8, 33.3, 34.4, 35.9, 38.0, 40.0, 41.2, 41.8],
+        [25.38, 25.38, 28.50, 34.00, 40.50, 50.20, 57.10, 60.10, 60.72, 60.72]
+      );
+
+      function formatKm(km) { return km.toFixed(2) + " KM"; }
+
+      function getItemState(item, idx, t) {
+        if (idx === 6) {
+          const h = ttHeightSpline(t), k = ttKmSpline(t);
+          return { height: h, km: k, riseProgress: clamp01((h - item.startHeight) / (item.targetHeight - item.startHeight)) };
+        }
+        if (t <= item.riseStart) return { height: item.startHeight, km: item.startKm, riseProgress: 0 };
+        if (t >= item.riseEnd) return { height: item.targetHeight, km: item.km, riseProgress: 1 };
+        const u = smootherstep((t - item.riseStart) / (item.riseEnd - item.riseStart));
+        return { height: lerp(item.startHeight, item.targetHeight, u), km: lerp(item.startKm, item.km, u), riseProgress: u };
+      }
+
+      function getCameraPose(t, states) {
+        const xs = ITEMS.map((_, i) => i * PILLAR_SPACING);
+        const s = sSpline(t);
+        let targetX = s * PILLAR_SPACING - 0.58;
+
+        let wSum = 0, hSum = 0;
+        for (let i = 0; i < ITEMS.length; i++) {
+          const d = s - i, w = Math.exp(-3.4 * d * d);
+          wSum += w; hSum += w * states[i].height;
+        }
+        let targetY = hSum / wSum - 0.55;
+
+        const sinPiS = Math.sin(s * Math.PI);
+        const overtakeBreathe = sinPiS * sinPiS * 3.1;
+        let dist = lerp(29.2, 31.8, clamp01(s / 6.0)) + overtakeBreathe;
+
+        const pullStart = 35.5, pullEnd = 42.8;
+        const pullU = smootherstep((t - pullStart) / (pullEnd - pullStart));
+        if (pullU > 0) {
+          dist = expLerp(dist, 182.0, pullU);
+          const wideX = xs[3] + 2.15, wideY = 25.0;
+          const panU = smootherstep((t - 36.5) / (pullEnd - 36.5));
+          targetX = lerp(targetX, wideX, panU);
+          targetY = lerp(targetY, wideY, panU);
+        }
+
+        const holdU = smootherstep((t - 42.2) / (DURATION - 42.2));
+        dist += holdU * 3.0;
+        targetY += holdU * 0.22;
+        return { target: new THREE.Vector3(targetX, targetY, 0), dist, s, pullU };
+      }
+
+      // =========================================================================
+      // 3. REAL 3D EXTRUDED CIRCUIT TRACK-LAYOUT SCULPTURE BUILDER
+      //    - Glossy sculpted 3D track ribbon + luminous neon racing-line core
+      //    - True 3D Figure-8 crossover bridge on Suzuka!
+      //    - Crisp Start/Finish checkered gate marker!
+      //    - Tilted 22° toward camera on sleek floating presentation stands so every
+      //      circuit's famous silhouette is 100% instantly recognizable + reflects on mirror top!
+      // =========================================================================
+      function createCheckeredTexture() {
+        const c = document.createElement("canvas");
+        c.width = 64; c.height = 32;
+        const ctx = c.getContext("2d");
+        for (let y = 0; y < 2; y++) {
+          for (let x = 0; x < 4; x++) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? "#ffffff" : "#111111";
+            ctx.fillRect(x * 16, y * 16, 16, 16);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const CHECKER_TEX = createCheckeredTexture();
+
+      function create3DCircuitSculpture(pts2D, item) {
+        const root = new THREE.Group();
+        const trackHolder = new THREE.Group();
+
+        // Build smooth 3D CatmullRomCurve3 from exact real-world GPS/SVG polyline
+        const n = pts2D.length;
+        const vecs = [];
+        for (let i = 0; i < n; i++) {
+          const x = pts2D[i][0];
+          const z = pts2D[i][1];
+          let y = 0;
+          if (item.isFigureEight) {
+            // Suzuka true 3D crossover bridge: detect the crossing region near center (z ~ 0.15..0.55)
+            // First half of loop passes OVER the bridge, second half passes UNDER!
+            const u = i / n;
+            const bridgeCenter = 0.28;
+            const dBridge = Math.abs(u - bridgeCenter);
+            if (dBridge < 0.08) {
+              y = 0.28 * Math.cos((dBridge / 0.08) * (Math.PI / 2));
+            }
+          } else if (item.id === "spa") {
+            // Subtle Eau Rouge / Raidillon elevation sweep
+            y = 0.10 * Math.sin((i / n) * Math.PI * 2);
+          } else if (item.id === "nordschleife" || item.id === "nurb24h" || item.id === "iomtt") {
+            // Subtle mountain elevation relief
+            y = 0.09 * Math.sin((i / n) * Math.PI * 4);
+          }
+          vecs.push(new THREE.Vector3(x, y, z));
+        }
+
+        const curve = new THREE.CatmullRomCurve3(vecs, true, "catmullrom", 0.35);
+
+        // 1. Main Sculpted Glossy Metallic/Carbon Track Ribbon (thick, crisp, casts real shadow!)
+        const bodyGeo = new THREE.TubeGeometry(curve, 320, 0.092, 12, true);
+        bodyGeo.scale(1.0, 0.42, 1.0); // Sleek flat-ribbon asphalt profile!
+        const bodyMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(item.trackBodyColor),
+          metalness: item.id === "spa" ? 0.55 : 0.25,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          envMapIntensity: 1.4,
+        });
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.castShadow = true;
+        bodyMesh.receiveShadow = true;
+        trackHolder.add(bodyMesh);
+
+        // 2. Luminous Neon Racing-Line Highlight Crown riding cleanly on top of the 3D ribbon!
+        const glowGeo = new THREE.TubeGeometry(curve, 320, 0.036, 8, true);
+        const glowMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(item.trackGlowColor),
+          emissive: new THREE.Color(item.trackGlowColor),
+          emissiveIntensity: 1.65,
+          roughness: 0.2,
+          metalness: 0.1,
+        });
+        const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+        glowMesh.position.y = 0.038;
+        trackHolder.add(glowMesh);
+
+        // 3. Crisp Start/Finish Checkered Gate Arch at index 0
+        const p0 = curve.getPointAt(0);
+        const tan0 = curve.getTangentAt(0).normalize();
+        const gateGroup = new THREE.Group();
+        gateGroup.position.copy(p0);
+        gateGroup.lookAt(p0.clone().add(tan0));
+
+        const postGeo = new THREE.BoxGeometry(0.03, 0.22, 0.03);
+        const postMat = new THREE.MeshStandardMaterial({ color: 0xe6eaf2, metalness: 0.85, roughness: 0.2 });
+        const postL = new THREE.Mesh(postGeo, postMat); postL.position.set(-0.14, 0.11, 0);
+        const postR = new THREE.Mesh(postGeo, postMat); postR.position.set( 0.14, 0.11, 0);
+        const banner = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.09, 0.025),
+          new THREE.MeshBasicMaterial({ map: CHECKER_TEX })
+        );
+        banner.position.set(0, 0.22, 0);
+        gateGroup.add(postL, postR, banner);
+        trackHolder.add(gateGroup);
+
+        // Normalize bounding box & tilt 24° toward the 3/4 isometric camera so the track silhouette reads INSTANTLY!
+        trackHolder.rotation.z = -0.34; // Tilt up toward camera (+X, +Y, +Z)!
+        trackHolder.rotation.x = 0.14;
+        trackHolder.updateMatrixWorld(true);
+
+        const box = new THREE.Box3().setFromObject(trackHolder);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        trackHolder.position.x -= center.x;
+        trackHolder.position.z -= center.z;
+        trackHolder.position.y += (0.28 - box.min.y); // Hover sleekly 0.28u above mirror top!
+        root.add(trackHolder);
+
+        // 4. Subtle brushed-chrome gallery plinth ring underneath
+        const plinth = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.95, 1.05, 0.04, 48),
+          new THREE.MeshPhysicalMaterial({
+            color: item.id === "spa" ? 0xdde2ec : 0x1a1e26,
+            metalness: 0.78,
+            roughness: 0.22,
+            clearcoat: 1.0,
+          })
+        );
+        plinth.position.y = 0.02;
+        plinth.receiveShadow = true;
+        root.add(plinth);
+
+        return root;
+      }
+
+      // =========================================================================
+      // 4. STUDIO ENVIRONMENT, OVERSIZED BADGES & 9-SLICE 3D-EXTRUDED KM COUNTERS
+      // =========================================================================
+      function createStudioEnvironment(renderer) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x16171a);
+        const strips = [
+          { pos: [16, 26, 18], rot: [-0.65, 0.45, 0], size: [26, 12], color: 0xfff8f0, intensity: 4.2 },
+          { pos: [-20, 20, -14], rot: [0.55, -0.7, 0], size: [24, 10], color: 0xcce0ff, intensity: 2.8 },
+          { pos: [26, 10, 6], rot: [0, -Math.PI / 2, 0], size: [18, 34], color: 0xffe4c4, intensity: 2.4 },
+          { pos: [6, 8, 28], rot: [0, Math.PI, 0], size: [22, 26], color: 0xe2d8ff, intensity: 1.5 },
+          { pos: [0, 32, 0], rot: [Math.PI / 2, 0, 0], size: [34, 34], color: 0xffffff, intensity: 2.2 },
+        ];
+        for (const s of strips) {
+          const mesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(s.size[0], s.size[1]),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(s.color).multiplyScalar(s.intensity), side: THREE.DoubleSide })
+          );
+          mesh.position.set(...s.pos); mesh.rotation.set(...s.rot); envScene.add(mesh);
+        }
+        const rt = pmrem.fromScene(envScene, 0.035);
+        pmrem.dispose();
+        return rt.texture;
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("Failed to load " + src));
+          img.src = src;
+        });
+      }
+
+      function createOfficialLogoMesh(img, item) {
+        const tex = new THREE.CanvasTexture(img);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+
+        const aspect = (img.naturalWidth || 1024) / Math.max(img.naturalHeight || 560, 1);
+        let w = item.logoWidth;
+        let h = w / aspect;
+        if (h > item.logoMaxH) { h = item.logoMaxH; w = h * aspect; }
+
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+        });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        mesh.position.set(0, item.logoY, PILLAR_D / 2 + 0.016);
+        return mesh;
+      }
+
+      function createExtrudedKmLabel(extrudeColor) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1360; canvas.height = 320;
+        const ctx = canvas.getContext("2d");
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+
+        const backCanvas = document.createElement("canvas");
+        backCanvas.width = 1360; backCanvas.height = 320;
+        const backCtx = backCanvas.getContext("2d");
+        const backTex = new THREE.CanvasTexture(backCanvas);
+        backTex.colorSpace = THREE.SRGBColorSpace; backTex.anisotropy = 8;
+
+        const group = new THREE.Group();
+        const planeGeo = new THREE.PlaneGeometry(5.35, 1.26);
+        const frontMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, depthWrite: false });
+        const backMat = new THREE.MeshBasicMaterial({ map: backTex, transparent: true, opacity: 1, depthWrite: false });
+
+        for (let d = 9; d >= 1; d--) {
+          const slice = new THREE.Mesh(planeGeo, backMat);
+          slice.position.z = -d * 0.016; slice.renderOrder = 4; group.add(slice);
+        }
+        const frontMesh = new THREE.Mesh(planeGeo, frontMat);
+        frontMesh.renderOrder = 5; group.add(frontMesh);
+
+        let lastText = "";
+        function update(text) {
+          if (text === lastText) return;
+          lastText = text;
+          const fontSize = 188;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `italic 900 ${fontSize}px "KanitDisplay", sans-serif`;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 10);
+          tex.needsUpdate = true;
+
+          backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+          backCtx.textAlign = "center"; backCtx.textBaseline = "middle";
+          backCtx.font = `italic 900 ${fontSize}px "KanitDisplay", sans-serif`;
+          backCtx.fillStyle = extrudeColor || "#8a8f9b";
+          backCtx.fillText(text, backCanvas.width / 2, backCanvas.height / 2 + 10);
+          backTex.needsUpdate = true;
+        }
+
+        function setOpacity(alpha) {
+          frontMat.opacity = alpha; backMat.opacity = alpha * 0.85; group.visible = alpha > 0.01;
+        }
+        return { group, update, setOpacity };
+      }
+
+      // =========================================================================
+      // 5. THREE.JS SCENE, SHADOWS, PLANAR REFLECTORS & DETERMINISTIC RENDER(t)
+      // =========================================================================
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+
+      const canvasEl = document.getElementById("stage");
+      const wmWhiteEl = document.getElementById("wm-white");
+      const wmDarkEl = document.getElementById("wm-dark");
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true,
+      });
+      renderer.setSize(1080, 1920, false);
+      renderer.setPixelRatio(1);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.14;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      const scene = new THREE.Scene();
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(360, 360),
+        new THREE.MeshStandardMaterial({ color: 0x0e0f12, roughness: 0.78, metalness: 0.1 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(12, -0.02, 0);
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const camera = new THREE.PerspectiveCamera(20, 1080 / 1920, 0.5, 500);
+      scene.environment = createStudioEnvironment(renderer);
+
+      scene.add(new THREE.HemisphereLight(0xf2f4fa, 0x16171c, 0.96));
+
+      const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.42);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 90;
+      const shSize = 14;
+      keyLight.shadow.camera.left = -shSize; keyLight.shadow.camera.right = shSize;
+      keyLight.shadow.camera.top = shSize; keyLight.shadow.camera.bottom = -shSize;
+      keyLight.shadow.bias = -0.0005; keyLight.shadow.normalBias = 0.025;
+      scene.add(keyLight); scene.add(keyLight.target);
+
+      const rimLight = new THREE.DirectionalLight(0xc2dcff, 1.52);
+      rimLight.position.set(-34, 48, -28);
+      scene.add(rimLight);
+
+      const frontFill = new THREE.DirectionalLight(0xffffff, 0.92);
+      frontFill.position.set(16, 22, 46);
+      scene.add(frontFill);
+
+      const wallGlowLight = new THREE.PointLight(0xffe6cc, 11, 30, 1.6);
+      scene.add(wallGlowLight);
+
+      const greenHellLight = new THREE.PointLight(0x6dff9b, 16, 22, 1.7);
+      scene.add(greenHellLight);
+
+      const ttGoldLight = new THREE.PointLight(0xffb84d, 22, 28, 1.6);
+      scene.add(ttGoldLight);
+
+      const pillarGeo = new THREE.BoxGeometry(PILLAR_W, 1, PILLAR_D);
+      pillarGeo.translate(0, 0.5, 0);
+      const topPlaneGeo = new THREE.PlaneGeometry(PILLAR_W - 0.03, PILLAR_D - 0.03);
+
+      const LABEL_QUAT = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(-0.07, Math.PI / 2 - 0.22, 0.04, "YXZ")
+      );
+
+      const pillarObjects = [];
+      let isReady = false;
+
+      function renderAt(t) {
+        if (!isReady) return;
+        const clampedT = Math.max(0, Math.min(DURATION, t));
+        const states = ITEMS.map((item, idx) => getItemState(item, idx, clampedT));
+        const pose = getCameraPose(clampedT, states);
+        const s = pose.s;
+        const pullU = pose.pullU;
+
+        for (let i = 0; i < ITEMS.length; i++) {
+          const item = ITEMS[i];
+          const st = states[i];
+          const obj = pillarObjects[i];
+          const topY = BASE_Y + st.height;
+
+          obj.pillarMesh.scale.y = Math.max(0.2, st.height);
+          obj.topGroup.position.y = topY;
+          obj.kmLabel.update(formatKm(st.km));
+
+          // Subtle deterministic sculptural turntable hover on each 3D track model
+          obj.trackModel.position.y = 0.012 + Math.sin(clampedT * 1.4 + i * 0.9) * 0.035;
+
+          const distFromFocus = Math.abs(s - i);
+          obj.reflector.visible = pullU > 0.45 ? i >= 5 : distFromFocus <= 1.35;
+
+          const labelEnterStart = i === 6 ? 31.80 : item.riseStart + 0.35;
+          const enterAlpha = i === 0 ? 1.0 : smootherstep((clampedT - labelEnterStart) / 0.55);
+          const leaveAlpha = i < 6 ? 1.0 - smootherstep((s - (i + 0.62)) / 0.36) : 1.0;
+          let finalOpacity = enterAlpha * leaveAlpha;
+
+          const fl = item.finaleLabel;
+          if (pullU > 0 && i < 6) {
+            finalOpacity = Math.max(finalOpacity, smootherstep((pullU - fl.revealAt) / 0.24));
+          }
+          obj.kmLabel.setOpacity(finalOpacity);
+
+          const labelScale = lerp(1.0, fl.scale, pullU);
+          obj.kmLabel.group.scale.setScalar(labelScale);
+          obj.kmLabel.group.position.y = lerp(2.38, fl.y, pullU);
+          obj.kmLabel.group.position.x = lerp(-0.48, fl.x, clamp01(pullU * 1.25));
+          obj.kmLabel.group.position.z = lerp(-0.25, fl.z, pullU);
+        }
+
+        greenHellLight.position.set(4 * PILLAR_SPACING + 2.8, states[4].height + 2.6, 3.2);
+        ttGoldLight.position.set(6 * PILLAR_SPACING + 3.2, states[6].height + 3.4, 3.8);
+
+        wmWhiteEl.style.opacity = "0.72";
+        wmDarkEl.style.opacity = "0";
+
+        const heroX = pose.target.x, heroY = pose.target.y;
+        keyLight.position.set(heroX + 16, heroY + 28, 18);
+        keyLight.target.position.set(heroX, heroY, 0);
+        keyLight.target.updateMatrixWorld();
+
+        wallGlowLight.position.set(heroX + 9.0, heroY - 3.5, 10.5);
+        wallGlowLight.intensity = lerp(11.0, 0.0, clamp01(pullU * 1.4));
+
+        camera.position.copy(pose.target).addScaledVector(CAM_DIR, pose.dist);
+        camera.lookAt(pose.target);
+        camera.updateMatrixWorld();
+
+        renderer.render(scene, camera);
+      }
+
+      const initPromise = (async () => {
+        await Promise.all([
+          document.fonts.load('italic 900 180px "KanitDisplay"'),
+          document.fonts.load('900 36px "MontserratHeader"'),
+          document.fonts.ready,
+        ]);
+
+        const [circuitsData, logoImgs] = await Promise.all([
+          fetch("assets/circuits.json").then((r) => r.json()),
+          Promise.all(ITEMS.map((item) => loadImage(item.logoUrl))),
+        ]);
+
+        for (let i = 0; i < ITEMS.length; i++) {
+          const item = ITEMS[i];
+          const px = i * PILLAR_SPACING;
+          const isWhite = item.id === "spa";
+
+          const pillarMat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(item.pillarColor),
+            metalness: item.metalness,
+            roughness: item.roughness,
+            clearcoat: item.clearcoat,
+            clearcoatRoughness: 0.05,
+            envMapIntensity: isWhite ? 0.55 : 1.35,
+          });
+          const pillarMesh = new THREE.Mesh(pillarGeo, pillarMat);
+          pillarMesh.position.set(px, BASE_Y, 0);
+          pillarMesh.receiveShadow = true;
+          scene.add(pillarMesh);
+
+          const topGroup = new THREE.Group();
+          topGroup.position.set(px, item.startHeight, 0);
+          scene.add(topGroup);
+
+          const reflector = new Reflector(topPlaneGeo, {
+            clipBias: 0.002, textureWidth: 1024, textureHeight: 1024, color: new THREE.Color(item.reflectTint),
+          });
+          reflector.rotation.x = -Math.PI / 2;
+          reflector.position.y = 0.004;
+          topGroup.add(reflector);
+
+          const topCoatMat = new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color(item.pillarColor),
+            transparent: true, opacity: isWhite ? 0.68 : 0.52,
+            metalness: isWhite ? 0.04 : 0.28, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03, depthWrite: false,
+          });
+          const topCoat = new THREE.Mesh(topPlaneGeo, topCoatMat);
+          topCoat.rotation.x = -Math.PI / 2;
+          topCoat.position.y = 0.008;
+          topCoat.receiveShadow = true;
+          topGroup.add(topCoat);
+
+          const shadowCatcher = new THREE.Mesh(
+            topPlaneGeo,
+            new THREE.ShadowMaterial({ opacity: isWhite ? 0.34 : 0.55 })
+          );
+          shadowCatcher.rotation.x = -Math.PI / 2;
+          shadowCatcher.position.y = 0.011;
+          shadowCatcher.receiveShadow = true;
+          topGroup.add(shadowCatcher);
+
+          // Oversized high-contrast circuit badge on front +Z face
+          const logoMesh = createOfficialLogoMesh(logoImgs[i], item);
+          topGroup.add(logoMesh);
+
+          // Real 3D Extruded Circuit Track-Layout Sculpture!
+          const trackModel = create3DCircuitSculpture(circuitsData[item.id], item);
+          trackModel.position.y = 0.012;
+          topGroup.add(trackModel);
+
+          const kmLabel = createExtrudedKmLabel(item.extrudeColor);
+          kmLabel.group.quaternion.copy(LABEL_QUAT);
+          kmLabel.group.position.set(-0.48, 2.38, -0.25);
+          topGroup.add(kmLabel.group);
+
+          pillarObjects.push({ pillarMesh, topGroup, reflector, kmLabel, trackModel });
+        }
+
+        await renderer.compileAsync(scene, camera);
+        isReady = true;
+
+        window.addEventListener("hf-seek", (e) => { renderAt(e.detail.time); });
+
+        const tl = gsap.timeline({ paused: true });
+        tl.to("#vignette", { opacity: 1, duration: DURATION }, 0);
+
+        renderAt(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+
+      window.__hf.buildReady.scene = initPromise;
+    </script>
+  </body>
+</html>

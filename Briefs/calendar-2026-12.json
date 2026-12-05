@@ -5,7 +5,7 @@
   "dailyEditTriggerTime": "19:30 / 21:30",
   "status": "approved",
   "createdAt": "2026-11-29T19:29:00+07:00",
-  "updatedAt": "2026-12-05T19:58:00+07:00",
+  "updatedAt": "2026-12-05T21:05:00+07:00",
   "items": [
     {
       "day": 1,
@@ -158,16 +158,38 @@
       "day": 8,
       "publishDate": "2026-12-08",
       "publishAt": "2026-12-08T18:30:00+07:00",
+      "slug": "f1-2021-verstappen-champions-zoom",
+      "folderName": "2026-12-08_f1-2021-verstappen-champions-zoom",
+      "style": "storytelling_tribute",
+      "format": "champions_zoom_highlight",
+      "series": "F1",
+      "title": "ทำเนียบแชมป์โลก F1 2021 รอบสุดท้ายตัดสินแชมป์ Max Verstappen",
+      "hook": "ซูมจากทำเนียบแชมป์โลก F1 สู่รอบที่ 58/58 ที่เดือดที่สุดในประวัติศาสตร์ Abu Dhabi 2021",
+      "threeActSummary": {
+        "act1": "0-5.2s ซูมกรอบสีขาวจากโปสเตอร์ทำเนียบแชมป์โลก F1 4K ล็อกเป้าปี 2021 Max Verstappen ก่อนตัดเข้ารอบสุดท้าย Abu Dhabi GP",
+        "act2": "Safety Car เข้าพิต รอบ 58/58 Max Verstappen ยาง Soft สดเสียบในโค้ง 5 แซง Lewis Hamilton และป้องกันสุดชีวิตตลอดทางตรง",
+        "act3": "เข้าเส้นชัยคว้าแชมป์โลกสมัยแรกพร้อมเสียงวิทยุจริงสุดขนลุก \"Max Verstappen, you are the World Champion!\" จบสะอาดไร้ end-bait"
+      },
+      "status": "in_production",
+      "currentVersion": null,
+      "youtubeVideoId": null,
+      "tiktokPublishId": null,
+      "notes": "World Champions Zoom-In #1 (Sequence 01_8.mp4 style) — currently in production by Agent 3 (Editor)."
+    },
+    {
+      "day": 9,
+      "publishDate": "2026-12-09",
+      "publishAt": "2026-12-09T18:30:00+07:00",
       "slug": "top-5-coldest-f1-team-radios-ranking",
-      "folderName": "2026-12-08_top-5-coldest-f1-team-radios-ranking",
+      "folderName": "2026-12-09_top-5-coldest-f1-team-radios-ranking",
       "style": "motorsport_ranking_facts",
       "series": "F1",
       "title": "จัดอันดับ 5 วิทยุนักขับ F1 สุดเย็นชา ฟังแล้วขนลุกทุกคำ",
       "hook": "5 ประโยควิทยุ F1 ที่เย็นชาจนคู่แข่งทั้งสนามหน้าชา อันดับ 1 คือระดับ 200 IQ",
       "threeActSummary": {
-        "act1": "เปิดเคานต์ดาวน์ไวแบบ Fast Ranking 5->1 ด้วยเสียงวิทยุจริง 1:1 ของ #5 Oscar Piastri นิ่งสนิทหลังชนะเรซ และ #4 Fernando Alonso สอนมวยคู่แข่ง",
-        "act2": "ไต่อันดับ #3 Max Verstappen \"Simply lovely\" หลังทิ้งห่างทั้งกริด และ #2 Charles Leclerc ระเบิดอารมณ์โพลสุดคลั่ง",
-        "act3": "ปิดอันดับ #1 Carlos Sainz \"Yeah, it is on purpose.\" สิงคโปร์ 2023 ตัดจังหวะคมกริบจบสะอาดไร้ข้อความเรียกคอมเมนต์"
+        "act1": "เปิดเคานต์ดาวน์ไวแบบ Fast Ranking 5->1 เสียงวิทยุจริง 1:1 ของ #5 Oscar Piastri นิ่งสนิทหลังชนะเรซ และ #4 Fernando Alonso",
+        "act2": "ไต่อันดับ #3 Max Verstappen \"Simply lovely\" และ #2 Lewis Hamilton โหมดโฟกัสเต็มร้อย",
+        "act3": "ปิดอันดับ #1 Carlos Sainz \"Yeah, it is on purpose.\" สิงคโปร์ 2023 ตัดจังหวะคมกริบจบสะอาด"
       },
       "status": "scripted",
       "currentVersion": null,
@@ -176,18 +198,18 @@
       "notes": "Fast Ranking 5->1 (ref: ranking-perfect-cut-screams-in-motorsports, 1:1 synced real audio)"
     },
     {
-      "day": 9,
-      "publishDate": "2026-12-09",
-      "publishAt": "2026-12-09T18:30:00+07:00",
+      "day": 10,
+      "publishDate": "2026-12-10",
+      "publishAt": "2026-12-10T18:30:00+07:00",
       "slug": "pedro-acosta-19yo-fearless-marquez-overtake",
-      "folderName": "2026-12-09_pedro-acosta-19yo-fearless-marquez-overtake",
+      "folderName": "2026-12-10_pedro-acosta-19yo-fearless-marquez-overtake",
       "style": "storytelling_tribute",
       "series": "MotoGP",
       "title": "เด็กนรก 19 ปี แซง Marc Marquez ตั้งแต่นัดแรก ออร่า Pedro Acosta",
       "hook": "ลง MotoGP สนามแรกไม่สนชื่อชั้นแชมป์โลก 8 สมัย เสียบแซง Marc Marquez ต่อหน้าทั้งโลกในวัยแค่ 19 ปี",
       "threeActSummary": {
         "act1": "เปิดโทนดาร์ก F1HYPE Aura ช็อต Pedro Acosta วัย 19 ปีจ้องไฟแดง Qatar 2024 ก่อนเข้าจังหวะ Bass Drop",
-        "act2": "สปีดแรมป์และ zoom-punch รอบ 11 ที่ Acosta บิด GASGAS ไล่บี้เสียบแซงไอดอล Marc Marquez แบบไม่เกรงใจ ตามด้วยโพเดียมโปรตุเกส",
+        "act2": "สปีดแรมป์และ zoom-punch รอบ 11 ที่ Acosta บิด GASGAS ไล่บี้เสียบแซงไอดอล Marc Marquez ตามด้วยโพเดียมโปรตุเกส",
         "act3": "ปิดด้วยช็อตยกหน้าฉลองและสายตาไร้ความกลัวสไตล์ Shark of Mazarron จบสะอาดบนภาพออร่าล้วน"
       },
       "status": "scripted",
@@ -197,11 +219,11 @@
       "notes": "F1HYPE Aura Edit (4K source-first, References/Song/ track)"
     },
     {
-      "day": 10,
-      "publishDate": "2026-12-10",
-      "publishAt": "2026-12-10T18:30:00+07:00",
+      "day": 11,
+      "publishDate": "2026-12-11",
+      "publishAt": "2026-12-11T18:30:00+07:00",
       "slug": "top-5-millimeter-wall-kisses-ranking",
-      "folderName": "2026-12-10_top-5-millimeter-wall-kisses-ranking",
+      "folderName": "2026-12-11_top-5-millimeter-wall-kisses-ranking",
       "style": "motorsport_ranking_facts",
       "series": "Multi",
       "title": "จัดอันดับ 5 ช็อตเฉียดกำแพงระดับมิลลิเมตร พลาดนิดเดียวคือพัง",
@@ -216,27 +238,6 @@
       "youtubeVideoId": null,
       "tiktokPublishId": null,
       "notes": "Fast Ranking 5->1 (ref: ranking-perfect-cut-screams-in-motorsports, 1:1 synced real audio)"
-    },
-    {
-      "day": 11,
-      "publishDate": "2026-12-11",
-      "publishAt": "2026-12-11T18:30:00+07:00",
-      "slug": "grosjean-bahrain-2020-fireball-walkout",
-      "folderName": "2026-12-11_grosjean-bahrain-2020-fireball-walkout",
-      "style": "survival_micro_doc",
-      "series": "F1",
-      "title": "ชน 67G ไฟท่วม 27 วิ แต่เดินออกจากกองไฟเอง Grosjean Bahrain",
-      "hook": "พุ่งอัดแบริเออร์เหล็ก 192 กม./ชม. รถขาดครึ่งเกิดลูกไฟสูง 30 เมตร แต่เขากระโดดข้ามเปลวเพลิงออกมาเอง",
-      "threeActSummary": {
-        "act1": "เปิดทันทีด้วยช็อตลูกไฟ Bahrain 2020 เสียงจริง 1:1 พร้อมตัวเลข 67G IMPACT และเวลา 27 วินาทีในกองไฟ",
-        "act2": "เจาะเกราะนิรภัย Halo ไทเทเนียมแหวกเหล็กกั้น + ชุดกันไฟ FIA 800 องศา + โมโนค็อกคาร์บอน",
-        "act3": "ปิดด้วยช็อต Grosjean ปีนข้ามรั้วไฟรอดปาฏิหาริย์และเดินขึ้นรถพยาบาลเองอย่างปลอดภัย"
-      },
-      "status": "scripted",
-      "currentVersion": null,
-      "youtubeVideoId": null,
-      "tiktokPublishId": null,
-      "notes": "Adrenaline Survival (ref: how-did-he-even-survive)"
     },
     {
       "day": 12,
@@ -263,22 +264,23 @@
       "day": 13,
       "publishDate": "2026-12-13",
       "publishAt": "2026-12-13T18:30:00+07:00",
-      "slug": "verstappen-imola-2025-outside-aura",
-      "folderName": "2026-12-13_verstappen-imola-2025-outside-aura",
+      "slug": "motogp-2024-jorge-martin-champions-zoom",
+      "folderName": "2026-12-13_motogp-2024-jorge-martin-champions-zoom",
       "style": "storytelling_tribute",
-      "series": "F1",
-      "title": "เบรกลึกแซงไลน์นอกโค้ง 1 ไร้ความปรานี Max Verstappen Imola 2025",
-      "hook": "ออกตัวเป็นรองแต่ไม่ยอมยกคันเร่ง Max ฉีกไลน์นอกเบรกลึกโค้ง Tamburello แซง Piastri คว้ารางวัลแห่งปี",
+      "format": "champions_zoom_highlight",
+      "series": "MotoGP",
+      "title": "ทำเนียบแชมป์โลก MotoGP 2024 ทีมรองโค่นโรงงาน Jorge Martin",
+      "hook": "ซูมทำเนียบแชมป์โลก MotoGP สู่ปี 2024 ที่นักบิดทีมอิสระสร้างประวัติศาสตร์โค่นทีมโรงงาน",
       "threeActSummary": {
-        "act1": "เปิดโทนดาร์ก F1HYPE Aura จังหวะไฟแดงดับ Imola 2025 Max ออกตัวช้ากว่า Piastri ก่อนจังหวะ Bass Drop",
-        "act2": "Zoom-punch + speed ramp ออนบอร์ดและมุมเฮลิคอปเตอร์ตอน Max ฉีกไลน์นอกเบรกลึกอ้อม McLaren กลางโค้ง Tamburello",
-        "act3": "ปิดสะอาดบนช็อต Red Bull หนีนำม้วนเดียวจบและออร่าแชมป์โลก 4 สมัยเจ้าของ Overtake of the Year 2025"
+        "act1": "0-5s ซูมกรอบจากโปสเตอร์ทำเนียบแชมป์โลก MotoGP 4K ล็อกเป้าปี 2024 Jorge Martin (#89 Pramac Ducati)",
+        "act2": "ไฮไลต์สนามตัดสิน Barcelona 2024 ดวลเดือดเฉือน Pecco Bagnaia 508 ต่อ 498 แต้มตลอดรอบสุดท้าย",
+        "act3": "ช็อตเข้าเส้นชัยและรีแอ็กชันจริงสุดคลั่งของ Jorge Martin ฉลองแชมป์โลกทีมอิสระคนแรกยุค MotoGP"
       },
-      "status": "scripted",
+      "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
-      "notes": "F1HYPE Aura Edit (4K source-first, Max Verstappen Song / Phonk from References/Song/)"
+      "notes": "World Champions Zoom-In #2 (MotoGP 2024 — ask owner for series/year preference before cutting)"
     },
     {
       "day": 14,
@@ -305,22 +307,23 @@
       "day": 15,
       "publishDate": "2026-12-15",
       "publishAt": "2026-12-15T18:30:00+07:00",
-      "slug": "ferrari-296-gt3-green-hell-record-domination",
-      "folderName": "2026-12-15_ferrari-296-gt3-green-hell-record-domination",
+      "slug": "nurburgring-24h-2023-ferrari-champions-zoom",
+      "folderName": "2026-12-15_nurburgring-24h-2023-ferrari-champions-zoom",
       "style": "storytelling_tribute",
+      "format": "champions_zoom_highlight",
       "series": "GT3",
-      "title": "ม้าลำพองบุกตบถิ่นเยอรมัน Ferrari 296 GT3 ทุบสถิติ 162 รอบ",
-      "hook": "21 ปีที่ค่ายเยอรมันผูกขาดนรกสีเขียว จน Ferrari 296 GT3 เบอร์ 30 บุกมาทุบสถิติตลอดกาลคาบ้าน",
+      "title": "ทำเนียบแชมป์ 24h Nurburgring 2023 Ferrari 296 GT3 ทุบสถิติโลก",
+      "hook": "ซูมทำเนียบแชมป์ 24h Nurburgring สู่ปี 2023 ที่ม้าลำพอง #30 บุกตบเจ้าถิ่นเยอรมันคาบ้าน",
       "threeActSummary": {
-        "act1": "เปิด F1HYPE Aura ช็อต Ferrari 296 GT3 แดงเพลิงคำรามกลางป่ามืด Nordschleife ท่ามกลางทัพเยอรมัน",
-        "act2": "Bass Drop สปีดแรมป์ไฟท่อแลบกลางคืน แซงทะลุรถ 130+ คันตลอด 24 ชม. ของทีม Frikadelli Racing",
-        "act3": "เข้าเส้นชัยคว้าแชมป์โอเวอร์ออลแรกให้ Ferrari พร้อมสถิติโลก 162 รอบ (4,085 กม.) จบสะอาดสุดอลังการ"
+        "act1": "0-5s ซูมกรอบจากโปสเตอร์ทำเนียบแชมป์ 24h Nurburgring 4K ล็อกเป้าปี 2023 Frikadelli Racing Ferrari 296 GT3 #30",
+        "act2": "ไฮไลต์ซัด 24 ชม. กลางนรกสีเขียว ไฟท่อแลบกลางคืน แซงทะลุรถ 130+ คันทำลายสถิติระยะทางโลก 162 รอบ (4,085 กม.)",
+        "act3": "ช็อตเข้าเส้นชัยและรีแอ็กชันจริงสุดเดือดของทีม Frikadelli คว้าแชมป์โอเวอร์ออลแรกให้ Ferrari ตลอดกาล"
       },
       "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
-      "notes": ""
+      "notes": "World Champions Zoom-In #3 (24h Nurburgring 2023 — ask owner for series/year preference before cutting)"
     },
     {
       "day": 16,
@@ -473,22 +476,23 @@
       "day": 23,
       "publishDate": "2026-12-23",
       "publishAt": "2026-12-23T18:30:00+07:00",
-      "slug": "leclerc-monaco-2024-wall-kissing-pole",
-      "folderName": "2026-12-23_leclerc-monaco-2024-wall-kissing-pole",
+      "slug": "f1-2024-verstappen-las-vegas-champions-zoom",
+      "folderName": "2026-12-23_f1-2024-verstappen-las-vegas-champions-zoom",
       "style": "storytelling_tribute",
+      "format": "champions_zoom_highlight",
       "series": "F1",
-      "title": "เฉียดกำแพงระดับมิลลิเมตร รอบควอลิฟายโคตรเฟี้ยว Leclerc Monaco",
-      "hook": "พลาดมิลลิเมตรเดียวคือรถพัง แต่ Charles Leclerc สะบัด Ferrari SF-24 เฉียดแบริเออร์คว้าโพล 1:10.270",
+      "title": "ทำเนียบแชมป์โลก F1 2024 ครองบัลลังก์ 4 สมัยติด Max Verstappen",
+      "hook": "ซูมทำเนียบแชมป์โลก F1 สู่ปี 2024 กลางแสงไฟ Las Vegas ที่ Max Verstappen ผงาดแชมป์โลก 4 สมัยติด",
       "threeActSummary": {
-        "act1": "เปิด F1HYPE Aura ออนบอร์ดพุ่งขึ้นเนิน Casino Square สนาม Monaco 2024 ประกอบเพลง Charles Leclerc จาก References/Song",
-        "act2": "Bass Drop ตัดจังหวะแก้มยางเฉียดกำแพง Swimming Pool ระดับกระดาษกั้นขณะคู่แข่งพลาดแตะกำแพง",
-        "act3": "ปิดสะอาดบนเวลาโพล 1:10.270 และออร่าเจ้าชายแห่งสตรีทเซอร์กิตยืนบนรถกลางอ่าวโมนาโก"
+        "act1": "0-5s ซูมกรอบจากโปสเตอร์ทำเนียบแชมป์โลก F1 4K ล็อกเป้าปี 2024 Max Verstappen ตัดเข้าไฟนีออน Las Vegas GP",
+        "act2": "ไฮไลต์ซัดกลางเมืองหลวงแห่งแสงสี ปิดจ๊อบแต้มขาดเหนือ Lando Norris หลังผ่านฤดูกาลที่รถไม่ได้เร็วสุดตลอดปี",
+        "act3": "ช็อตเข้าเส้นชัยและรีแอ็กชันวิทยุจริงสุดเดือด \"Four times! Simply lovely!\" ฉลองแชมป์โลกสมัยที่ 4 ติดต่อกัน"
       },
       "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
-      "notes": ""
+      "notes": "World Champions Zoom-In #4 (F1 2024 Las Vegas — ask owner for series/year preference before cutting)"
     },
     {
       "day": 24,
@@ -515,16 +519,16 @@
       "day": 25,
       "publishDate": "2026-12-25",
       "publishAt": "2026-12-25T18:30:00+07:00",
-      "slug": "ott-tanak-monte-carlo-2020-180kmh-cliff",
-      "folderName": "2026-12-25_ott-tanak-monte-carlo-2020-180kmh-cliff",
+      "slug": "grosjean-bahrain-2020-fireball-walkout",
+      "folderName": "2026-12-25_grosjean-bahrain-2020-fireball-walkout",
       "style": "survival_micro_doc",
-      "series": "WRC",
-      "title": "พุ่งตกเหว 180 กม./ชม. ตีลังกาทะลุป่า แต่เดินออกมาเฉย WRC",
-      "hook": "รถแรลลี่หลุดโค้งเหินหน้าผาตีลังกาทะลุต้นไม้ที่ 180 กม./ชม. แต่ทั้งคู่เปิดประตูเดินออกมาไร้รอยขีดข่วน",
+      "series": "F1",
+      "title": "ชน 67G ไฟท่วม 27 วิ แต่เดินออกจากกองไฟเอง Grosjean Bahrain",
+      "hook": "พุ่งอัดแบริเออร์เหล็ก 192 กม./ชม. รถขาดครึ่งเกิดลูกไฟสูง 30 เมตร แต่เขากระโดดข้ามเปลวเพลิงออกมาเอง",
       "threeActSummary": {
-        "act1": "เปิดทันทีด้วยช็อตออนบอร์ด Stage 4 Monte Carlo 2020 รถ Hyundai WRC กระแทกเนิน 180 กม./ชม. ลอยพ้นขอบถนน",
-        "act2": "จังหวะตีลังกากลางอากาศตกหุบเขา สลับตัวเลขโครงโรลเคจเหล็กกล้า FIA และเบาะคาร์บอนโอบศีรษะ",
-        "act3": "ซากรถไม่เหลือชิ้นดีแต่ Tanak และ Jarveoja ลุกขึ้นยืนชูมือปลอดภัย ตอกย้ำความแกร่งระดับรถถังของ WRC"
+        "act1": "เปิดทันทีด้วยช็อตลูกไฟ Bahrain 2020 เสียงจริง 1:1 พร้อมตัวเลข 67G IMPACT และเวลา 27 วินาทีในกองไฟ",
+        "act2": "เจาะเกราะนิรภัย Halo ไทเทเนียมแหวกเหล็กกั้น + ชุดกันไฟ FIA 800 องศา + โมโนค็อกคาร์บอน",
+        "act3": "ปิดด้วยช็อต Grosjean ปีนข้ามรั้วไฟรอดปาฏิหาริย์และเดินขึ้นรถพยาบาลเองอย่างปลอดภัย"
       },
       "status": "calendar_approved",
       "currentVersion": null,
@@ -620,22 +624,23 @@
       "day": 30,
       "publishDate": "2026-12-30",
       "publishAt": "2026-12-30T18:30:00+07:00",
-      "slug": "alonso-brazil-2023-0053s-assassin-aura",
-      "folderName": "2026-12-30_alonso-brazil-2023-0053s-assassin-aura",
+      "slug": "motogp-2023-bagnaia-valencia-champions-zoom",
+      "folderName": "2026-12-30_motogp-2023-bagnaia-valencia-champions-zoom",
       "style": "storytelling_tribute",
-      "series": "F1",
-      "title": "เฉือน Red Bull แค่ 0.053 วิ รอบสุดท้าย ออร่ามือสังหาร Alonso",
-      "hook": "โดน Red Bull แซงไปแล้วในรอบรองสุดท้าย แต่ชายวัย 42 ปีสวนคืนรอบสุดท้ายเฉือนโพเดียมแค่ปลายจมูกรถ",
+      "format": "champions_zoom_highlight",
+      "series": "MotoGP",
+      "title": "ทำเนียบแชมป์โลก MotoGP 2023 ป้องกันแชมป์สุดเดือด Pecco Bagnaia",
+      "hook": "ซูมทำเนียบแชมป์โลก MotoGP สู่สนามปิดท้าย Valencia 2023 ที่ Pecco Bagnaia ปิดเกมคว้าแชมป์โลก 2 สมัยติด",
       "threeActSummary": {
-        "act1": "เปิด F1HYPE Aura ช็อต Perez แซง Alonso ขึ้น P3 รอบรองสุดท้ายที่ Interlagos 2023 ก่อนจังหวะ Bass Drop",
-        "act2": "สปีดแรมป์รอบสุดท้ายที่ Alonso ดักไลน์โค้ง 1 ไล่ดูดลมและสวนคืนโค้ง 4 ซัดคู่ขนานไต่เนินขึ้นเส้นชัย",
-        "act3": "ปิดสะอาดบน Photo Finish เฉือนแค่ 0.053 วินาทีและออร่าจอมเก๋าที่สอนมวยรุ่นน้อง"
+        "act1": "0-5s ซูมกรอบจากโปสเตอร์ทำเนียบแชมป์โลก MotoGP 4K ล็อกเป้าปี 2023 Francesco \"Pecco\" Bagnaia (#1 Ducati)",
+        "act2": "ไฮไลต์สนามตัดสิน Valencia 2023 หลังคู่แข่ง Jorge Martin พลาดล้ม ปิดเกมด้วยชัยชนะในเรซสุดท้ายแบบไร้ข้อกังขา",
+        "act3": "ช็อตเข้าเส้นชัยและรีแอ็กชันจริงสุดยิ่งใหญ่ของ Pecco Bagnaia ป้องกันแชมป์โลกหมายเลข 1 สำเร็จในยุค MotoGP"
       },
       "status": "calendar_approved",
       "currentVersion": null,
       "youtubeVideoId": null,
       "tiktokPublishId": null,
-      "notes": ""
+      "notes": "World Champions Zoom-In #5 (MotoGP 2023 Valencia — ask owner for series/year preference before cutting)"
     },
     {
       "day": 31,

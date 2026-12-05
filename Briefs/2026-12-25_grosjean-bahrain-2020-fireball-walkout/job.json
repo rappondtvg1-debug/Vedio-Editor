@@ -1,16 +1,16 @@
 {
   "calendarId": "2026-12",
-  "day": 11,
-  "publishDate": "2026-12-11",
-  "publishAt": "2026-12-11T18:30:00+07:00",
+  "day": 25,
+  "publishDate": "2026-12-25",
+  "publishAt": "2026-12-25T18:30:00+07:00",
   "slug": "grosjean-bahrain-2020-fireball-walkout",
-  "folderName": "2026-12-11_grosjean-bahrain-2020-fireball-walkout",
+  "folderName": "2026-12-25_grosjean-bahrain-2020-fireball-walkout",
   "style": "survival_micro_doc",
   "title": "ชน 67G ไฟท่วม 27 วิ แต่เดินออกจากกองไฟเอง Grosjean Bahrain",
-  "status": "scripted",
+  "status": "calendar_approved",
   "currentVersion": null,
   "youtubeVideoId": null,
   "tiktokPublishId": null,
-  "notes": "Adrenaline Survival (ref: how-did-he-even-survive)",
-  "updatedAt": "2026-12-05T19:58:00+07:00"
+  "notes": "",
+  "updatedAt": "2026-12-05T21:05:00+07:00"
 }
