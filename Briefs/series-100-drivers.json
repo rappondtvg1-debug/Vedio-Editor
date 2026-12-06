@@ -18,7 +18,7 @@
   "totalSeriesTarget": 100,
   "plannedDays": 100,
   "createdAt": "2026-12-05T20:05:00+07:00",
-  "updatedAt": "2026-12-05T20:45:36+07:00",
+  "updatedAt": "2026-12-06T13:30:45+07:00",
   "items": [
     {
       "track": "100drivers",
@@ -76,10 +76,10 @@
       "overallRating": 9.7,
       "rank": "S+",
       "status": "published",
-      "currentVersion": "v1",
-      "youtubeVideoId": "y-yqiJd4EQ4",
-      "tiktokPublishId": "v_inbox_file~v2.7715815253846476807",
-      "notes": "Tentative planned driver — ask owner for viewer comment request before cutting.",
+      "currentVersion": "v2",
+      "youtubeVideoId": "hiGJ8jb3cJk",
+      "tiktokPublishId": "v_inbox_file~v2.7716073783324542994",
+      "notes": "Swapped music to waitress - never ever getting rid of me (slowed + reverb) starting strictly at 01:45 (105.0s), -13.4 LUFS, -1.8 dBTP",
       "exportSubdir": "100-days-100-drivers"
     },
     {
@@ -94,7 +94,7 @@
       "series": "F1",
       "driverName": "Lewis Hamilton",
       "team": "Ferrari / Mercedes",
-      "title": "100 Days 100 Drivers Day 3 Lewis Hamilton ตำนานแชมป์โลก 7 สมัย",
+      "title": "Lewis Hamilton!! Day 3",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -125,7 +125,7 @@
       "series": "MotoGP",
       "driverName": "Valentino Rossi",
       "team": "Yamaha / Honda",
-      "title": "100 Days 100 Drivers Day 4 Valentino Rossi เดอะด็อกเตอร์ 9 สมัย",
+      "title": "Valentino Rossi!! Day 4",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -156,7 +156,7 @@
       "series": "F1",
       "driverName": "Charles Leclerc",
       "team": "Scuderia Ferrari",
-      "title": "100 Days 100 Drivers Day 5 Charles Leclerc เจ้าชายแห่ง Monaco",
+      "title": "Charles Leclerc!! Day 5",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -187,7 +187,7 @@
       "series": "F1",
       "driverName": "Ayrton Senna",
       "team": "McLaren (Legend)",
-      "title": "100 Days 100 Drivers Day 6 Ayrton Senna เทพเจ้าสายฝนตลอดกาล",
+      "title": "Ayrton Senna!! Day 6",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -218,7 +218,7 @@
       "series": "WRC",
       "driverName": "Kalle Rovanpera",
       "team": "Toyota Gazoo Racing",
-      "title": "100 Days 100 Drivers Day 7 Kalle Rovanpera แชมป์ WRC อายุน้อยสุด",
+      "title": "Kalle Rovanpera!! Day 7",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -249,7 +249,7 @@
       "series": "F1",
       "driverName": "Fernando Alonso",
       "team": "Aston Martin / Renault",
-      "title": "100 Days 100 Drivers Day 8 Fernando Alonso มือสังหารสมองเพชร F1",
+      "title": "Fernando Alonso!! Day 8",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 10,
@@ -280,7 +280,7 @@
       "series": "F1",
       "driverName": "Michael Schumacher",
       "team": "Ferrari (Legend)",
-      "title": "100 Days 100 Drivers Day 9 Michael Schumacher จักรพรรดิสีแดง 7 สมัย",
+      "title": "Michael Schumacher!! Day 9",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -311,7 +311,7 @@
       "series": "GT3",
       "driverName": "Kevin Estre",
       "team": "Porsche Manthey Grello",
-      "title": "100 Days 100 Drivers Day 10 Kevin Estre ปีศาจ Grello นรกสีเขียว",
+      "title": "Kevin Estre!! Day 10",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -342,7 +342,7 @@
       "series": "MotoGP",
       "driverName": "Francesco Bagnaia",
       "team": "Ducati Lenovo Team",
-      "title": "100 Days 100 Drivers Day 11 Pecco Bagnaia แชมป์โลก MotoGP 2 สมัย",
+      "title": "Francesco Bagnaia!! Day 11",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -373,7 +373,7 @@
       "series": "WRC",
       "driverName": "Sebastien Loeb",
       "team": "Citroen (Legend)",
-      "title": "100 Days 100 Drivers Day 12 Sebastien Loeb แชมป์โลก WRC 9 สมัยติด",
+      "title": "Sebastien Loeb!! Day 12",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -404,7 +404,7 @@
       "series": "F1",
       "driverName": "Lando Norris",
       "team": "McLaren F1 Team",
-      "title": "100 Days 100 Drivers Day 13 Lando Norris ความเร็วสีส้ม McLaren",
+      "title": "Lando Norris!! Day 13",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -435,7 +435,7 @@
       "series": "F1",
       "driverName": "Oscar Piastri",
       "team": "McLaren F1 Team",
-      "title": "100 Days 100 Drivers Day 14 Oscar Piastri นักฆ่าเลือดเย็น F1",
+      "title": "Oscar Piastri!! Day 14",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -466,7 +466,7 @@
       "series": "MotoGP",
       "driverName": "Pedro Acosta",
       "team": "Red Bull KTM / GASGAS",
-      "title": "100 Days 100 Drivers Day 15 Pedro Acosta เด็กนรกคลื่นลูกใหม่",
+      "title": "Pedro Acosta!! Day 15",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -497,7 +497,7 @@
       "series": "WRC",
       "driverName": "Colin McRae",
       "team": "Subaru (Legend)",
-      "title": "100 Days 100 Drivers Day 16 Colin McRae ตำนาน If in doubt flat out",
+      "title": "Colin McRae!! Day 16",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -528,7 +528,7 @@
       "series": "F1",
       "driverName": "Niki Lauda",
       "team": "Ferrari / McLaren",
-      "title": "100 Days 100 Drivers Day 17 Niki Lauda ตำนานใจเหล็กแชมป์ 3 สมัย",
+      "title": "Niki Lauda!! Day 17",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -559,7 +559,7 @@
       "series": "F1",
       "driverName": "Carlos Sainz",
       "team": "Williams / Ferrari",
-      "title": "100 Days 100 Drivers Day 18 Carlos Sainz ฉายา Smooth Operator",
+      "title": "Carlos Sainz!! Day 18",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -590,7 +590,7 @@
       "series": "MotoGP",
       "driverName": "Fabio Quartararo",
       "team": "Monster Energy Yamaha",
-      "title": "100 Days 100 Drivers Day 19 Fabio Quartararo เอลดิอาโบล MotoGP",
+      "title": "Fabio Quartararo!! Day 19",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -621,7 +621,7 @@
       "series": "MotoGP",
       "driverName": "Jorge Martin",
       "team": "Aprilia / Pramac",
-      "title": "100 Days 100 Drivers Day 20 Jorge Martin แชมป์ทีมอิสระ MotoGP",
+      "title": "Jorge Martin!! Day 20",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 10,
@@ -652,7 +652,7 @@
       "series": "WRC",
       "driverName": "Ken Block",
       "team": "Hoonigan (Icon)",
-      "title": "100 Days 100 Drivers Day 21 Ken Block ตำนาน Gymkhana ตลอดกาล",
+      "title": "Ken Block!! Day 21",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -683,7 +683,7 @@
       "series": "F1",
       "driverName": "Sebastian Vettel",
       "team": "Red Bull / Ferrari",
-      "title": "100 Days 100 Drivers Day 22 Sebastian Vettel แชมป์โลก 4 สมัยติด",
+      "title": "Sebastian Vettel!! Day 22",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -714,7 +714,7 @@
       "series": "MotoGP",
       "driverName": "Casey Stoner",
       "team": "Ducati / Honda",
-      "title": "100 Days 100 Drivers Day 23 Casey Stoner อัจฉริยะดริฟต์สองล้อ",
+      "title": "Casey Stoner!! Day 23",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -745,7 +745,7 @@
       "series": "WEC",
       "driverName": "Tom Kristensen",
       "team": "Audi Sport (Legend)",
-      "title": "100 Days 100 Drivers Day 24 Tom Kristensen Mr Le Mans 9 สมัย",
+      "title": "Tom Kristensen!! Day 24",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -776,7 +776,7 @@
       "series": "F1",
       "driverName": "George Russell",
       "team": "Mercedes-AMG Petronas",
-      "title": "100 Days 100 Drivers Day 25 George Russell มิสเตอร์แซตเทอร์เดย์",
+      "title": "George Russell!! Day 25",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -807,7 +807,7 @@
       "series": "WRC",
       "driverName": "Sebastien Ogier",
       "team": "Toyota / VW",
-      "title": "100 Days 100 Drivers Day 26 Sebastien Ogier แชมป์โลก WRC 8 สมัย",
+      "title": "Sebastien Ogier!! Day 26",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -838,7 +838,7 @@
       "series": "F1",
       "driverName": "Kimi Raikkonen",
       "team": "Ferrari / McLaren",
-      "title": "100 Days 100 Drivers Day 27 Kimi Raikkonen เดอะไอซ์แมนแห่ง F1",
+      "title": "Kimi Raikkonen!! Day 27",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -869,7 +869,7 @@
       "series": "MotoGP",
       "driverName": "Jorge Lorenzo",
       "team": "Yamaha / Ducati",
-      "title": "100 Days 100 Drivers Day 28 Jorge Lorenzo ค้อนปอนด์แชมป์ 5 สมัย",
+      "title": "Jorge Lorenzo!! Day 28",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 10,
@@ -900,7 +900,7 @@
       "series": "WEC",
       "driverName": "Laurens Vanthoor",
       "team": "Porsche Penske GT3/WEC",
-      "title": "100 Days 100 Drivers Day 29 Laurens Vanthoor จ้าว GT3 และ WEC",
+      "title": "Laurens Vanthoor!! Day 29",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -931,7 +931,7 @@
       "series": "F1",
       "driverName": "Daniel Ricciardo",
       "team": "Red Bull / McLaren",
-      "title": "100 Days 100 Drivers Day 30 Daniel Ricciardo จ้าวเบรกลึก F1",
+      "title": "Daniel Ricciardo!! Day 30",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -963,7 +963,7 @@
       "series": "F1",
       "driverName": "Alex Albon",
       "team": "Williams Racing (Thai)",
-      "title": "100 Days 100 Drivers Day 31 Alex Albon นักขับไทยความภูมิใจ F1",
+      "title": "Alex Albon!! Day 31",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -994,7 +994,7 @@
       "series": "F1",
       "driverName": "Alain Prost",
       "team": "McLaren / Williams (Legend)",
-      "title": "100 Days 100 Drivers Day 32 Alain Prost ศาสตราจารย์แชมป์ 4 สมัย",
+      "title": "Alain Prost!! Day 32",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1025,7 +1025,7 @@
       "series": "Drift",
       "driverName": "Keiichi Tsuchiya",
       "team": "Drift King (Japan Legend)",
-      "title": "100 Days 100 Drivers Day 33 Keiichi Tsuchiya ราชันย์ดริฟต์โลก",
+      "title": "Keiichi Tsuchiya!! Day 33",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1056,7 +1056,7 @@
       "series": "MotoGP",
       "driverName": "Dani Pedrosa",
       "team": "Repsol Honda / KTM",
-      "title": "100 Days 100 Drivers Day 34 Dani Pedrosa ซามูไรจิ๋วแห่ง MotoGP",
+      "title": "Dani Pedrosa!! Day 34",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 10,
@@ -1087,7 +1087,7 @@
       "series": "WRC",
       "driverName": "Ott Tanak",
       "team": "Hyundai / Toyota WRC",
-      "title": "100 Days 100 Drivers Day 35 Ott Tanak แชมป์โลกแรลลี่สายโหด",
+      "title": "Ott Tanak!! Day 35",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1118,7 +1118,7 @@
       "series": "F1",
       "driverName": "Sergio Perez",
       "team": "Red Bull / Racing Point",
-      "title": "100 Days 100 Drivers Day 36 Sergio Perez รัฐมนตรีเกมรับแห่ง F1",
+      "title": "Sergio Perez!! Day 36",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1149,7 +1149,7 @@
       "series": "MotoGP",
       "driverName": "Giacomo Agostini",
       "team": "MV Agusta / Yamaha",
-      "title": "100 Days 100 Drivers Day 37 Giacomo Agostini ตำนานแชมป์ 15 สมัย",
+      "title": "Giacomo Agostini!! Day 37",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1180,7 +1180,7 @@
       "series": "GT3",
       "driverName": "Raffaele Marciello",
       "team": "BMW M / Mercedes-AMG GT3",
-      "title": "100 Days 100 Drivers Day 38 Raffaele Marciello จ้าวความเร็ว GT3",
+      "title": "Raffaele Marciello!! Day 38",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1211,7 +1211,7 @@
       "series": "F1",
       "driverName": "Mika Hakkinen",
       "team": "McLaren Mercedes (Legend)",
-      "title": "100 Days 100 Drivers Day 39 Mika Hakkinen ฟลายอิ้งฟินน์ 2 สมัย",
+      "title": "Mika Hakkinen!! Day 39",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1242,7 +1242,7 @@
       "series": "NASCAR",
       "driverName": "Dale Earnhardt",
       "team": "Richard Childress Racing",
-      "title": "100 Days 100 Drivers Day 40 Dale Earnhardt อินทิมิเดเตอร์ 7 สมัย",
+      "title": "Dale Earnhardt!! Day 40",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1273,7 +1273,7 @@
       "series": "MotoGP",
       "driverName": "Brad Binder",
       "team": "Red Bull KTM Factory",
-      "title": "100 Days 100 Drivers Day 41 Brad Binder คนบ้าสลิคกลางฝน MotoGP",
+      "title": "Brad Binder!! Day 41",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1304,7 +1304,7 @@
       "series": "F1",
       "driverName": "Jim Clark",
       "team": "Team Lotus (Legend)",
-      "title": "100 Days 100 Drivers Day 42 Jim Clark อัจฉริยะความเร็วบริสุทธิ์",
+      "title": "Jim Clark!! Day 42",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1335,7 +1335,7 @@
       "series": "WEC",
       "driverName": "Kamui Kobayashi",
       "team": "Toyota Gazoo Racing",
-      "title": "100 Days 100 Drivers Day 43 Kamui Kobayashi จอมเสียบ Le Mans",
+      "title": "Kamui Kobayashi!! Day 43",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1366,7 +1366,7 @@
       "series": "WRC",
       "driverName": "Tommi Makinen",
       "team": "Mitsubishi Ralliart",
-      "title": "100 Days 100 Drivers Day 44 Tommi Makinen แชมป์ WRC 4 สมัยติด",
+      "title": "Tommi Makinen!! Day 44",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1397,7 +1397,7 @@
       "series": "F1",
       "driverName": "Nico Rosberg",
       "team": "Mercedes-AMG Petronas",
-      "title": "100 Days 100 Drivers Day 45 Nico Rosberg ผู้ล้ม Hamilton ปี 2016",
+      "title": "Nico Rosberg!! Day 45",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1428,7 +1428,7 @@
       "series": "MotoGP",
       "driverName": "Mick Doohan",
       "team": "Repsol Honda (Legend)",
-      "title": "100 Days 100 Drivers Day 46 Mick Doohan ราชันย์ 500cc 5 สมัยติด",
+      "title": "Mick Doohan!! Day 46",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1459,7 +1459,7 @@
       "series": "IndyCar",
       "driverName": "Alex Palou",
       "team": "Chip Ganassi Racing",
-      "title": "100 Days 100 Drivers Day 47 Alex Palou จ้าวบัลลังก์ IndyCar",
+      "title": "Alex Palou!! Day 47",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1490,7 +1490,7 @@
       "series": "F1",
       "driverName": "Jenson Button",
       "team": "Brawn GP / McLaren",
-      "title": "100 Days 100 Drivers Day 48 Jenson Button จอมลื่นไหลกลางสายฝน",
+      "title": "Jenson Button!! Day 48",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1521,7 +1521,7 @@
       "series": "WRC",
       "driverName": "Thierry Neuville",
       "team": "Hyundai Motorsport",
-      "title": "100 Days 100 Drivers Day 49 Thierry Neuville แชมป์โลก WRC 2024",
+      "title": "Thierry Neuville!! Day 49",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1552,7 +1552,7 @@
       "series": "F1",
       "driverName": "Juan Manuel Fangio",
       "team": "Alfa / Mercedes / Ferrari",
-      "title": "100 Days 100 Drivers Day 50 Juan Manuel Fangio ปรมาจารย์ 5 สมัย",
+      "title": "Juan Manuel Fangio!! Day 50",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1583,7 +1583,7 @@
       "series": "MotoGP",
       "driverName": "Enea Bastianini",
       "team": "Ducati / KTM Tech3",
-      "title": "100 Days 100 Drivers Day 51 Enea Bastianini เดอะบีสต์ช่วงท้ายเรซ",
+      "title": "Enea Bastianini!! Day 51",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1614,7 +1614,7 @@
       "series": "GT3",
       "driverName": "Dries Vanthoor",
       "team": "BMW M Team WRT",
-      "title": "100 Days 100 Drivers Day 52 Dries Vanthoor ตัวตึง GT3 ยุคใหม่",
+      "title": "Dries Vanthoor!! Day 52",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1645,7 +1645,7 @@
       "series": "F1",
       "driverName": "Yuki Tsunoda",
       "team": "Red Bull / Racing Bulls",
-      "title": "100 Days 100 Drivers Day 53 Yuki Tsunoda ซามูไรไฟแรงแห่ง F1",
+      "title": "Yuki Tsunoda!! Day 53",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1676,7 +1676,7 @@
       "series": "WRC",
       "driverName": "Carlos Sainz Sr",
       "team": "Toyota / Ford / Audi Dakar",
-      "title": "100 Days 100 Drivers Day 54 Carlos Sainz Sr เอลมาทาดอร์แรลลี่โลก",
+      "title": "Carlos Sainz Sr!! Day 54",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1707,7 +1707,7 @@
       "series": "F1",
       "driverName": "Gilles Villeneuve",
       "team": "Scuderia Ferrari (Legend)",
-      "title": "100 Days 100 Drivers Day 55 Gilles Villeneuve ตำนานใจถึง Ferrari",
+      "title": "Gilles Villeneuve!! Day 55",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1738,7 +1738,7 @@
       "series": "MotoGP",
       "driverName": "Toprak Razgatlioglu",
       "team": "BMW / Yamaha WSBK",
-      "title": "100 Days 100 Drivers Day 56 Toprak Razgatlioglu จ้าวเบรกล้อลอย",
+      "title": "Toprak Razgatlioglu!! Day 56",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1769,7 +1769,7 @@
       "series": "WEC",
       "driverName": "Jacky Ickx",
       "team": "Porsche / Ford (Legend)",
-      "title": "100 Days 100 Drivers Day 57 Jacky Ickx ตำนาน Le Mans 6 สมัย",
+      "title": "Jacky Ickx!! Day 57",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1800,7 +1800,7 @@
       "series": "IndyCar",
       "driverName": "Scott Dixon",
       "team": "Chip Ganassi Racing",
-      "title": "100 Days 100 Drivers Day 58 Scott Dixon ไอซ์แมน IndyCar 6 สมัย",
+      "title": "Scott Dixon!! Day 58",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1831,7 +1831,7 @@
       "series": "F1",
       "driverName": "Nigel Mansell",
       "team": "Williams / Ferrari",
-      "title": "100 Days 100 Drivers Day 59 Nigel Mansell ราชสีห์จอมดุดัน F1",
+      "title": "Nigel Mansell!! Day 59",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1862,7 +1862,7 @@
       "series": "NASCAR",
       "driverName": "Jeff Gordon",
       "team": "Hendrick Motorsports",
-      "title": "100 Days 100 Drivers Day 60 Jeff Gordon ตำนานเบอร์ 24 NASCAR",
+      "title": "Jeff Gordon!! Day 60",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1893,7 +1893,7 @@
       "series": "F1",
       "driverName": "Kimi Antonelli",
       "team": "Mercedes-AMG Petronas",
-      "title": "100 Days 100 Drivers Day 61 Kimi Antonelli วันเดอร์คิด Mercedes",
+      "title": "Kimi Antonelli!! Day 61",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -1924,7 +1924,7 @@
       "series": "MotoGP",
       "driverName": "Nicky Hayden",
       "team": "Repsol Honda / Ducati",
-      "title": "100 Days 100 Drivers Day 62 Nicky Hayden เคนทักกี้คิดแชมป์โลก",
+      "title": "Nicky Hayden!! Day 62",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1955,7 +1955,7 @@
       "series": "WRC",
       "driverName": "Walter Rohrl",
       "team": "Audi / Lancia / Opel",
-      "title": "100 Days 100 Drivers Day 63 Walter Rohrl ตำนาน Group B สุดโหด",
+      "title": "Walter Rohrl!! Day 63",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -1986,7 +1986,7 @@
       "series": "WEC",
       "driverName": "Andre Lotterer",
       "team": "Audi / Porsche Penske",
-      "title": "100 Days 100 Drivers Day 64 Andre Lotterer จอมอึด Le Mans 3 สมัย",
+      "title": "Andre Lotterer!! Day 64",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2017,7 +2017,7 @@
       "series": "F1",
       "driverName": "Jackie Stewart",
       "team": "Tyrrell / Matra (Legend)",
-      "title": "100 Days 100 Drivers Day 65 Jackie Stewart ฟลายอิ้งสกอต 3 สมัย",
+      "title": "Jackie Stewart!! Day 65",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2048,7 +2048,7 @@
       "series": "MotoGP",
       "driverName": "Maverick Vinales",
       "team": "Aprilia / KTM / Yamaha",
-      "title": "100 Days 100 Drivers Day 66 Maverick Vinales ชนะ MotoGP 3 ค่าย",
+      "title": "Maverick Vinales!! Day 66",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 7,
@@ -2079,7 +2079,7 @@
       "series": "GT3",
       "driverName": "Maro Engel",
       "team": "Mercedes-AMG GT3",
-      "title": "100 Days 100 Drivers Day 67 Maro Engel ราชันย์มาเก๊าและ GT3",
+      "title": "Maro Engel!! Day 67",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2110,7 +2110,7 @@
       "series": "WEC",
       "driverName": "Robert Kubica",
       "team": "AF Corse Ferrari #83 / F1",
-      "title": "100 Days 100 Drivers Day 68 Robert Kubica ยอดนักสู้แชมป์ Le Mans",
+      "title": "Robert Kubica!! Day 68",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2141,7 +2141,7 @@
       "series": "Drift",
       "driverName": "Daigo Saito",
       "team": "D1GP / Formula Drift",
-      "title": "100 Days 100 Drivers Day 69 Daigo Saito แชมป์ดริฟต์พลังม้าพันตัว",
+      "title": "Daigo Saito!! Day 69",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2172,7 +2172,7 @@
       "series": "F1",
       "driverName": "James Hunt",
       "team": "McLaren (Legend)",
-      "title": "100 Days 100 Drivers Day 70 James Hunt เพลย์บอยแชมป์โลก F1 1976",
+      "title": "James Hunt!! Day 70",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2203,7 +2203,7 @@
       "series": "MotoGP",
       "driverName": "Andrea Dovizioso",
       "team": "Ducati Team",
-      "title": "100 Days 100 Drivers Day 71 Andrea Dovizioso คู่ปรับตัวฉกาจ Marquez",
+      "title": "Andrea Dovizioso!! Day 71",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2234,7 +2234,7 @@
       "series": "WEC",
       "driverName": "Sebastien Buemi",
       "team": "Toyota Gazoo Racing",
-      "title": "100 Days 100 Drivers Day 72 Sebastien Buemi แชมป์ Le Mans 4 สมัย",
+      "title": "Sebastien Buemi!! Day 72",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2265,7 +2265,7 @@
       "series": "F1",
       "driverName": "Valtteri Bottas",
       "team": "Mercedes / Sauber",
-      "title": "100 Days 100 Drivers Day 73 Valtteri Bottas วิงแมนสปีดโหด F1",
+      "title": "Valtteri Bottas!! Day 73",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2296,7 +2296,7 @@
       "series": "WRC",
       "driverName": "Petter Solberg",
       "team": "Subaru World Rally Team",
-      "title": "100 Days 100 Drivers Day 74 Petter Solberg ฮอลลีวูดแชมป์โลก WRC",
+      "title": "Petter Solberg!! Day 74",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2327,7 +2327,7 @@
       "series": "NASCAR",
       "driverName": "Kyle Larson",
       "team": "Hendrick Motorsports",
-      "title": "100 Days 100 Drivers Day 75 Kyle Larson ยอดฝีมือขับได้ทุกสังเวียน",
+      "title": "Kyle Larson!! Day 75",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2358,7 +2358,7 @@
       "series": "F1",
       "driverName": "Nico Hulkenberg",
       "team": "Sauber / Haas / Le Mans",
-      "title": "100 Days 100 Drivers Day 76 Nico Hulkenberg แชมป์ Le Mans ใน F1",
+      "title": "Nico Hulkenberg!! Day 76",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2389,7 +2389,7 @@
       "series": "MotoGP",
       "driverName": "Kevin Schwantz",
       "team": "Suzuki (Legend)",
-      "title": "100 Days 100 Drivers Day 77 Kevin Schwantz ตำนานเบรกลึกเบอร์ 34",
+      "title": "Kevin Schwantz!! Day 77",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2420,7 +2420,7 @@
       "series": "WEC",
       "driverName": "Alessandro Pier Guidi",
       "team": "Ferrari AF Corse #51",
-      "title": "100 Days 100 Drivers Day 78 Alessandro Pier Guidi ม้าลำพอง Le Mans",
+      "title": "Alessandro Pier Guidi!! Day 78",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2451,7 +2451,7 @@
       "series": "F1",
       "driverName": "Mario Andretti",
       "team": "Lotus F1 / IndyCar",
-      "title": "100 Days 100 Drivers Day 79 Mario Andretti แชมป์โลก F1 และ Indy 500",
+      "title": "Mario Andretti!! Day 79",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2482,7 +2482,7 @@
       "series": "IndyCar",
       "driverName": "Josef Newgarden",
       "team": "Team Penske",
-      "title": "100 Days 100 Drivers Day 80 Josef Newgarden แชมป์ Indy 500 สองสมัย",
+      "title": "Josef Newgarden!! Day 80",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2513,7 +2513,7 @@
       "series": "F1",
       "driverName": "Pierre Gasly",
       "team": "Alpine / AlphaTauri",
-      "title": "100 Days 100 Drivers Day 81 Pierre Gasly ปาฏิหาริย์ชัยชนะ Monza",
+      "title": "Pierre Gasly!! Day 81",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2544,7 +2544,7 @@
       "series": "MotoGP",
       "driverName": "Marco Bezzecchi",
       "team": "Aprilia / VR46 Ducati",
-      "title": "100 Days 100 Drivers Day 82 Marco Bezzecchi ศิษย์เอก Rossi สุดดุ",
+      "title": "Marco Bezzecchi!! Day 82",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2575,7 +2575,7 @@
       "series": "WRC",
       "driverName": "Juha Kankkunen",
       "team": "Lancia / Toyota / Peugeot",
-      "title": "100 Days 100 Drivers Day 83 Juha Kankkunen ตำนานแชมป์ WRC 4 สมัย",
+      "title": "Juha Kankkunen!! Day 83",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2606,7 +2606,7 @@
       "series": "GT3",
       "driverName": "Nick Tandy",
       "team": "Porsche Penske Motorsport",
-      "title": "100 Days 100 Drivers Day 84 Nick Tandy กวาดครบ 4 รายการ 24 ชม. โลก",
+      "title": "Nick Tandy!! Day 84",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2637,7 +2637,7 @@
       "series": "F1",
       "driverName": "Felipe Massa",
       "team": "Scuderia Ferrari",
-      "title": "100 Days 100 Drivers Day 85 Felipe Massa แชมป์โลก 39 วินาทีที่บราซิล",
+      "title": "Felipe Massa!! Day 85",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2668,7 +2668,7 @@
       "series": "MotoGP",
       "driverName": "Jack Miller",
       "team": "Pramac Yamaha / KTM",
-      "title": "100 Days 100 Drivers Day 86 Jack Miller สายมันแห่งสนามเปียก MotoGP",
+      "title": "Jack Miller!! Day 86",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2699,7 +2699,7 @@
       "series": "NASCAR",
       "driverName": "Shane van Gisbergen",
       "team": "Trackhouse / Supercars",
-      "title": "100 Days 100 Drivers Day 87 Shane van Gisbergen จ้าวสตรีทเซอร์กิต",
+      "title": "Shane van Gisbergen!! Day 87",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2730,7 +2730,7 @@
       "series": "F1",
       "driverName": "Nelson Piquet",
       "team": "Brabham / Williams",
-      "title": "100 Days 100 Drivers Day 88 Nelson Piquet ดริฟต์แซง Senna แชมป์ 3 สมัย",
+      "title": "Nelson Piquet!! Day 88",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2761,7 +2761,7 @@
       "series": "WRC",
       "driverName": "Marcus Gronholm",
       "team": "Peugeot / Ford WRC",
-      "title": "100 Days 100 Drivers Day 89 Marcus Gronholm จ้าวสนาม Rally Finland",
+      "title": "Marcus Gronholm!! Day 89",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2792,7 +2792,7 @@
       "series": "F1",
       "driverName": "Stirling Moss",
       "team": "Mercedes / Maserati",
-      "title": "100 Days 100 Drivers Day 90 Stirling Moss ราชันย์ผู้ไร้บัลลังก์ F1",
+      "title": "Stirling Moss!! Day 90",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2823,7 +2823,7 @@
       "series": "F1",
       "driverName": "Oliver Bearman",
       "team": "Haas / Ferrari Academy",
-      "title": "100 Days 100 Drivers Day 91 Oliver Bearman เดบิวต์ Ferrari วัย 18 ปี",
+      "title": "Oliver Bearman!! Day 91",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2854,7 +2854,7 @@
       "series": "MotoGP",
       "driverName": "Wayne Rainey",
       "team": "Yamaha (Legend)",
-      "title": "100 Days 100 Drivers Day 92 Wayne Rainey ตำนาน 500cc 3 สมัยติด",
+      "title": "Wayne Rainey!! Day 92",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2885,7 +2885,7 @@
       "series": "WEC",
       "driverName": "Earl Bamber",
       "team": "Cadillac / Porsche",
-      "title": "100 Days 100 Drivers Day 93 Earl Bamber แชมป์ Le Mans 2 สมัย",
+      "title": "Earl Bamber!! Day 93",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -2916,7 +2916,7 @@
       "series": "F1",
       "driverName": "Mark Webber",
       "team": "Red Bull / Porsche WEC",
-      "title": "100 Days 100 Drivers Day 94 Mark Webber นักสู้ความเร็ว F1 และ WEC",
+      "title": "Mark Webber!! Day 94",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 7,
@@ -2947,7 +2947,7 @@
       "series": "Drift",
       "driverName": "Mad Mike Whiddett",
       "team": "Red Bull Drift (Mazda)",
-      "title": "100 Days 100 Drivers Day 95 Mad Mike เสียงโรตารี่สี่โรเตอร์สุดคลั่ง",
+      "title": "Mad Mike Whiddett!! Day 95",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -2978,7 +2978,7 @@
       "series": "NASCAR",
       "driverName": "Jimmie Johnson",
       "team": "Hendrick Motorsports",
-      "title": "100 Days 100 Drivers Day 96 Jimmie Johnson แชมป์ NASCAR 7 สมัย",
+      "title": "Jimmie Johnson!! Day 96",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -3009,7 +3009,7 @@
       "series": "MotoGP",
       "driverName": "Johann Zarco",
       "team": "LCR Honda / Pramac",
-      "title": "100 Days 100 Drivers Day 97 Johann Zarco แชมป์ Moto2 2 สมัยสุดเก๋า",
+      "title": "Johann Zarco!! Day 97",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -3040,7 +3040,7 @@
       "series": "WRC",
       "driverName": "Ari Vatanen",
       "team": "Peugeot Pikes Peak / WRC",
-      "title": "100 Days 100 Drivers Day 98 Ari Vatanen มือเดียวซัด Pikes Peak",
+      "title": "Ari Vatanen!! Day 98",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
@@ -3071,7 +3071,7 @@
       "series": "IndyCar",
       "driverName": "Takuma Sato",
       "team": "Indy 500 2x Winner / F1",
-      "title": "100 Days 100 Drivers Day 99 Takuma Sato ซามูไรแชมป์ Indy 500 2 สมัย",
+      "title": "Takuma Sato!! Day 99",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 8,
@@ -3102,7 +3102,7 @@
       "series": "NASCAR",
       "driverName": "Richard Petty",
       "team": "Petty Enterprises (The King)",
-      "title": "100 Days 100 Drivers Day 100 Richard Petty เดอะคิง 200 ชัยชนะ",
+      "title": "Richard Petty!! Day 100",
       "themeAudio": "References/Song/100-days-100-drivers-theme.mp3",
       "ratings": {
         "raceStart": 9,
