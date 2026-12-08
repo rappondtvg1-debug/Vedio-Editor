@@ -128,8 +128,16 @@ import './scene3d.js';
   let focusedAgent = null;
   let calFilter = 'all';
   let trackFilter = 'all';
+  let selectedMonth = '2026-12';
   let expProjectFilter = 'all';
   const podTagEls = new Map();
+
+  const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function formatThaiMonth(ym) {
+    const [y, m] = String(ym || '2026-12').split('-').map(Number);
+    if (!y || !m) return ym;
+    return `${THAI_MONTHS[m - 1] || m} ${y}`;
+  }
 
   // ───────── modal ─────────
   function openModal(html) {
@@ -139,7 +147,12 @@ import './scene3d.js';
     card.innerHTML = `<button class="modal-x" type="button" data-close aria-label="Close">✕</button>${html}`;
     modal.hidden = false;
   }
+  let liveRaf = null;
+  function stopLiveLoop() {
+    if (liveRaf != null) { cancelAnimationFrame(liveRaf); liveRaf = null; }
+  }
   function closeModal() {
+    stopLiveLoop();
     const modal = $('#modal');
     const card = $('#modalCard');
     if (!modal) return;
@@ -294,28 +307,54 @@ import './scene3d.js';
     }
   }
 
-  // ───────── Calendar 31D + Dual-Track (Main 18:30 & 100 Drivers 12:00) ─────────
+  // ───────── True Sun–Sat Monthly Calendar (Dual-Track: 12:00 100D + 18:30 Short) ─────────
   function renderCalendar(st) {
     const cal = st.calendar || {};
     const s100 = cal.series100Drivers || { available: false, total: 0, items: [] };
     const mainItems = cal.items || [];
     const dualItems = cal.dualItems || mainItems;
-    const pool = trackFilter === 'main' ? mainItems : trackFilter === '100drivers' ? (s100.items || []) : dualItems;
 
-    $('#calTitle').textContent = `Calendar · ${cal.active?.calendarId || '—'}${s100.available ? ' + 100 Drivers' : ''}`;
+    // Collect available YYYY-MM months (always include 2026-12..2027-03 when present)
+    const monthCounts = new Map();
+    for (const it of dualItems) {
+      const ym = String(it.publishDate || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym)) monthCounts.set(ym, (monthCounts.get(ym) || 0) + 1);
+    }
+    const months = [...monthCounts.keys()].sort();
+    if (months.length && !monthCounts.has(selectedMonth)) {
+      selectedMonth = months.includes('2026-12') ? '2026-12' : months[0];
+    }
+
+    const monthItemsAll = dualItems.filter((it) => String(it.publishDate || '').startsWith(selectedMonth));
+    const monthMain = mainItems.filter((it) => String(it.publishDate || '').startsWith(selectedMonth));
+    const month100d = (s100.items || []).filter((it) => String(it.publishDate || '').startsWith(selectedMonth));
+    const pool = trackFilter === 'main' ? monthMain : trackFilter === '100drivers' ? month100d : monthItemsAll;
+
+    $('#calTitle').textContent = `ปฏิทิน ${formatThaiMonth(selectedMonth)}`;
     const subEl = $('#calSub');
     if (subEl) {
       subEl.textContent = s100.available
-        ? `Dual-Track · Main 18:30 (${mainItems.length}d) + 100 Days 100 Drivers 12:00 (${s100.total}d)`
-        : 'Rolling D-2 Review Buffer · 18:30 Prime-Time';
+        ? `Sun–Sat Monthly Grid · Main 18:30 (${monthMain.length}) + 100 Days 12:00 (${month100d.length})`
+        : `Sun–Sat Monthly Grid · ${monthMain.length} คลิปในเดือนนี้`;
+    }
+
+    // Month switcher bar
+    const monthsEl = $('#calMonths');
+    if (monthsEl) {
+      monthsEl.innerHTML = months.map((ym) =>
+        `<button class="m-chip ${selectedMonth === ym ? 'active' : ''}" type="button" data-month="${esc(ym)}">${esc(formatThaiMonth(ym))}<b>${monthCounts.get(ym)}</b></button>`
+      ).join('');
+      $$('[data-month]', monthsEl).forEach((b) => {
+        b.addEventListener('click', () => { selectedMonth = b.dataset.month; calFilter = 'all'; renderCalendar(state); });
+      });
     }
 
     const filtersEl = $('#calFilters');
     if (filtersEl) {
       const trackChips = [
-        `<button class="f-chip track-chip ${trackFilter === 'all' ? 'active' : ''}" type="button" data-track="all">ALL<b>${dualItems.length}</b></button>`,
-        `<button class="f-chip track-chip ${trackFilter === 'main' ? 'active' : ''}" type="button" data-track="main">MAIN 18:30<b>${mainItems.length}</b></button>`,
-        `<button class="f-chip track-chip track-100d ${trackFilter === '100drivers' ? 'active' : ''}" type="button" data-track="100drivers">100 DRIVERS 12:00<b>${s100.total || 0}</b></button>`,
+        `<button class="f-chip track-chip ${trackFilter === 'all' ? 'active' : ''}" type="button" data-track="all">ALL<b>${monthItemsAll.length}</b></button>`,
+        `<button class="f-chip track-chip ${trackFilter === 'main' ? 'active' : ''}" type="button" data-track="main">MAIN 18:30<b>${monthMain.length}</b></button>`,
+        `<button class="f-chip track-chip track-100d ${trackFilter === '100drivers' ? 'active' : ''}" type="button" data-track="100drivers">100 DRIVERS 12:00<b>${month100d.length}</b></button>`,
       ];
       const poolCounts = {};
       for (const it of pool) poolCounts[it.status] = (poolCounts[it.status] || 0) + 1;
@@ -337,35 +376,66 @@ import './scene3d.js';
 
     const grid = $('#calGrid');
     if (!grid) return;
+
     const filtered = calFilter === 'all' ? pool : pool.filter((i) => i.status === calFilter);
-    if (!filtered.length) {
-      grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1">ยังไม่มีรายการในแทร็ก/สถานะนี้</div>`;
-      return;
+    const byDate = new Map();
+    for (const it of filtered) {
+      if (!byDate.has(it.publishDate)) byDate.set(it.publishDate, []);
+      byDate.get(it.publishDate).push(it);
     }
-    grid.innerHTML = filtered.map((it) => {
-      const m = STATUS_META[it.status] || { label: it.status, color: '#64748b' };
-      const is100d = it.track === '100drivers';
-      const isToday = it.publishDate === cal.today;
-      const isTom = it.publishDate === cal.tomorrow;
-      const flag = isTom ? '<span class="flag">D+1</span>' : isToday ? '<span class="flag" style="background:var(--sky)">TODAY</span>' : '';
-      return `
-        <div class="cal-cell ${isToday ? 'today' : ''} ${isTom ? 'tomorrow' : ''} ${is100d ? 'is-100d' : ''}" style="--sc:${m.color}" data-folder="${esc(it.folderName)}" data-day="${esc(it.day)}">
-          ${flag}
-          <div class="d">
-            <b>${is100d ? `100D #${esc(it.day)}` : `D${esc(it.day)}`}</b>
-            <span>${esc((it.publishDate || '').slice(5))} · ${esc(it.publishSlotTime || '18:30')}</span>
+
+    const [year, month] = selectedMonth.split('-').map(Number);
+    const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay(); // 0=Sun..6=Sat (2026-12-01 = 2 Tue)
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i++) {
+      cells.push('<div class="cal-cell pad" aria-hidden="true"></div>');
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
+      const wd = (firstWeekday + day - 1) % 7;
+      const isToday = dateStr === cal.today;
+      const isTom = dateStr === cal.tomorrow;
+      const flag = isToday ? '<span class="flag" style="background:var(--sky)">TODAY</span>' : isTom ? '<span class="flag">D+1</span>' : '';
+      const evs = (byDate.get(dateStr) || []).sort((a, b) => String(a.publishSlotTime || '18:30').localeCompare(String(b.publishSlotTime || '18:30')));
+
+      const evHtml = evs.length
+        ? `<div class="cal-events">${evs.map((it) => {
+            const m = STATUS_META[it.status] || { label: it.status, color: '#64748b' };
+            const is100d = it.track === '100drivers';
+            return `
+              <button class="cal-ev ${is100d ? 'is-100d' : ''}" type="button" style="--sc:${m.color}" data-folder="${esc(it.folderName)}" title="${esc(it.title)} (${esc(m.label)})">
+                <div class="ev-top">
+                  ${is100d ? `<span class="badge-100d">100D</span><span>12:00</span>` : `<span>18:30</span><span>D${esc(it.day)}</span>`}
+                  <i class="ev-dot" title="${esc(m.label)}"></i>
+                </div>
+                <div class="ev-ti">${esc(it.title)}</div>
+              </button>
+            `;
+          }).join('')}</div>`
+        : '<div class="day-empty">—</div>';
+
+      cells.push(`
+        <div class="cal-cell ${isToday ? 'today' : ''} ${isTom ? 'tomorrow' : ''}">
+          <div class="d ${wd === 0 ? 'sun' : wd === 6 ? 'sat' : ''}">
+            <b>${day}</b>
+            ${flag}
           </div>
-          <div class="ti">${esc(it.title)}</div>
-          <div class="ft">
-            ${is100d ? `<span class="badge-100d">100D</span>` : (it.series ? `<span class="ser">${esc(it.series)}</span>` : '')}
-            ${is100d && it.rank ? `<span class="ser">${esc(it.rank)}</span>` : ''}
-            <span class="st-pill" style="--c:${m.color}">${esc(m.label)}</span>
-          </div>
+          ${evHtml}
         </div>
-      `;
-    }).join('');
-    $$('.cal-cell', grid).forEach((cell) => {
-      cell.addEventListener('click', () => openDayModal(cell.dataset.folder || Number(cell.dataset.day)));
+      `);
+    }
+    // Trailing empty cells to complete final week row cleanly
+    const trailing = (7 - ((firstWeekday + daysInMonth) % 7)) % 7;
+    for (let i = 0; i < trailing; i++) {
+      cells.push('<div class="cal-cell pad" aria-hidden="true"></div>');
+    }
+
+    grid.innerHTML = cells.join('');
+    $$('.cal-ev', grid).forEach((btn) => {
+      btn.addEventListener('click', () => openDayModal(btn.dataset.folder));
     });
   }
 
@@ -449,6 +519,181 @@ import './scene3d.js';
     $$('.exp-card', grid).forEach((card) => {
       card.addEventListener('click', () => openExportModal(card.dataset.folder));
     });
+  }
+
+  // ───────── Pre-Render Preview tab (Fast Draft MP4 + Live HTML Preview) ─────────
+  function renderPreviews(st) {
+    const list = st.previews || [];
+    const draftCount = list.filter((p) => p.hasDraftMp4).length;
+    const cntEl = $('#prevCount');
+    if (cntEl) cntEl.textContent = `${list.length} HyperFrames projects · ${draftCount} Fast Draft MP4 ready · Click to preview`;
+    const grid = $('#prevGrid');
+    if (!grid) return;
+    if (!list.length) {
+      grid.innerHTML = `<div class="glass-card" style="grid-column:1/-1">ยังไม่มีโปรเจกต์ใน <code>hyperframes/</code></div>`;
+      return;
+    }
+    grid.innerHTML = list.map((p) => `
+      <button class="prev-card ${p.hasDraftMp4 ? 'has-draft' : ''}" type="button" data-project="${esc(p.project)}">
+        <div class="pv-badges">
+          ${p.hasDraftMp4 ? `<span class="st-pill" style="--c:var(--emerald)">▶ Fast Draft ${p.draftSizeMB != null ? p.draftSizeMB + ' MB' : 'MP4'}</span>` : ''}
+          ${p.hasLiveHtml ? `<span class="st-pill" style="--c:var(--sky)">⚡ Live HTML</span>` : ''}
+          ${p.durationSec ? `<span class="ser">${esc(p.durationSec)}s</span>` : ''}
+        </div>
+        <div class="pv-ti">${esc(p.title)}</div>
+        <div class="pv-slug">hyperframes/${esc(p.project)}/</div>
+        <div class="pv-meta">
+          <span>${esc(fmtBkkShort(p.updatedAt))}</span>
+          <span style="color:#fbbf24">เปิด Preview →</span>
+        </div>
+      </button>
+    `).join('');
+    $$('.prev-card', grid).forEach((card) => {
+      card.addEventListener('click', () => openPreviewModal(card.dataset.project));
+    });
+  }
+
+  function seekLiveIframe(iframe, t) {
+    try {
+      const win = iframe?.contentWindow;
+      const doc = iframe?.contentDocument;
+      if (!win || !doc) return;
+      if (win.__hf && typeof win.__hf.seek === 'function') {
+        win.__hf.seek(t);
+      }
+      if (win.__timelines && typeof win.__timelines === 'object') {
+        for (const tl of Object.values(win.__timelines)) {
+          if (tl && typeof tl.pause === 'function') tl.pause();
+          if (tl && typeof tl.time === 'function') tl.time(t);
+          else if (tl && typeof tl.seek === 'function') tl.seek(t);
+        }
+      }
+      const ev = new win.CustomEvent('hf-seek', { detail: { time: t, frame: Math.round(t * 60) } });
+      win.dispatchEvent(ev);
+      doc.dispatchEvent(ev);
+      doc.querySelectorAll('video').forEach((v) => {
+        const start = Number(v.dataset.start || 0);
+        const rel = t - start;
+        if (rel >= 0 && (!Number.isFinite(v.duration) || rel <= v.duration)) {
+          if (Math.abs(v.currentTime - rel) > 0.12) {
+            try { v.currentTime = rel; } catch { /* */ }
+          }
+        }
+      });
+    } catch { /* ignore cross-frame init race */ }
+  }
+
+  function openPreviewModal(project, forcedMode = null) {
+    stopLiveLoop();
+    const p = (state?.previews || []).find((x) => x.project === project);
+    if (!p) return;
+    const mode = forcedMode || (p.hasDraftMp4 ? 'draft' : 'live');
+    const dur = Number(p.durationSec) || 40;
+
+    openModal(`
+      <div class="card-k">PRE-RENDER PREVIEW · hyperframes/${esc(p.project)}/</div>
+      <h3>${esc(p.title)}</h3>
+      <div class="prev-mode-bar">
+        <button class="prev-mode-btn ${mode === 'draft' ? 'active' : ''}" type="button" id="pmDraft" ${p.hasDraftMp4 ? '' : 'disabled'}>▶ Fast Draft MP4${p.draftSizeMB != null ? ` (${p.draftSizeMB} MB)` : ''}</button>
+        <button class="prev-mode-btn ${mode === 'live' ? 'active' : ''}" type="button" id="pmLive" ${p.hasLiveHtml ? '' : 'disabled'}>⚡ Live HTML Preview</button>
+      </div>
+      <div class="prev-stage">
+        <div class="prev-phone">
+          ${mode === 'draft' && p.draftUrl
+            ? `<video controls autoplay playsinline preload="auto" src="${esc(p.draftUrl)}"></video>`
+            : `<iframe id="liveFrame" src="${esc(p.liveUrl)}" title="${esc(p.title)}"></iframe>`}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="kv">
+            <span>PROJECT</span><div><code>hyperframes/${esc(p.project)}/</code></div>
+            <span>DURATION</span><div>${p.durationSec ? `${esc(p.durationSec)}s` : 'Auto-detect'}</div>
+            <span>UPDATED</span><div>${esc(fmtBkkShort(p.updatedAt))}</div>
+            <span>MODE</span><div>${mode === 'draft' ? 'Fast Draft MP4 (100% lag-free)' : 'Live HTML 9:16 Iframe (0s rebuild)'}</div>
+          </div>
+          ${mode === 'live' ? `
+            <div class="live-ctrl">
+              <div class="btns" style="margin:0">
+                <button class="btn primary" type="button" id="livePlayBtn">▶ Play</button>
+                <button class="btn" type="button" id="liveResetBtn">⏮ 0.0s</button>
+              </div>
+              <div class="live-scrub-row">
+                <input id="liveScrub" type="range" min="0" max="${dur}" step="0.05" value="0">
+                <span class="live-time" id="liveTime">0.0s / ${dur.toFixed(1)}s</span>
+              </div>
+              <div class="muted" style="font-size:11.5px">ลากแถบเวลาเพื่อสครับดูเฟรมสดจาก <code>index.html</code> ได้ทันทีโดยไม่ต้องรอเรนเดอร์</div>
+            </div>
+          ` : `
+            <div class="note" style="margin:0">เล่นไฟล์ <code>preview/draft.mp4</code> แบบลื่นๆ เหมือนวิดีโอจริง ตรวจจังหวะตัดต่อและเสียงก่อนสั่งเรนเดอร์ 60fps ตัวเต็ม</div>
+          `}
+          <div class="btns">
+            ${p.draftUrl ? `<a class="btn" href="${esc(p.draftUrl)}" target="_blank" rel="noopener">⬇️ เปิด Draft MP4</a>` : ''}
+            ${p.liveUrl ? `<a class="btn" href="${esc(p.liveUrl)}" target="_blank" rel="noopener">🔗 เปิด Live HTML เต็มจอ</a>` : ''}
+          </div>
+        </div>
+      </div>
+    `);
+
+    $('#pmDraft')?.addEventListener('click', () => openPreviewModal(project, 'draft'));
+    $('#pmLive')?.addEventListener('click', () => openPreviewModal(project, 'live'));
+
+    if (mode === 'live') {
+      const iframe = $('#liveFrame');
+      const scrub = $('#liveScrub');
+      const timeEl = $('#liveTime');
+      const playBtn = $('#livePlayBtn');
+      const resetBtn = $('#liveResetBtn');
+      let maxDur = dur;
+      let curT = 0;
+      let playing = false;
+      let lastTs = 0;
+
+      const updateTimeUi = () => {
+        if (scrub) scrub.value = String(curT);
+        if (timeEl) timeEl.textContent = `${curT.toFixed(1)}s / ${maxDur.toFixed(1)}s`;
+      };
+
+      const step = (ts) => {
+        if (!playing) return;
+        const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0;
+        lastTs = ts;
+        curT += dt;
+        if (curT >= maxDur) { curT = 0; }
+        seekLiveIframe(iframe, curT);
+        updateTimeUi();
+        liveRaf = requestAnimationFrame(step);
+      };
+
+      iframe?.addEventListener('load', () => {
+        try {
+          const dAttr = iframe.contentDocument?.querySelector('[data-duration]')?.getAttribute('data-duration');
+          if (dAttr && Number(dAttr) > 0) {
+            maxDur = Number(dAttr);
+            if (scrub) scrub.max = String(maxDur);
+          }
+        } catch { /* */ }
+        seekLiveIframe(iframe, 0);
+        updateTimeUi();
+      });
+
+      scrub?.addEventListener('input', () => {
+        curT = Number(scrub.value) || 0;
+        seekLiveIframe(iframe, curT);
+        updateTimeUi();
+      });
+
+      playBtn?.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
+        if (playing) { lastTs = 0; liveRaf = requestAnimationFrame(step); }
+        else stopLiveLoop();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        curT = 0;
+        seekLiveIframe(iframe, 0);
+        updateTimeUi();
+      });
+    }
   }
 
   // ───────── Memory tab ─────────
@@ -729,6 +974,7 @@ import './scene3d.js';
     renderRail(next);
     renderCalendar(next);
     renderExports(next);
+    renderPreviews(next);
     renderMemory(next);
     window.GarageScene3D?.update(next);
   }

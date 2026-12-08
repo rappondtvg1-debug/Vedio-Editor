@@ -30,15 +30,16 @@
       <button class="seg-tab active" data-tab="studio" role="tab">3D Studio</button>
       <button class="seg-tab" data-tab="calendar" role="tab">Calendar 31D</button>
       <button class="seg-tab" data-tab="exports" role="tab">Exports &amp; Video</button>
+      <button class="seg-tab" data-tab="previews" role="tab">Pre-Render Preview</button>
       <button class="seg-tab" data-tab="memory" role="tab">Memory</button>
     </nav>
 
     <div class="tb-right">
-      <div class="time-pill" title="Asia/Bangkok · Auto-Edit 19:30 · Prime-Time 18:30">
+      <div class="time-pill" title="Asia/Bangkok · On-Demand Studio · Prime-Time 18:30">
         <b id="clock">--:--</b>
         <span class="sep"></span>
-        <span class="cd"><i class="cd-dot edit"></i><em id="cdEdit">--:--</em></span>
-        <span class="cd"><i class="cd-dot prime"></i><em id="cdPub">--:--</em></span>
+        <span class="cd" title="On-Demand Production"><i class="cd-dot ondemand"></i><em>ON-DEMAND</em></span>
+        <span class="cd" title="Next 18:30 Prime-Time Publish"><i class="cd-dot prime"></i><em id="cdPub">--:--</em></span>
       </div>
       <div class="quick-wrap">
         <button class="btn-ghost" id="btnQuick" type="button" title="Quick Copy Commands">⚡ Quick</button>
@@ -98,15 +99,25 @@
       </div>
     </section>
 
-    <!-- Calendar 31D -->
+    <!-- Calendar (True Sun–Sat Monthly Grid) -->
     <section class="view scroll-view" id="tab-calendar">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 id="calTitle">Calendar 31D</h2>
-            <p class="sub" id="calSub">Rolling D-2 Review Buffer · 18:30 Prime-Time</p>
+            <h2 id="calTitle">Calendar</h2>
+            <p class="sub" id="calSub">Dual-Track Monthly Schedule · 12:00 100 Drivers + 18:30 Short</p>
           </div>
           <div class="filter-bar" id="calFilters"></div>
+        </div>
+        <div class="cal-month-bar" id="calMonths"></div>
+        <div class="cal-weekdays">
+          <div class="wk sun">อา. <span>SUN</span></div>
+          <div class="wk">จ. <span>MON</span></div>
+          <div class="wk">อ. <span>TUE</span></div>
+          <div class="wk">พ. <span>WED</span></div>
+          <div class="wk">พฤ. <span>THU</span></div>
+          <div class="wk">ศ. <span>FRI</span></div>
+          <div class="wk sat">ส. <span>SAT</span></div>
         </div>
         <div class="cal-grid" id="calGrid"></div>
       </div>
@@ -122,6 +133,19 @@
           </div>
         </div>
         <div class="exp-grid" id="expGrid"></div>
+      </div>
+    </section>
+
+    <!-- Pre-Render Preview (Fast Draft MP4 + Live HTML Preview) -->
+    <section class="view scroll-view" id="tab-previews">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Pre-Render Preview</h2>
+            <p class="sub" id="prevCount">Fast Draft MP4 &amp; Live HTML Preview straight from hyperframes/</p>
+          </div>
+        </div>
+        <div class="prev-grid" id="prevGrid"></div>
       </div>
     </section>
 

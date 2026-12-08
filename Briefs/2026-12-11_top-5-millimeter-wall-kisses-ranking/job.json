@@ -7,10 +7,12 @@
   "folderName": "2026-12-11_top-5-millimeter-wall-kisses-ranking",
   "style": "motorsport_ranking_facts",
   "title": "จัดอันดับ 5 ช็อตเฉียดกำแพงระดับมิลลิเมตร พลาดนิดเดียวคือพัง",
-  "status": "scripted",
-  "currentVersion": null,
-  "youtubeVideoId": null,
+  "status": "published",
+  "currentVersion": "v2",
+  "youtubeVideoId": "g2EvGFyklxw",
   "tiktokPublishId": null,
-  "notes": "Fast Ranking 5->1 (ref: ranking-perfect-cut-screams-in-motorsports, 1:1 synced real audio)",
-  "updatedAt": "2026-12-05T21:05:00+07:00"
+  "notes": "Published to YouTube Shorts (g2EvGFyklxw, 2026-12-11 18:30 BKK); TikTok skipped per owner preference",
+  "updatedAt": "2026-12-07T22:29:21+07:00",
+  "track": "main",
+  "driverDay": null
 }

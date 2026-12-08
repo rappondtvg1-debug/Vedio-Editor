@@ -7,10 +7,12 @@
   "folderName": "2026-12-10_pedro-acosta-19yo-fearless-marquez-overtake",
   "style": "storytelling_tribute",
   "title": "เด็กนรก 19 ปี แซง Marc Marquez ตั้งแต่นัดแรก ออร่า Pedro Acosta",
-  "status": "scripted",
-  "currentVersion": null,
-  "youtubeVideoId": null,
-  "tiktokPublishId": null,
-  "notes": "F1HYPE Aura Edit (4K source-first, References/Song/ track)",
-  "updatedAt": "2026-12-05T21:05:00+07:00"
+  "status": "published",
+  "currentVersion": "v1",
+  "youtubeVideoId": "u8QOiUrrb9M",
+  "tiktokPublishId": "v_inbox_file~v2.7716210915686926344",
+  "notes": "TikTok Draft uploaded; queued for YouTube upload after OAuth refresh",
+  "updatedAt": "2026-12-06T22:25:43+07:00",
+  "track": "main",
+  "driverDay": null
 }

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>World Champions Zoom-In — MotoGP 2024 Jorge Martín (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #06050a;
+      font-family: "Montserrat", "Kanit", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #06050a;
+    }
+
+    #poster-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      background: #06050a;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    #poster-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3840px;
+      height: 2400px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #crop-frame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 668px;
+      height: 572px;
+      transform-origin: 0 0;
+      border: 3px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.76), 0 0 36px rgba(196, 62, 255, 0.28);
+      pointer-events: none;
+      z-index: 34;
+    }
+    #crop-frame .grid-v1, #crop-frame .grid-v2,
+    #crop-frame .grid-h1, #crop-frame .grid-h2 {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    #crop-frame .grid-v1 { top: 0; bottom: 0; left: 33.33%; width: 1px; }
+    #crop-frame .grid-v2 { top: 0; bottom: 0; left: 66.66%; width: 1px; }
+    #crop-frame .grid-h1 { left: 0; right: 0; top: 33.33%; height: 1px; }
+    #crop-frame .grid-h2 { left: 0; right: 0; top: 66.66%; height: 1px; }
+
+    .crop-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: #ffffff;
+      border-style: solid;
+    }
+    .cc-tl { top: -5px; left: -5px; border-width: 7px 0 0 7px; }
+    .cc-tr { top: -5px; right: -5px; border-width: 7px 7px 0 0; }
+    .cc-bl { bottom: -5px; left: -5px; border-width: 0 0 7px 7px; }
+    .cc-br { bottom: -5px; right: -5px; border-width: 0 7px 7px 0; }
+
+    #poster-hook {
+      position: absolute;
+      top: 1218px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 38;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #poster-hook .hook-thai {
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 46px;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 0 22px rgba(255, 212, 82, 0.45);
+    }
+    #poster-hook .hook-sub {
+      margin-top: 2px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      color: #ffd452;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.98);
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+      z-index: 5;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.14) saturate(1.12) brightness(0.97);
+    }
+
+    #grade-cinema {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        rgba(255, 210, 90, 0.03) 0%,
+        rgba(38, 10, 48, 0.16) 65%,
+        rgba(5, 3, 14, 0.62) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.82;
+      z-index: 20;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 3, 12, 0.64) 0%, rgba(4, 3, 12, 0.0) 22%, rgba(4, 3, 12, 0.0) 56%, rgba(4, 3, 12, 0.88) 100%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 56%, rgba(6, 2, 12, 0.50) 100%);
+      z-index: 24;
+    }
+
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.78;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    #era-stamp {
+      position: absolute;
+      top: 312px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 1.0), 0 0 24px rgba(0, 0, 0, 0.95);
+      z-index: 48;
+      pointer-events: none;
+    }
+    #era-stamp .gold { color: #ffd452; }
+
+    .sub-line {
+      position: absolute;
+      top: 1140px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+    .sub-line .sub-en {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.24;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+    .sub-line .sub-th {
+      margin-top: 8px;
+      font-family: "Kanit", sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      line-height: 1.24;
+      color: #ffe28a;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 26px rgba(0, 0, 0, 0.85);
+    }
+    .sub-line.hero-final .sub-en {
+      font-size: 38px;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 5px 22px rgba(0, 0, 0, 1.0), 0 0 26px rgba(255, 212, 82, 0.55);
+    }
+    .sub-line.hero-final .sub-th {
+      font-size: 35px;
+      font-weight: 700;
+      color: #ffd452;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="59" data-width="1080" data-height="1920">
+    <!-- ABBA starting STRICTLY at 00:00 + 1:1 synced COMPLETE-SENTENCE commentary (ZERO mid-sentence cuts, -14.0 LUFS) -->
+    <audio id="master-audio" src="assets/audio/master-59.0s-v1.mp3" data-start="0" data-duration="59"></audio>
+
+    <!-- 50.5s Pure On-Track Racing (5.0-55.5s) + Strictly 3.5s Clean Official Celebration (55.5-59.0s) -->
+    <div id="camera-rig">
+      <div class="clip-layer" id="clip-01"><video id="v01" src="assets/clips/m01_last_lap.mp4" data-start="5.0" data-duration="10.65" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-02"><video id="v02" src="assets/clips/m02_tower.mp4" data-start="15.65" data-duration="14.05" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-03"><video id="v03" src="assets/clips/m03_5corners.mp4" data-start="29.7" data-duration="11.85" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-04"><video id="v04" src="assets/clips/m04_champion.mp4" data-start="41.55" data-duration="13.95" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-05"><video id="v05" src="assets/clips/m05_euphoria.mp4" data-start="55.5" data-duration="3.5" muted playsinline preload="auto"></video></div>
+    </div>
+
+    <div id="grade-cinema"></div>
+    <div id="vignette"></div>
+
+    <!-- Stage 1 (0.0s - 5.0s): 4K 24/24 Hall of Champions Poster Crop-Zoom locking onto 2024 · MARTIN -->
+    <div id="poster-stage">
+      <img id="poster-img" src="assets/posters/motogp-world-champions-4k.png" alt="MotoGP World Champions" data-layout-allow-overflow />
+      <div id="crop-frame">
+        <div class="grid-v1"></div>
+        <div class="grid-v2"></div>
+        <div class="grid-h1"></div>
+        <div class="grid-h2"></div>
+        <div class="crop-corner cc-tl"></div>
+        <div class="crop-corner cc-tr"></div>
+        <div class="crop-corner cc-bl"></div>
+        <div class="crop-corner cc-br"></div>
+      </div>
+      <div id="poster-hook">
+        <div class="hook-thai">ทำเนียบแชมป์โลก MotoGP · 2024</div>
+        <div class="hook-sub">BARCELONA SOLIDARITY GP · FINAL LAP</div>
+      </div>
+    </div>
+
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="era-stamp">MOTOGP WORLD CHAMPIONS · <span class="gold">2024</span></div>
+
+    <!-- 1:1 Synced Complete-Sentence Bilingual EN + TH Subtitles (ZERO mid-sentence cuts!) -->
+    <!-- Take 1 (5.00 - 15.65s, src 0.00 - 10.65s) -->
+    <div class="sub-line" id="sub-01">
+      <div class="sub-en">“Jorge Martín is 4.6 km and 14 corners away from the biggest dream.”</div>
+      <div class="sub-th">อีกเพียง 4.6 กม. กับ 14 โค้งสุดท้าย สู่ความฝันที่ยิ่งใหญ่ที่สุดของ Jorge Martín</div>
+    </div>
+    <div class="sub-line" id="sub-02">
+      <div class="sub-en">“He’s on course to be crowned MotoGP World Champion!”</div>
+      <div class="sub-th">เขากำลังจะผงาดคว้าแชมป์โลก MotoGP แล้ว!</div>
+    </div>
+    <!-- Take 2 (15.65 - 29.70s, src 46.70 - 60.75s) -->
+    <div class="sub-line" id="sub-03">
+      <div class="sub-en">“Jorge Martín — now he knows he can reach out and touch the Tower of Champions...”</div>
+      <div class="sub-th">Jorge Martín รู้ดีว่าตอนนี้เขาใกล้จะเอื้อมถึงหอคอยแชมป์โลกแล้ว...</div>
+    </div>
+    <div class="sub-line" id="sub-04">
+      <div class="sub-en">“...which will surely carry his name in about 30 to 40 seconds’ time!”</div>
+      <div class="sub-th">...อีกไม่ถึง 40 วินาที ชื่อของเขาจะถูกจารึกไว้บนนั้นแน่นอน!</div>
+    </div>
+    <!-- Take 3 (29.70 - 41.55s, src 66.00 - 77.85s) -->
+    <div class="sub-line" id="sub-05">
+      <div class="sub-en">“Five corners left then for Jorge Martín!”</div>
+      <div class="sub-th">เหลืออีกเพียง 5 โค้งสุดท้ายสำหรับ Jorge Martín!</div>
+    </div>
+    <div class="sub-line" id="sub-06">
+      <div class="sub-en">“Pecco Bagnaia wins a double in Barcelona — it is not going to be good enough!”</div>
+      <div class="sub-th">ต่อให้ Pecco Bagnaia ชนะที่บาร์เซโลนา — แต่มันไม่เพียงพอแล้ว!</div>
+    </div>
+    <!-- Take 4 (41.55 - 55.50s, src 96.40 - 110.35s) -->
+    <div class="sub-line" id="sub-07">
+      <div class="sub-en">“Pecco Bagnaia wins the Grand Prix at Barcelona...”</div>
+      <div class="sub-th">Pecco Bagnaia คว้าชัยชนะในสนามบาร์เซโลนา...</div>
+    </div>
+    <div class="sub-line" id="sub-08">
+      <div class="sub-en">“...but Jorge Martín is the 2024 MotoGP World Champion!”</div>
+      <div class="sub-th">...แต่ Jorge Martín คือแชมป์โลก MotoGP ปี 2024!</div>
+    </div>
+    <div class="sub-line" id="sub-09">
+      <div class="sub-en">“A lifelong dream comes true in Catalonia!”</div>
+      <div class="sub-th">ความฝันตลอดชีวิตเป็นจริงแล้วที่กาตาลุญญา!</div>
+    </div>
+    <!-- Take 5 (55.50 - 59.00s, clean 3.5s celebration, ZERO comment-bait!) -->
+    <div class="sub-line hero-final" id="sub-10">
+      <div class="sub-en">2024 MOTOGP WORLD CHAMPION</div>
+      <div class="sub-th">JORGE MARTÍN · PRIMA PRAMAC DUCATI</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      function posterPos(px, py, s) {
+        return { x: 540 - px * s, y: 880 - py * s, scale: s };
+      }
+
+      // 0.0s - 5.0s: Silky GPU-only 4K Poster Crop Zoom-In locking onto 2024 · MARTIN (Row 4 Col 5: px=2819, py=2082)
+      tl.set("#poster-img", posterPos(1920, 1200, 0.27), 0);
+      tl.set("#crop-frame", { x: 190, y: 620, scaleX: 640 / 668, scaleY: 480 / 572 }, 0);
+
+      tl.to("#poster-img", { ...posterPos(2460, 1780, 0.56), duration: 1.65, ease: "power2.inOut" }, 0.15);
+      tl.to("#crop-frame", { x: 120, y: 560, scaleX: 740 / 668, scaleY: 560 / 572, duration: 1.65, ease: "power2.inOut" }, 0.15);
+
+      tl.to("#poster-img", { ...posterPos(2819, 2082, 1.18), duration: 1.55, ease: "power3.inOut" }, 1.80);
+      tl.to("#crop-frame", { x: 206, y: 594, scaleX: 1.0, scaleY: 1.0, duration: 1.55, ease: "power3.inOut" }, 1.80);
+
+      tl.fromTo("#poster-hook", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.85);
+
+      tl.to("#poster-img", { ...posterPos(2819, 2082, 1.26), duration: 1.65, ease: "none" }, 3.35);
+      tl.to("#crop-frame", { x: 183, y: 575, scaleX: 714 / 668, scaleY: 610 / 572, duration: 1.65, ease: "none" }, 3.35);
+
+      tl.set("#poster-stage", { opacity: 0 }, 5.0);
+
+      const clips = [
+        { cid: "#clip-01", start: 5.00,  dur: 10.65 },
+        { cid: "#clip-02", start: 15.65, dur: 14.05 },
+        { cid: "#clip-03", start: 29.70, dur: 11.85 },
+        { cid: "#clip-04", start: 41.55, dur: 13.95 },
+        { cid: "#clip-05", start: 55.50, dur: 3.50  },
+      ];
+
+      function addCutPunch(t, amp) {
+        tl.to("#camera-rig", { x: -amp, y: amp * 0.45, rotation: -0.28, duration: 0.04, ease: "none" }, t);
+        tl.to("#camera-rig", { x: amp * 0.7, y: -amp * 0.35, rotation: 0.18, duration: 0.04, ease: "none" }, t + 0.04);
+        tl.to("#camera-rig", { x: 0, y: 0, rotation: 0, duration: 0.08, ease: "power2.out" }, t + 0.08);
+      }
+
+      clips.forEach((c, idx) => {
+        tl.set(c.cid, { opacity: 1, zIndex: 2 + idx }, c.start);
+        tl.fromTo(c.cid, { scale: 1.06 }, { scale: 1.00, duration: 0.34, ease: "power3.out" }, c.start);
+        tl.to(c.cid, { scale: 1.035, duration: c.dur - 0.34, ease: "none" }, c.start + 0.34);
+        if (idx > 0) {
+          addCutPunch(c.start, idx === 4 ? 10 : 6);
+        }
+        if (idx < clips.length - 1) {
+          tl.set(c.cid, { opacity: 0 }, c.start + c.dur);
+        }
+      });
+
+      // Exact 1:1 VTT-synced subtitle windows (every single sentence starts & ends completely!)
+      const subs = [
+        { id: "#sub-01", start: 5.10,  end: 12.50 },
+        { id: "#sub-02", start: 12.68, end: 15.45 },
+        { id: "#sub-03", start: 15.75, end: 22.90 },
+        { id: "#sub-04", start: 23.05, end: 29.40 },
+        { id: "#sub-05", start: 29.78, end: 32.95 },
+        { id: "#sub-06", start: 33.20, end: 41.25 },
+        { id: "#sub-07", start: 41.70, end: 45.92 },
+        { id: "#sub-08", start: 46.10, end: 51.62 },
+        { id: "#sub-09", start: 51.85, end: 55.25 },
+        { id: "#sub-10", start: 55.65, end: 58.75 },
+      ];
+
+      subs.forEach((s) => {
+        tl.fromTo(s.id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, s.start);
+        tl.to(s.id, { opacity: 0, y: -8, duration: 0.18, ease: "power2.in" }, s.end);
+      });
+
+      tl.set({}, {}, 59.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

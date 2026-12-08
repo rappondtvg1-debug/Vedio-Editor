@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Top 5 Coldest F1 Team Radios v1 (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #04070e;
+      font-family: "Montserrat", "Kanit", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #04070e;
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.14) saturate(1.10) brightness(0.95);
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 6, 14, 0.72) 0%, rgba(2, 6, 14, 0.12) 28%, rgba(2, 6, 14, 0.0) 54%, rgba(2, 6, 14, 0.88) 100%),
+        linear-gradient(90deg, rgba(2, 6, 14, 0.56) 0%, rgba(2, 6, 14, 0.0) 48%);
+      z-index: 20;
+    }
+
+    #flash-hit {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(190, 238, 255, 0.85) 0%, rgba(56, 189, 248, 0.25) 60%, transparent 100%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      z-index: 30;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark (top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.78;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.96));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Minimal Top Header Stamp right below Watermark (top: 314px) */
+    #top-header {
+      position: absolute;
+      top: 314px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0), 0 0 22px rgba(56, 189, 248, 0.55);
+      z-index: 48;
+      pointer-events: none;
+    }
+    #top-header .ice { color: #7dd3fc; }
+
+    /* Classic Fast-Ranking Progressive Vertical List (modeled on ranking-perfect-cut-screams!) */
+    #rank-list {
+      position: absolute;
+      top: 382px;
+      left: 104px;
+      width: 760px;
+      z-index: 46;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .rank-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      line-height: 1.15;
+    }
+    .rank-num {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      width: 46px;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 1.0);
+    }
+    .r1 .rank-num { color: #ffd452; }
+    .r2 .rank-num { color: #e2e8f0; }
+    .r3 .rank-num { color: #fb923c; }
+    .r4 .rank-num { color: #ffffff; }
+    .r5 .rank-num { color: #ffffff; }
+
+    .rank-label {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 1.0);
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+    .rank-label .tag {
+      font-size: 28px;
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-left: 8px;
+    }
+    .r1 .rank-label .tag { color: #ffd452; }
+
+    /* Sleek Borderless Bilingual EN + TH Radio Subtitles (Universal Safe Box Y: 1120..1340px) */
+    .radio-sub {
+      position: absolute;
+      top: 1125px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+    .radio-sub .driver-pill {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      color: #7dd3fc;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 1.0);
+      margin-bottom: 6px;
+    }
+    .radio-sub.rank1 .driver-pill { color: #ffd452; }
+    .radio-sub .sub-en {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow: 0 5px 20px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+    .radio-sub .sub-th {
+      margin-top: 8px;
+      font-family: "Kanit", sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.24;
+      color: #ffe28a;
+      text-shadow: 0 5px 20px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="33.2" data-width="1080" data-height="1920">
+    <!-- 100% Real 1:1 Synced F1 Radio Audio (ZERO background music drowning quotes, -14.0 LUFS, 0 clips) -->
+    <audio id="master-audio" src="assets/audio/master-33.2s-v1.mp3" data-start="0" data-duration="33.2"></audio>
+
+    <div id="camera-rig">
+      <div class="clip-layer" id="clip-5"><video id="v5" src="assets/clips/r5_piastri.mp4" data-start="0" data-duration="6.2" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-4"><video id="v4" src="assets/clips/r4_alonso.mp4" data-start="6.2" data-duration="5.2" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-3"><video id="v3" src="assets/clips/r3_verstappen.mp4" data-start="11.4" data-duration="7.6" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-2"><video id="v2" src="assets/clips/r2_hamilton.mp4" data-start="19.0" data-duration="7.8" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-1"><video id="v1" src="assets/clips/r1_sainz.mp4" data-start="26.8" data-duration="6.4" muted playsinline preload="auto"></video></div>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="flash-hit"></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark (top: 258px) -->
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="top-header">TOP 5 <span class="ice">COLDEST</span> F1 RADIOS</div>
+
+    <!-- Progressive Live Ranking List (5 -> 1) -->
+    <div id="rank-list">
+      <div class="rank-row r1"><div class="rank-num">1.</div><div class="rank-label" id="lbl-1">CARLOS SAINZ <span class="tag">· On Purpose</span></div></div>
+      <div class="rank-row r2"><div class="rank-num">2.</div><div class="rank-label" id="lbl-2">LEWIS HAMILTON <span class="tag">· Leave Me To It</span></div></div>
+      <div class="rank-row r3"><div class="rank-num">3.</div><div class="rank-label" id="lbl-3">MAX VERSTAPPEN <span class="tag">· Just Flying</span></div></div>
+      <div class="rank-row r4"><div class="rank-num">4.</div><div class="rank-label" id="lbl-4">FERNANDO ALONSO <span class="tag">· Bye Bye!</span></div></div>
+      <div class="rank-row r5"><div class="rank-num">5.</div><div class="rank-label" id="lbl-5">OSCAR PIASTRI <span class="tag">· Zero Heartbeat</span></div></div>
+    </div>
+
+    <!-- Bilingual EN + TH Subtitles (1:1 synced to real F1 radio quotes, ZERO end-screen comment-bait!) -->
+    <div class="radio-sub" id="sub-5">
+      <div class="driver-pill">#5 · OSCAR PIASTRI · CHINESE GP</div>
+      <div class="sub-en">“Yeah, mega job guys. Thank you very much.”</div>
+      <div class="sub-th">เพิ่งชนะ F1 แต่เสียงนิ่งเหมือนเพิ่งจอดรถหน้าบ้าน</div>
+    </div>
+    <div class="radio-sub" id="sub-4">
+      <div class="driver-pill">#4 · FERNANDO ALONSO · BAHRAIN GP</div>
+      <div class="sub-en">“YES! BYE BYE!”</div>
+      <div class="sub-th">แซงขาดแบบไม่หันหลังกลับ</div>
+    </div>
+    <div class="radio-sub" id="sub-3">
+      <div class="driver-pill">#3 · MAX VERSTAPPEN · RED BULL RACING</div>
+      <div class="sub-en">“Yes guys! We were just flying. Thank you so much.”</div>
+      <div class="sub-th">ทิ้งห่างทั้งกริดแล้วพูดชิลๆ เหมือนขับเล่น</div>
+    </div>
+    <div class="radio-sub" id="sub-2">
+      <div class="driver-pill">#2 · LEWIS HAMILTON · MERCEDES</div>
+      <div class="sub-en">“Leave me to it, Bono.”</div>
+      <div class="sub-th">โหมดโฟกัสเต็มร้อย ห้ามใครรบกวน</div>
+    </div>
+    <div class="radio-sub rank1" id="sub-1">
+      <div class="driver-pill">#1 · CARLOS SAINZ · SINGAPORE GP 2023</div>
+      <div class="sub-en">“Lando 0.8 with DRS.” — “Yeah, it’s on purpose.”</div>
+      <div class="sub-th">“ใช่... ผมตั้งใจปล่อยให้เขาจี้เอง”</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const ranks = [
+        { cid: "#clip-5", lbl: "#lbl-5", sub: "#sub-5", start: 0.0,  dur: 6.2 },
+        { cid: "#clip-4", lbl: "#lbl-4", sub: "#sub-4", start: 6.2,  dur: 5.2 },
+        { cid: "#clip-3", lbl: "#lbl-3", sub: "#sub-3", start: 11.4, dur: 7.6 },
+        { cid: "#clip-2", lbl: "#lbl-2", sub: "#sub-2", start: 19.0, dur: 7.8 },
+        { cid: "#clip-1", lbl: "#lbl-1", sub: "#sub-1", start: 26.8, dur: 6.4 },
+      ];
+
+      function addCutFX(t, amp, flash) {
+        tl.to("#camera-rig", { x: -amp, y: amp * 0.4, duration: 0.04, ease: "none" }, t);
+        tl.to("#camera-rig", { x: amp * 0.7, y: -amp * 0.3, duration: 0.04, ease: "none" }, t + 0.04);
+        tl.to("#camera-rig", { x: 0, y: 0, duration: 0.08, ease: "power2.out" }, t + 0.08);
+        tl.fromTo("#flash-hit", { opacity: flash }, { opacity: 0, duration: 0.18, ease: "power3.out" }, t);
+      }
+
+      ranks.forEach((r, idx) => {
+        tl.set(r.cid, { opacity: 1, zIndex: 2 + idx }, r.start);
+        tl.fromTo(r.cid, { scale: 1.07 }, { scale: 1.00, duration: 0.28, ease: "power3.out" }, r.start);
+        tl.to(r.cid, { scale: 1.03, duration: r.dur - 0.28, ease: "none" }, r.start + 0.28);
+        if (idx > 0) {
+          addCutFX(r.start, idx === 4 ? 11 : 7, idx === 4 ? 0.50 : 0.26);
+        }
+        if (idx < ranks.length - 1) {
+          tl.set(r.cid, { opacity: 0 }, r.start + r.dur);
+        }
+
+        // Reveal rank row permanently on the vertical countdown list
+        tl.to(r.lbl, { opacity: 1, x: 0, duration: 0.28, ease: "power3.out" }, r.start + 0.10);
+
+        // Bilingual radio subtitle
+        tl.fromTo(r.sub, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, r.start + 0.15);
+        if (idx < ranks.length - 1) {
+          tl.to(r.sub, { opacity: 0, y: -8, duration: 0.16, ease: "power2.in" }, r.start + r.dur - 0.18);
+        }
+      });
+
+      tl.set({}, {}, 33.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

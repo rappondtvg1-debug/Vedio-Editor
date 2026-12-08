@@ -30,6 +30,7 @@ const BRIEFS = join(ROOT, 'Briefs');
 const EXPORTS = join(ROOT, 'Exports');
 const MEMORY = join(ROOT, 'Memory');
 const MODELS = join(ROOT, 'Raw Footages', '3d-models');
+const HYPERFRAMES = join(ROOT, 'hyperframes');
 const QUEUE_SCRIPT = join(ROOT, 'scripts', 'studio-queue.mjs');
 const CMD_HISTORY_FILE = join(__dirname, '.command-history.json');
 const TARGET_LABELS = {
@@ -71,7 +72,8 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.glb': 'model/gltf-binary', '.md': 'text/markdown; charset=utf-8',
+  '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.glb': 'model/gltf-binary', '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -288,6 +290,50 @@ function buildExports(calendarItems) {
   return kits.sort((a, b) => b.date.localeCompare(a.date) || b.folder.localeCompare(a.folder));
 }
 
+// ───────────────────────────── pre-render previews (hyperframes/*) ─────────────────────────────
+function buildPreviews() {
+  const list = [];
+  for (const project of safeReaddir(HYPERFRAMES)) {
+    if (!/^[\w.-]+$/.test(project) || project.startsWith('.')) continue;
+    const dir = join(HYPERFRAMES, project);
+    const dirSt = safeStat(dir);
+    if (!dirSt?.isDirectory()) continue;
+    const indexPath = join(dir, 'index.html');
+    const draftPath = join(dir, 'preview', 'draft.mp4');
+    const idxSt = safeStat(indexPath);
+    const drSt = safeStat(draftPath);
+    const hasLiveHtml = Boolean(idxSt?.isFile());
+    const hasDraftMp4 = Boolean(drSt?.isFile());
+    if (!hasLiveHtml && !hasDraftMp4) continue;
+
+    let title = project.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    let durationSec = null;
+    if (hasLiveHtml) {
+      const html = readText(indexPath) || '';
+      const tm = html.match(/<title>([^<]+)<\/title>/i);
+      if (tm && tm[1].trim()) title = tm[1].trim();
+      const dm = html.match(/data-duration=["']([\d.]+)["']/i);
+      if (dm) durationSec = Number(dm[1]);
+    }
+
+    const updatedMs = Math.max(drSt?.mtimeMs || 0, idxSt?.mtimeMs || 0, dirSt.mtimeMs || 0);
+    const encProj = encodeURIComponent(project);
+    list.push({
+      project,
+      title,
+      durationSec,
+      hasDraftMp4,
+      draftUrl: hasDraftMp4 ? `/api/preview/${encProj}/preview/draft.mp4` : null,
+      draftSizeMB: hasDraftMp4 ? Number((drSt.size / (1024 * 1024)).toFixed(2)) : null,
+      hasLiveHtml,
+      liveUrl: hasLiveHtml ? `/api/preview/${encProj}/index.html` : null,
+      updatedAt: updatedMs ? new Date(updatedMs).toISOString() : null,
+      _ms: updatedMs,
+    });
+  }
+  return list.sort((a, b) => b._ms - a._ms).map(({ _ms, ...rest }) => rest);
+}
+
 // ───────────────────────────── memory ─────────────────────────────
 function buildMemory() {
   const raw = readText(join(MEMORY, 'feedback-log.jsonl')) || '';
@@ -451,6 +497,7 @@ function buildState() {
     calendar,
     agents: buildAgents(calendar, cronLog, swarm, now),
     exports: buildExports(calendar.dualItems || calendar.items || []),
+    previews: buildPreviews(),
     feedbackLog: memory.feedbackLog,
     feedbackTotal: memory.feedbackTotal,
     preferences: memory.preferences,
@@ -530,6 +577,32 @@ function serveMedia(req, res, folder, file, subdir = null) {
   let exportsReal; try { exportsReal = realpathSync(EXPORTS); } catch { exportsReal = EXPORTS; }
   if (!isInside(real, exportsReal)) { res.writeHead(403); res.end('Forbidden'); return; }
   streamFile(req, res, real, { cache: 'private, max-age=60' });
+}
+
+function servePreview(req, res, project, relPath) {
+  let proj; let rel;
+  try {
+    proj = decodeURIComponent(project);
+    rel = decodeURIComponent(relPath || 'index.html');
+  } catch { res.writeHead(400); res.end('Bad request'); return; }
+  if (!/^[\w.-]+$/.test(proj) || proj.startsWith('.') || proj.includes('..') || rel.includes('\0') || rel.includes('..')) {
+    res.writeHead(403); res.end('Forbidden'); return;
+  }
+  if (!rel || rel === '/') rel = 'index.html';
+  const projRoot = join(HYPERFRAMES, proj);
+  if (!isInside(projRoot, HYPERFRAMES)) { res.writeHead(403); res.end('Forbidden'); return; }
+  const target = normalize(join(projRoot, rel));
+  if (!isInside(target, projRoot)) { res.writeHead(403); res.end('Forbidden'); return; }
+  let real; let projReal; let hfReal;
+  try {
+    hfReal = realpathSync(HYPERFRAMES);
+    projReal = realpathSync(projRoot);
+    real = realpathSync(target);
+  } catch { res.writeHead(404); res.end('Not found'); return; }
+  if (!isInside(projReal, hfReal) || !isInside(real, projReal)) {
+    res.writeHead(403); res.end('Forbidden'); return;
+  }
+  streamFile(req, res, real, { cache: 'no-cache' });
 }
 
 function serveModel(req, res, file) {
@@ -729,6 +802,8 @@ const server = createServer(async (req, res) => {
       if (mediaSub) return serveMedia(req, res, mediaSub[2], mediaSub[3], mediaSub[1]);
       const media = p.match(/^\/api\/media\/([^/]+)\/([^/]+)$/);
       if (media) return serveMedia(req, res, media[1], media[2], null);
+      const previewMatch = p.match(/^\/api\/preview\/([^/]+)(?:\/(.*))?$/);
+      if (previewMatch) return servePreview(req, res, previewMatch[1], previewMatch[2] || 'index.html');
       const model = p.match(/^\/api\/models\/([^/]+)$/);
       if (model) return serveModel(req, res, model[1]);
       if (p.startsWith('/api/')) return sendJson(res, 404, { ok: false, error: 'not found' });

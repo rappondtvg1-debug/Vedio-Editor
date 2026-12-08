@@ -695,11 +695,11 @@ class GarageScene3D {
     ];
     this._buildChair(4.0, -2.3, Math.PI / 2, 0x1e3a8a);
 
-    // Wall Clock Screen (19:30 / 18:30)
+    // Wall Clock Screen (On-Demand Studio / Prime 18:30)
     this.radarClock = makeScreenCanvas(192, 96, (g, w, h, info = {}) => {
       g.fillStyle = '#070b14'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#94a3b8'; g.font = 'bold 12px monospace'; g.fillText('AUTO-EDIT 19:30', 12, 24);
-      g.fillStyle = '#f43f5e'; g.font = 'bold 20px monospace'; g.fillText(info.edit || '--:--:--', 12, 46);
+      g.fillStyle = '#94a3b8'; g.font = 'bold 12px monospace'; g.fillText('STUDIO MODE', 12, 24);
+      g.fillStyle = '#38bdf8'; g.font = 'bold 18px monospace'; g.fillText('ON-DEMAND', 12, 46);
       g.fillStyle = '#94a3b8'; g.font = 'bold 12px monospace'; g.fillText('PRIME 18:30', 12, 68);
       g.fillStyle = '#10b981'; g.font = 'bold 20px monospace'; g.fillText(info.pub || '--:--:--', 12, 88);
     });
