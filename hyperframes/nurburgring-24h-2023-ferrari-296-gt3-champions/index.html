@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>World Champions — 24h Nürburgring 2023 Ferrari 296 GT3 #30 (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #080406;
+      font-family: "Montserrat", "Kanit", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #080406;
+    }
+
+    #poster-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      background: #080406;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    #poster-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3840px;
+      height: 2400px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #crop-frame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 668px;
+      height: 572px;
+      transform-origin: 0 0;
+      border: 3px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.76), 0 0 36px rgba(220, 38, 38, 0.32);
+      pointer-events: none;
+      z-index: 34;
+    }
+    #crop-frame .grid-v1, #crop-frame .grid-v2,
+    #crop-frame .grid-h1, #crop-frame .grid-h2 {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    #crop-frame .grid-v1 { top: 0; bottom: 0; left: 33.33%; width: 1px; }
+    #crop-frame .grid-v2 { top: 0; bottom: 0; left: 66.66%; width: 1px; }
+    #crop-frame .grid-h1 { left: 0; right: 0; top: 33.33%; height: 1px; }
+    #crop-frame .grid-h2 { left: 0; right: 0; top: 66.66%; height: 1px; }
+
+    .crop-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: #ffffff;
+      border-style: solid;
+    }
+    .cc-tl { top: -5px; left: -5px; border-width: 7px 0 0 7px; }
+    .cc-tr { top: -5px; right: -5px; border-width: 7px 7px 0 0; }
+    .cc-bl { bottom: -5px; left: -5px; border-width: 0 0 7px 7px; }
+    .cc-br { bottom: -5px; right: -5px; border-width: 0 7px 7px 0; }
+
+    #poster-hook {
+      position: absolute;
+      top: 1188px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 38;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #poster-hook .hook-thai {
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      line-height: 1.18;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.98), 0 0 22px rgba(255, 212, 82, 0.45);
+    }
+    #poster-hook .hook-sub {
+      margin-top: 4px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.10em;
+      color: #ffd452;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.98);
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+      z-index: 5;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.14) saturate(1.12) brightness(0.97);
+    }
+
+    #grade-cinema {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        rgba(255, 210, 90, 0.03) 0%,
+        rgba(48, 8, 12, 0.16) 65%,
+        rgba(6, 3, 5, 0.62) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.82;
+      z-index: 20;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(6, 3, 5, 0.68) 0%, rgba(6, 3, 5, 0.0) 22%, rgba(6, 3, 5, 0.0) 56%, rgba(6, 3, 5, 0.88) 100%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 56%, rgba(8, 2, 4, 0.50) 100%);
+      z-index: 24;
+    }
+
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.78;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .stamp-bar {
+      position: absolute;
+      top: 312px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 1.0), 0 0 24px rgba(0, 0, 0, 0.95);
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .stamp-bar .gold { color: #ffd452; }
+
+    .sub-line {
+      position: absolute;
+      top: 1136px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+    .sub-line .sub-en {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 31px;
+      line-height: 1.24;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+    .sub-line .sub-th {
+      margin-top: 8px;
+      font-family: "Kanit", sans-serif;
+      font-weight: 600;
+      font-size: 33px;
+      line-height: 1.24;
+      color: #ffe28a;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0), 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 26px rgba(0, 0, 0, 0.85);
+    }
+    .sub-line.hero-final .sub-en {
+      font-size: 36px;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      text-shadow: 0 5px 22px rgba(0, 0, 0, 1.0), 0 0 26px rgba(255, 212, 82, 0.55);
+    }
+    .sub-line.hero-final .sub-th {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffd452;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="52" data-width="1080" data-height="1920">
+    <!-- ABBA starting STRICTLY at 00:00 + 1:1 synced COMPLETE-SENTENCE @24hNBR English finish commentary (-14.0 LUFS) -->
+    <audio id="master-audio" src="assets/audio/master-52.0s-v1.mp3" data-start="0" data-duration="52"></audio>
+
+    <div id="camera-rig">
+      <div class="clip-layer" id="clip-01"><video id="v01" src="assets/clips/n01_daylight.mp4" data-start="3.2" data-duration="9.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-02"><video id="v02" src="assets/clips/n02_night.mp4" data-start="12.2" data-duration="11.0" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-03"><video id="v03" src="assets/clips/n03_flag.mp4" data-start="23.2" data-duration="16.5" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-04"><video id="v04" src="assets/clips/n04_pace.mp4" data-start="39.7" data-duration="7.8" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-05"><video id="v05" src="assets/clips/n05_trophy.mp4" data-start="47.5" data-duration="4.5" muted playsinline preload="auto"></video></div>
+    </div>
+
+    <div id="grade-cinema"></div>
+    <div id="vignette"></div>
+
+    <!-- Stage 1 (0.0s - 3.2s Tightened): 4K Hall of Champions Poster Crop-Zoom locking onto 2023 · FRIKADELLI TEAM -->
+    <div id="poster-stage">
+      <img id="poster-img" src="assets/posters/nurburgring-24h-champions-4k.png" alt="24h Nurburgring Winners" data-layout-allow-overflow />
+      <div id="crop-frame">
+        <div class="grid-v1"></div>
+        <div class="grid-v2"></div>
+        <div class="grid-h1"></div>
+        <div class="grid-h2"></div>
+        <div class="crop-corner cc-tl"></div>
+        <div class="crop-corner cc-tr"></div>
+        <div class="crop-corner cc-bl"></div>
+        <div class="crop-corner cc-br"></div>
+      </div>
+      <div id="poster-hook">
+        <div class="hook-thai">20 ปีที่ค่ายเยอรมันครองนรกสีเขียว...<br/>จน Ferrari #30 บุกมาคว้าแชมป์ครั้งแรก!</div>
+        <div class="hook-sub">FRIKADELLI RACING #30 · FERRARI 296 GT3</div>
+      </div>
+    </div>
+
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    <div class="stamp-bar" id="st-01">24H NÜRBURGRING · <span class="gold">2023</span></div>
+    <div class="stamp-bar" id="st-02">162 LAPS · <span class="gold">N24 DISTANCE RECORD</span></div>
+    <div class="stamp-bar" id="st-03">FIRST OVERALL N24 WIN · <span class="gold">FERRARI</span></div>
+
+    <!-- Verified Fact & 1:1 Synced Complete-Sentence Bilingual Subtitles (ZERO empty "World Record" claims, ZERO mid-sentence cuts!) -->
+    <div class="sub-line" id="sub-01">
+      <div class="sub-en">20 YEARS OF GERMAN DOMINANCE ON THE NORDSCHLEIFE</div>
+      <div class="sub-th">ตลอด 20 ปีเต็ม นรกสีเขียวคืออาณาจักรของค่ายรถเยอรมัน — จน Ferrari 296 GT3 ลงสนาม!</div>
+    </div>
+    <div class="sub-line" id="sub-02">
+      <div class="sub-en">162 LAPS (~4,085 KM) · N24 RACE DISTANCE RECORD</div>
+      <div class="sub-th">วิ่งครบ 162 รอบ ทำลายสถิติระยะทางสูงสุดของรายการ 24h Nürburgring</div>
+    </div>
+    <!-- Take 3 (23.20 - 39.70s, n24_2023_finish.mp4 191.50 - 208.00s) -->
+    <div class="sub-line" id="sub-03">
+      <div class="sub-en">“21 years after the last non-German marque — it’s Frikadelli and Ferrari...”</div>
+      <div class="sub-th">21 ปีหลังจากค่ายรถนอกเยอรมันครั้งล่าสุด — วันนี้เป็นของ Frikadelli และ Ferrari!</div>
+    </div>
+    <div class="sub-line" id="sub-04">
+      <div class="sub-en">“...as the 296 comes of age at the first time of asking, and wins the 51st 24h Nürburgring!”</div>
+      <div class="sub-th">...296 GT3 ผงาดคว้าแชมป์ 24h Nürburgring ครั้งที่ 51 ได้ตั้งแต่ปีแรกที่ลงแข่ง!</div>
+    </div>
+    <!-- Take 4 (39.70 - 47.50s, n24_2023_finish.mp4 242.50 - 250.30s) -->
+    <div class="sub-line" id="sub-05">
+      <div class="sub-en">“There just was no answer at all from anybody for the pace of that Frikadelli Ferrari — remarkable!”</div>
+      <div class="sub-th">ไม่มีใครต้านทานความเร็วของ Frikadelli Ferrari #30 ได้เลย — ยอดเยี่ยมอย่างแท้จริง!</div>
+    </div>
+    <!-- Take 5 (47.50 - 52.00s, clean 4.5s celebration, ZERO end-screen comment-bait!) -->
+    <div class="sub-line hero-final" id="sub-06">
+      <div class="sub-en">2023 24H NÜRBURGRING WINNERS</div>
+      <div class="sub-th">PITTARD · BAMBER · CATSBURG · FERNÁNDEZ LASER</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      function posterPos(px, py, s) {
+        return { x: 540 - px * s, y: 860 - py * s, scale: s };
+      }
+
+      // 0.0s - 3.2s (Tightened Level 1 Cinematic): GPU 4K Poster Crop Zoom-In locking onto 2023 · FRIKADELLI TEAM (Row 4 Col 4: px=2220, py=2082)
+      tl.set("#poster-img", posterPos(1920, 1200, 0.27), 0);
+      tl.set("#crop-frame", { x: 190, y: 600, scaleX: 640 / 668, scaleY: 480 / 572 }, 0);
+      tl.set("#st-01", { opacity: 1 }, 0);
+
+      // Immediate Cold-Open Hook visible within 0.0-1.5s!
+      tl.fromTo("#poster-hook", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.30, ease: "power3.out" }, 0.08);
+
+      tl.to("#poster-img", { ...posterPos(2100, 1740, 0.62), duration: 1.05, ease: "power2.inOut" }, 0.10);
+      tl.to("#crop-frame", { x: 140, y: 550, scaleX: 720 / 668, scaleY: 550 / 572, duration: 1.05, ease: "power2.inOut" }, 0.10);
+
+      tl.to("#poster-img", { ...posterPos(2220, 2082, 1.18), duration: 1.10, ease: "power3.inOut" }, 1.15);
+      tl.to("#crop-frame", { x: 206, y: 574, scaleX: 1.0, scaleY: 1.0, duration: 1.10, ease: "power3.inOut" }, 1.15);
+
+      tl.to("#poster-img", { ...posterPos(2220, 2082, 1.25), duration: 0.95, ease: "none" }, 2.25);
+      tl.to("#crop-frame", { x: 185, y: 556, scaleX: 710 / 668, scaleY: 605 / 572, duration: 0.95, ease: "none" }, 2.25);
+
+      tl.set("#poster-stage", { opacity: 0 }, 3.20);
+
+      // Smooth chapter stamp swaps (Level 1 Cinematic: clean & unhurried)
+      tl.to("#st-01", { opacity: 0, duration: 0.22 }, 12.00);
+      tl.to("#st-02", { opacity: 1, duration: 0.28 }, 12.22);
+      tl.to("#st-02", { opacity: 0, duration: 0.22 }, 39.50);
+      tl.to("#st-03", { opacity: 1, duration: 0.28 }, 39.72);
+
+      const clips = [
+        { cid: "#clip-01", start: 3.20,  dur: 9.00  },
+        { cid: "#clip-02", start: 12.20, dur: 11.00 },
+        { cid: "#clip-03", start: 23.20, dur: 16.50 },
+        { cid: "#clip-04", start: 39.70, dur: 7.80  },
+        { cid: "#clip-05", start: 47.50, dur: 4.50  },
+      ];
+
+      clips.forEach((c, idx) => {
+        tl.set(c.cid, { opacity: 1, zIndex: 2 + idx }, c.start);
+        tl.fromTo(c.cid, { scale: 1.045 }, { scale: 1.00, duration: 0.36, ease: "power2.out" }, c.start);
+        tl.to(c.cid, { scale: 1.03, duration: c.dur - 0.36, ease: "none" }, c.start + 0.36);
+        if (idx < clips.length - 1) {
+          tl.set(c.cid, { opacity: 0 }, c.start + c.dur);
+        }
+      });
+
+      const subs = [
+        { id: "#sub-01", start: 3.55,  end: 11.75 },
+        { id: "#sub-02", start: 12.60, end: 22.65 },
+        { id: "#sub-03", start: 23.40, end: 29.50 },
+        { id: "#sub-04", start: 29.65, end: 39.35 },
+        { id: "#sub-05", start: 39.90, end: 47.15 },
+        { id: "#sub-06", start: 47.65, end: 51.75 },
+      ];
+
+      subs.forEach((s) => {
+        tl.fromTo(s.id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, s.start);
+        tl.to(s.id, { opacity: 0, y: -8, duration: 0.18, ease: "power2.in" }, s.end);
+      });
+
+      tl.set({}, {}, 52.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

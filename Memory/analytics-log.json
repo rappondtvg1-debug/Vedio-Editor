@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "channel": "Ackermann Thailand (Ackermann GARAGE)",
+  "policy": "Record REAL YouTube Shorts and TikTok analytics ONLY at 24h, 72h, and 7d checkpoints. NEVER fabricate placeholder numbers.",
+  "checkpoints": ["24h", "72h", "7d"],
+  "platforms": ["youtube_shorts", "tiktok"],
+  "diagnosticCategories": [
+    "Distribution / Privacy Check",
+    "Hook",
+    "Storytelling",
+    "Retention",
+    "Payoff",
+    "Shareability",
+    "Audience Match",
+    "Healthy / Scale Candidate"
+  ],
+  "entries": []
+}

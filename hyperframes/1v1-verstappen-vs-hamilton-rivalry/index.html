@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>1v1 Rivalry Battle — Max Verstappen vs Lewis Hamilton (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #05070e;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #05070e;
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.18) saturate(1.16) brightness(0.95);
+    }
+
+    /* 50:50 Split-Screen Stage (Cold-Open 0-2.78s & Climax Tie 28.62-32.0s) */
+    .split-stage {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      z-index: 14;
+      overflow: hidden;
+    }
+    .split-half {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      height: 960px;
+      overflow: hidden;
+    }
+    .split-top { top: 0; border-bottom: 3px solid rgba(225, 6, 0, 0.90); }
+    .split-bot { top: 960px; border-top: 3px solid rgba(0, 210, 190, 0.90); }
+    .split-half video {
+      width: 1080px;
+      height: 960px;
+      object-fit: cover;
+      filter: contrast(1.18) saturate(1.16) brightness(0.94);
+    }
+    .split-seam {
+      position: absolute;
+      top: 956px;
+      left: 0;
+      width: 1080px;
+      height: 8px;
+      background: linear-gradient(90deg, #e10600 0%, #ffd452 50%, #00d2be 100%);
+      box-shadow: 0 0 28px rgba(255, 212, 82, 0.90);
+      z-index: 22;
+    }
+    .vs-medallion {
+      position: absolute;
+      top: 912px;
+      left: 442px;
+      width: 116px;
+      height: 96px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #e10600 0%, #101424 48%, #00b8a9 100%);
+      border: 3px solid #ffd452;
+      box-shadow: 0 8px 34px rgba(0, 0, 0, 0.95), 0 0 28px rgba(255, 212, 82, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 46px;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      z-index: 26;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 6, 14, 0.78) 0%, rgba(4, 6, 14, 0.0) 24%, rgba(4, 6, 14, 0.0) 56%, rgba(4, 6, 14, 0.88) 100%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 54%, rgba(4, 6, 14, 0.58) 100%);
+      z-index: 28;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark (top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.80;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.98));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* LIVE TICKING 1v1 SCOREBOARD BAR (strictly inside Universal Safe Box top: 312px, X: 90..890px!) */
+    #scoreboard {
+      position: absolute;
+      top: 312px;
+      left: 110px;
+      width: 760px;
+      height: 84px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, rgba(160, 8, 18, 0.92) 0%, rgba(12, 16, 28, 0.95) 50%, rgba(0, 128, 118, 0.92) 100%);
+      border: 2px solid rgba(255, 212, 82, 0.75);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 48;
+      pointer-events: none;
+    }
+    .sb-side {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .sb-name {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+    .sb-score-box {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sb-digit {
+      position: absolute;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 44px;
+      color: #ffd452;
+      opacity: 0;
+    }
+    .sb-vs {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      color: #ffd452;
+    }
+
+    /* Cold-Open Hook Banner (0.0-2.78s, inside Universal Safe Box) */
+    #cold-hook {
+      position: absolute;
+      top: 1086px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cold-hook .ch-main {
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 56px;
+      line-height: 1.08;
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 1.0), 0 0 24px rgba(225, 6, 0, 0.55);
+    }
+    #cold-hook .ch-sub {
+      margin-top: 8px;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      color: #ffd452;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0);
+    }
+
+    /* Active 1v1 Stat Round Card (strictly inside Universal Safe Box Y: 1030..1340px) */
+    .round-card {
+      position: absolute;
+      top: 1036px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .round-cat {
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 62px;
+      line-height: 1.08;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 1.0);
+    }
+    .round-winner {
+      opacity: 0;
+      margin-top: 10px;
+      display: inline-block;
+      padding: 8px 34px;
+      border-radius: 16px;
+      font-family: "Montserrat", "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 44px;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.92);
+    }
+    .win-max {
+      background: linear-gradient(90deg, #b80012 0%, #e10600 60%, #ff5252 100%);
+      border: 2.5px solid #ffd452;
+    }
+    .win-ham {
+      background: linear-gradient(90deg, #007a70 0%, #00b8a9 65%, #38e8d8 100%);
+      border: 2.5px solid #ffffff;
+      color: #031917;
+    }
+
+    /* Final Climax Tie Card (28.62-32.0s, ZERO end-screen comment-bait!) */
+    #card-finale {
+      position: absolute;
+      top: 1068px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      z-index: 46;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #card-finale .fin-score {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 86px;
+      line-height: 1.0;
+      color: #ffd452;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 1.0), 0 0 32px rgba(255, 212, 82, 0.75);
+    }
+    #card-finale .fin-sub {
+      margin-top: 6px;
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 40px;
+      color: #ffffff;
+      text-shadow: 0 5px 22px rgba(0, 0, 0, 1.0);
+    }
+    #card-finale .fin-meta {
+      margin-top: 4px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.10em;
+      color: #e2e8f0;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 1.0);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1920">
+    <!-- NUNCA MUDA (-ss 12.0 -t 32.0, 129.6 BPM, beat-sync verified via beats.json, -14.0 LUFS) -->
+    <audio id="master-audio" src="assets/audio/master-32s-v1.mp3" data-start="0" data-duration="32"></audio>
+
+    <div id="camera-rig">
+      <!-- Cold-Open 50:50 Split-Screen (0.00-2.78s) -->
+      <div class="split-stage" id="split-open">
+        <div class="split-half split-top"><video id="v_open_max" src="assets/clips/open_max_top.mp4" data-start="0" data-duration="2.78" muted playsinline preload="auto"></video></div>
+        <div class="split-half split-bot"><video id="v_open_ham" src="assets/clips/open_ham_bot.mp4" data-start="0" data-duration="2.78" muted playsinline preload="auto"></video></div>
+        <div class="split-seam"></div>
+        <div class="vs-medallion">VS</div>
+      </div>
+
+      <!-- 6 Full-Screen Dynamic Speed-Ramped 1v1 Rounds -->
+      <div class="clip-layer" id="clip-r1"><video id="v_r1" src="assets/clips/r1_max_quali.mp4" data-start="2.78" data-duration="4.61" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-r2"><video id="v_r2" src="assets/clips/r2_ham_pace.mp4" data-start="7.39" data-duration="4.62" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-r3"><video id="v_r3" src="assets/clips/r3_max_pass.mp4" data-start="12.01" data-duration="4.61" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-r4"><video id="v_r4" src="assets/clips/r4_ham_calm.mp4" data-start="16.62" data-duration="4.60" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-r5"><video id="v_r5" src="assets/clips/r5_max_wet.mp4" data-start="21.22" data-duration="3.71" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="clip-r6"><video id="v_r6" src="assets/clips/r6_ham_titles.mp4" data-start="24.93" data-duration="3.69" muted playsinline preload="auto"></video></div>
+
+      <!-- Finale 50:50 Split-Screen (28.62-32.00s) -->
+      <div class="split-stage" id="split-end">
+        <div class="split-half split-top"><video id="v_end_max" src="assets/clips/end_max_top.mp4" data-start="28.62" data-duration="3.38" muted playsinline preload="auto"></video></div>
+        <div class="split-half split-bot"><video id="v_end_ham" src="assets/clips/end_ham_bot.mp4" data-start="28.62" data-duration="3.38" muted playsinline preload="auto"></video></div>
+        <div class="split-seam"></div>
+        <div class="vs-medallion">VS</div>
+      </div>
+    </div>
+
+    <div id="vignette"></div>
+
+    <!-- Official Verbatim Ackermann GARAGE Watermark (top: 258px) -->
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+
+    <!-- Live Ticking 1v1 Scoreboard -->
+    <div id="scoreboard">
+      <div class="sb-side">
+        <div class="sb-name">MAX #33</div>
+        <div class="sb-score-box" id="box-max">
+          <div class="sb-digit" id="m0">0</div>
+          <div class="sb-digit" id="m1">1</div>
+          <div class="sb-digit" id="m2">2</div>
+          <div class="sb-digit" id="m3">3</div>
+        </div>
+      </div>
+      <div class="sb-vs">1V1</div>
+      <div class="sb-side">
+        <div class="sb-score-box" id="box-ham">
+          <div class="sb-digit" id="h0">0</div>
+          <div class="sb-digit" id="h1">1</div>
+          <div class="sb-digit" id="h2">2</div>
+          <div class="sb-digit" id="h3">3</div>
+        </div>
+        <div class="sb-name">LEWIS #44</div>
+      </div>
+    </div>
+
+    <!-- Cold-Open Hook (0-2.78s) -->
+    <div id="cold-hook">
+      <div class="ch-main">369.5 แต้มเท่ากัน... ใครเหนือกว่า?!</div>
+      <div class="ch-sub">MAX VERSTAPPEN vs LEWIS HAMILTON</div>
+    </div>
+
+    <!-- 6 Beat-Synced 1v1 Stat Rounds -->
+    <div class="round-card" id="rc-1">
+      <div class="round-cat">รอบคัดเลือก</div>
+      <div class="round-winner win-max" id="rw-1">MAX VERSTAPPEN +1</div>
+    </div>
+    <div class="round-card" id="rc-2">
+      <div class="round-cat">ถนอมยาง &amp; เรซเพซ</div>
+      <div class="round-winner win-ham" id="rw-2">LEWIS HAMILTON +1</div>
+    </div>
+    <div class="round-card" id="rc-3">
+      <div class="round-cat">การแซง</div>
+      <div class="round-winner win-max" id="rw-3">MAX VERSTAPPEN +1</div>
+    </div>
+    <div class="round-card" id="rc-4">
+      <div class="round-cat">ความนิ่ง &amp; ประสบการณ์</div>
+      <div class="round-winner win-ham" id="rw-4">LEWIS HAMILTON +1</div>
+    </div>
+    <div class="round-card" id="rc-5">
+      <div class="round-cat">ขับฝน</div>
+      <div class="round-winner win-max" id="rw-5">MAX VERSTAPPEN +1</div>
+    </div>
+    <div class="round-card" id="rc-6">
+      <div class="round-cat">แชมป์โลก &amp; ตำนาน</div>
+      <div class="round-winner win-ham" id="rw-6">LEWIS HAMILTON +1</div>
+    </div>
+
+    <!-- Clean Climax Tie Card (ZERO comment-bait!) -->
+    <div id="card-finale">
+      <div class="fin-score">3 — 3</div>
+      <div class="fin-sub">สองสไตล์ที่เปลี่ยนประวัติศาสตร์ F1</div>
+      <div class="fin-meta">4× vs 7× WORLD CHAMPIONS</div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Initial score 0 - 0
+      tl.set("#m0", { opacity: 1 }, 0);
+      tl.set("#h0", { opacity: 1 }, 0);
+
+      // Cold-Open 50:50 Split-Screen (0.00 - 2.78s)
+      tl.set("#split-open", { opacity: 1 }, 0);
+      tl.fromTo("#cold-hook", { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.24, ease: "power3.out" }, 0.04);
+      tl.to("#cold-hook", { opacity: 0, duration: 0.16 }, 2.60);
+      tl.set("#split-open", { opacity: 0 }, 2.78);
+
+      function slamPunch(t, boxSel) {
+        // Narrative-justified micro-shake + scoreboard pulse ONLY on winner slam!
+        tl.to("#camera-rig", { x: -8, y: 4, duration: 0.04, ease: "none" }, t);
+        tl.to("#camera-rig", { x: 6, y: -3, duration: 0.04, ease: "none" }, t + 0.04);
+        tl.to("#camera-rig", { x: 0, y: 0, duration: 0.08, ease: "power2.out" }, t + 0.08);
+        tl.fromTo(boxSel, { scale: 1.28 }, { scale: 1.0, duration: 0.28, ease: "back.out(2.0)" }, t);
+      }
+
+      const rounds = [
+        { cid: "#clip-r1", rc: "#rc-1", rw: "#rw-1", start: 2.78,  dur: 4.61, slam: 4.61,  oldD: "#m0", newD: "#m1", box: "#box-max" },
+        { cid: "#clip-r2", rc: "#rc-2", rw: "#rw-2", start: 7.39,  dur: 4.62, slam: 9.22,  oldD: "#h0", newD: "#h1", box: "#box-ham" },
+        { cid: "#clip-r3", rc: "#rc-3", rw: "#rw-3", start: 12.01, dur: 4.61, slam: 13.84, oldD: "#m1", newD: "#m2", box: "#box-max" },
+        { cid: "#clip-r4", rc: "#rc-4", rw: "#rw-4", start: 16.62, dur: 4.60, slam: 17.54, oldD: "#h1", newD: "#h2", box: "#box-ham" },
+        { cid: "#clip-r5", rc: "#rc-5", rw: "#rw-5", start: 21.22, dur: 3.71, slam: 23.08, oldD: "#m2", newD: "#m3", box: "#box-max" },
+        { cid: "#clip-r6", rc: "#rc-6", rw: "#rw-6", start: 24.93, dur: 3.69, slam: 26.77, oldD: "#h2", newD: "#h3", box: "#box-ham" },
+      ];
+
+      rounds.forEach((r, idx) => {
+        tl.set(r.cid, { opacity: 1, zIndex: 2 + idx }, r.start);
+        tl.fromTo(r.cid, { scale: 1.12 }, { scale: 1.00, duration: 0.28, ease: "power4.out" }, r.start);
+        tl.to(r.cid, { scale: 1.04, duration: r.dur - 0.28, ease: "none" }, r.start + 0.28);
+        tl.set(r.cid, { opacity: 0 }, r.start + r.dur);
+
+        // Category title FIRST
+        tl.fromTo(r.rc, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, r.start + 0.08);
+        // Winner slam + live score tick on verified downbeat/drop!
+        tl.fromTo(r.rw, { opacity: 0, scale: 1.38 }, { opacity: 1, scale: 1.0, duration: 0.24, ease: "back.out(1.8)" }, r.slam);
+        tl.set(r.oldD, { opacity: 0 }, r.slam);
+        tl.set(r.newD, { opacity: 1 }, r.slam);
+        slamPunch(r.slam, r.box);
+
+        tl.to(r.rc, { opacity: 0, y: -12, duration: 0.16 }, r.start + r.dur - 0.18);
+      });
+
+      // Finale 50:50 Split-Screen (28.62 - 32.00s)
+      tl.set("#split-end", { opacity: 1 }, 28.62);
+      tl.fromTo("#card-finale", { opacity: 0, scale: 0.85, y: 20 }, { opacity: 1, scale: 1.0, y: 0, duration: 0.34, ease: "back.out(1.6)" }, 28.70);
+
+      tl.set({}, {}, 32.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

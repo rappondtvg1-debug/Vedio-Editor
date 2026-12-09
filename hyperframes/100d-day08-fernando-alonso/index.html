@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Fernando Alonso!! Day 8 v1 (Ackermann GARAGE)</title>
+  <style>
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Kanit";
+      src: url("assets/fonts/Kanit-Black.ttf") format("truetype");
+      font-weight: 800 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Montserrat";
+      src: url("assets/fonts/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 400 900;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #030d0a;
+      font-family: "Kanit", "Montserrat", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #030d0a;
+    }
+
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 540px 960px;
+      will-change: transform;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 540px 960px;
+    }
+
+    .clip-layer video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      filter: contrast(1.16) saturate(1.15) brightness(0.96);
+    }
+
+    #grade-aura {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        rgba(206, 220, 0, 0.04) 0%,
+        rgba(0, 111, 98, 0.22) 64%,
+        rgba(3, 13, 10, 0.78) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.86;
+      z-index: 20;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(3, 13, 10, 0.72) 0%, rgba(3, 13, 10, 0.0) 22%, rgba(3, 13, 10, 0.0) 52%, rgba(3, 13, 10, 0.88) 100%),
+        radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 54%, rgba(3, 13, 10, 0.62) 100%);
+      z-index: 24;
+    }
+
+    /* Official Verbatim Ackermann GARAGE Watermark (top: 258px) */
+    #watermark {
+      position: absolute;
+      top: 258px;
+      left: 540px;
+      transform: translateX(-50%);
+      height: 42px;
+      width: auto;
+      opacity: 0.78;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.96));
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    #series-stamp {
+      position: absolute;
+      top: 312px;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.20em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      z-index: 48;
+      pointer-events: none;
+    }
+    #series-stamp .gold { color: #cedc00; }
+
+    .chapter-card {
+      position: absolute;
+      left: 90px;
+      width: 800px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+    }
+
+    /* Cold-Open Hook Card (0.0-4.3s — visible IMMEDIATELY at 0.05s!) */
+    #card-intro { top: 1010px; }
+    #card-intro .day-pill {
+      display: inline-block;
+      padding: 6px 28px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #006f62 0%, #cedc00 100%);
+      color: #031512;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      box-shadow: 0 6px 24px rgba(0, 111, 98, 0.58);
+      margin-bottom: 12px;
+    }
+    #card-intro .driver-name {
+      font-family: "Montserrat", "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 68px;
+      line-height: 1.04;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.98), 0 0 28px rgba(0, 168, 150, 0.55);
+    }
+    #card-intro .cold-hook {
+      margin-top: 8px;
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      color: #cedc00;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 1.0);
+    }
+
+    /* 2-Step Thai Skill Reveal Card (inside Universal Safe Box Y: 1035..1345px) */
+    .skill-card { top: 1038px; }
+    .skill-card .skill-sub {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+      color: #cedc00;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.98);
+      margin-bottom: 2px;
+    }
+    .skill-card .skill-name {
+      font-family: "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 76px;
+      line-height: 1.06;
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 1.0), 0 0 24px rgba(0, 111, 98, 0.65);
+    }
+    .skill-card .score-reveal {
+      opacity: 0;
+      margin-top: 6px;
+    }
+    .skill-card .skill-score {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 84px;
+      line-height: 1.0;
+      color: #ffd452;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 1.0), 0 0 34px rgba(255, 212, 82, 0.72);
+    }
+    .skill-card .skill-score.perfect {
+      color: #f4ff9c;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 1.0), 0 0 38px rgba(206, 220, 0, 0.92), 0 0 22px rgba(0, 168, 150, 0.85);
+    }
+    .skill-card .skill-score span.denom {
+      font-size: 42px;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .skill-bar-track {
+      position: relative;
+      width: 560px;
+      height: 18px;
+      margin: 12px auto 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.88);
+    }
+    .skill-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #006f62 0%, #00b894 55%, #cedc00 100%);
+      box-shadow: 0 0 24px rgba(206, 220, 0, 0.80);
+    }
+
+    /* Clean Overall Closing Card (ZERO "FINAL RATING", ZERO end-bait text!) */
+    #card-overall { top: 995px; }
+    .overall-panel {
+      width: 750px;
+      margin: 0 auto;
+      padding: 34px 36px 36px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(3, 24, 20, 0.93) 0%, rgba(12, 22, 10, 0.93) 100%);
+      border: 2.5px solid rgba(206, 220, 0, 0.86);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.92), 0 0 36px rgba(0, 111, 98, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    }
+    .overall-driver {
+      font-family: "Montserrat", "Kanit", sans-serif;
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 1.06;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    }
+    .overall-divider {
+      width: 500px;
+      height: 2px;
+      margin: 0 auto 22px;
+      background: linear-gradient(90deg, transparent, rgba(0, 168, 150, 0.95), rgba(206, 220, 0, 0.95), transparent);
+    }
+    .overall-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+    }
+    .overall-score-block { text-align: center; }
+    .overall-label {
+      font-family: "Kanit", sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.90);
+      margin-bottom: 4px;
+    }
+    .overall-val {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 86px;
+      line-height: 0.96;
+      color: #ffd452;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 212, 82, 0.72);
+    }
+    .overall-denom {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 44px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .rank-badge {
+      padding: 12px 38px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #cedc00 0%, #006f62 60%, #022c26 100%);
+      box-shadow: 0 8px 34px rgba(0, 111, 98, 0.60);
+      text-align: center;
+    }
+    .rank-label {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.18em;
+      color: #031512;
+    }
+    .rank-tier {
+      font-family: "Kanit", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 76px;
+      line-height: 0.96;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+    <!-- LOCKED EXCLUSIVE 100D THEME: waitress @ 01:45 (35.0s, -14.0 LUFS, beat-sync assisted via beats.json) -->
+    <audio id="master-audio" src="assets/audio/master-35s-v1.mp3" data-start="0" data-duration="35"></audio>
+
+    <div id="camera-rig">
+      <div class="clip-layer" id="c01a"><video id="v01a" src="assets/clips/d08_01a_coldopen.mp4" data-start="0" data-duration="1.93" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c01b"><video id="v01b" src="assets/clips/d08_01b_battle.mp4" data-start="1.93" data-duration="2.37" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c02a"><video id="v02a" src="assets/clips/d08_02a_start1.mp4" data-start="4.30" data-duration="2.38" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c02b"><video id="v02b" src="assets/clips/d08_02b_start2.mp4" data-start="6.68" data-duration="2.34" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c03a"><video id="v03a" src="assets/clips/d08_03a_speed1.mp4" data-start="9.02" data-duration="2.38" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c03b"><video id="v03b" src="assets/clips/d08_03b_speed2.mp4" data-start="11.40" data-duration="2.36" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c04"><video id="v04" src="assets/clips/d08_04_overtake.mp4" data-start="13.76" data-duration="4.71" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c05a"><video id="v05a" src="assets/clips/d08_05a_defense1.mp4" data-start="18.47" data-duration="2.00" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c05b"><video id="v05b" src="assets/clips/d08_05b_defense2.mp4" data-start="20.47" data-duration="2.74" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c06"><video id="v06" src="assets/clips/d08_06_clutch.mp4" data-start="23.21" data-duration="3.96" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c07"><video id="v07" src="assets/clips/d08_07_achievements.mp4" data-start="27.17" data-duration="3.92" muted playsinline preload="auto"></video></div>
+      <div class="clip-layer" id="c08"><video id="v08" src="assets/clips/d08_08_overall.mp4" data-start="31.09" data-duration="3.91" muted playsinline preload="auto"></video></div>
+    </div>
+
+    <div id="grade-aura"></div>
+    <div id="vignette"></div>
+
+    <img id="watermark" src="assets/logos/watermark-white.png" alt="Ackermann GARAGE" />
+    <div id="series-stamp">100 DAYS · 100 DRIVERS · <span class="gold">DAY 08</span></div>
+
+    <!-- Cold-Open 0.0-1.5s Hook: Immediate Action + Crisp Thai Opener -->
+    <div class="chapter-card" id="card-intro">
+      <div class="day-pill">DAY 08 / 100</div>
+      <div class="driver-name">FERNANDO ALONSO</div>
+      <div class="cold-hook">เก๋าเกมที่สุดในกริด F1 · แชมป์โลก 2 สมัย</div>
+    </div>
+
+    <!-- 6 Thai Skill Cards with 2-Step Reveal: Title FIRST, THEN Score + Emerald/Lime Bar pop on verified beat! -->
+    <div class="chapter-card skill-card" id="card-s1">
+      <div class="skill-name">ออกตัว</div>
+      <div class="score-reveal" id="rev-s1">
+        <div class="skill-score perfect">10<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s1"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card skill-card" id="card-s2">
+      <div class="skill-name">ความเร็ว</div>
+      <div class="score-reveal" id="rev-s2">
+        <div class="skill-score">9<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s2"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card skill-card" id="card-s3">
+      <div class="skill-name">การแซง</div>
+      <div class="score-reveal" id="rev-s3">
+        <div class="skill-score">9<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s3"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card skill-card" id="card-s4">
+      <div class="skill-name">การป้องกัน</div>
+      <div class="score-reveal" id="rev-s4">
+        <div class="skill-score perfect">10<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s4"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card skill-card" id="card-s5">
+      <div class="skill-name">ขับฝน / คลัตช์</div>
+      <div class="score-reveal" id="rev-s5">
+        <div class="skill-score">9<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s5"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card skill-card" id="card-s6">
+      <div class="skill-sub">แชมป์โลก F1 2 สมัย · Le Mans 2 สมัย</div>
+      <div class="skill-name">ความสำเร็จ</div>
+      <div class="score-reveal" id="rev-s6">
+        <div class="skill-score">9<span class="denom">/10</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" id="bar-s6"></div></div>
+      </div>
+    </div>
+
+    <div class="chapter-card" id="card-overall">
+      <div class="overall-panel">
+        <div class="overall-driver">FERNANDO ALONSO</div>
+        <div class="overall-divider"></div>
+        <div class="overall-metrics">
+          <div class="overall-score-block">
+            <div class="overall-label">คะแนนรวม</div>
+            <div class="overall-val">9.3<span class="overall-denom">/10</span></div>
+          </div>
+          <div class="rank-badge">
+            <div class="rank-label">RANK</div>
+            <div class="rank-tier">S+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const clips = [
+        { cid: "#c01a", start: 0.00,  dur: 1.93 },
+        { cid: "#c01b", start: 1.93,  dur: 2.37 },
+        { cid: "#c02a", start: 4.30,  dur: 2.38 },
+        { cid: "#c02b", start: 6.68,  dur: 2.34 },
+        { cid: "#c03a", start: 9.02,  dur: 2.38 },
+        { cid: "#c03b", start: 11.40, dur: 2.36 },
+        { cid: "#c04",  start: 13.76, dur: 4.71 },
+        { cid: "#c05a", start: 18.47, dur: 2.00 },
+        { cid: "#c05b", start: 20.47, dur: 2.74 },
+        { cid: "#c06",  start: 23.21, dur: 3.96 },
+        { cid: "#c07",  start: 27.17, dur: 3.92 },
+        { cid: "#c08",  start: 31.09, dur: 3.91 },
+      ];
+
+      clips.forEach((c, idx) => {
+        tl.set(c.cid, { opacity: 1, zIndex: 2 + idx }, c.start);
+        tl.fromTo(c.cid, { scale: idx === 0 ? 1.00 : 1.07 }, { scale: 1.00, duration: 0.28, ease: "power3.out" }, c.start);
+        tl.to(c.cid, { scale: 1.04, duration: Math.max(0.1, c.dur - 0.28), ease: "none" }, c.start + 0.28);
+        if (idx < clips.length - 1) {
+          tl.set(c.cid, { opacity: 0 }, c.start + c.dur);
+        }
+      });
+
+      // Cold-Open Hook Card: immediate appearance at t=0.04s!
+      tl.fromTo("#card-intro", { opacity: 0, y: 16, scale: 0.97 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.24, ease: "power3.out" }, 0.04);
+      tl.to("#card-intro", { opacity: 0, y: -10, duration: 0.20, ease: "power2.in" }, 4.06);
+
+      // 6 Thai 2-Step Skill Reveals aligned to verified beats.json downbeats/drops!
+      const skills = [
+        { card: "#card-s1", rev: "#rev-s1", bar: "#bar-s1", pct: 100, start: 4.30,  pop: 5.88,  end: 9.02  },
+        { card: "#card-s2", rev: "#rev-s2", bar: "#bar-s2", pct: 90,  start: 9.02,  pop: 10.60, end: 13.76 },
+        { card: "#card-s3", rev: "#rev-s3", bar: "#bar-s3", pct: 90,  start: 13.76, pop: 15.35, end: 18.47 },
+        { card: "#card-s4", rev: "#rev-s4", bar: "#bar-s4", pct: 100, start: 18.47, pop: 20.47, end: 23.21 },
+        { card: "#card-s5", rev: "#rev-s5", bar: "#bar-s5", pct: 90,  start: 23.21, pop: 24.80, end: 27.17 },
+        { card: "#card-s6", rev: "#rev-s6", bar: "#bar-s6", pct: 90,  start: 27.17, pop: 28.72, end: 31.09 },
+      ];
+
+      skills.forEach((s) => {
+        tl.fromTo(s.card, { opacity: 0, y: 22, scale: 0.96 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.30, ease: "power3.out" }, s.start + 0.10);
+        tl.fromTo(s.rev, { opacity: 0, scale: 0.72, y: 12 }, { opacity: 1, scale: 1.0, y: 0, duration: 0.30, ease: "back.out(1.7)" }, s.pop);
+        tl.fromTo(s.bar, { width: "0%" }, { width: s.pct + "%", duration: 0.72, ease: "power3.out" }, s.pop + 0.10);
+        tl.to(s.card, { opacity: 0, y: -12, duration: 0.20, ease: "power2.in" }, s.end - 0.22);
+      });
+
+      // Closing Rating Card (31.09s -> 35.0s, ZERO comment-bait!)
+      tl.fromTo("#card-overall", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1.0, duration: 0.36, ease: "power3.out" }, 31.15);
+
+      tl.set({}, {}, 35.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>

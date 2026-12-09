@@ -6,6 +6,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+cookies.txt
 
 # MCP Publisher OAuth secrets & runtime tokens (NEVER commit!)
 mcp-publisher/tokens/
@@ -28,6 +29,8 @@ References/motorsport-shorts/*/video.mp4
 hyperframes/*/assets/
 hyperframes/*/qa/
 office-dashboard/.command-history.json
+line-bot/.media-registry.json
+line-bot/.thumbs/
 *.mp4
 *.mov
 *.mkv

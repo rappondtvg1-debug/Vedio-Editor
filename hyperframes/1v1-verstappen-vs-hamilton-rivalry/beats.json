@@ -1,0 +1,428 @@
+{
+  "source": "References/Song/NUNCA MUDA - Scythermane.mp3",
+  "window": {
+    "startSec": 12.0,
+    "durationSec": 32.0
+  },
+  "estimatedBpm": 129.6,
+  "confidence": 0.79,
+  "beatCount": 70,
+  "disclaimer": "Algorithmic estimate only (not guaranteed 100% accurate). Nitro MUST verify cut and speed-ramp alignment against actual footage and story before rendering.",
+  "downbeats": [
+    0.917,
+    2.775,
+    4.609,
+    6.467,
+    8.301,
+    10.147,
+    12.005,
+    13.839,
+    15.697,
+    17.543,
+    19.389,
+    21.223,
+    23.081,
+    24.927,
+    26.773,
+    28.619,
+    30.465
+  ],
+  "energyPeaks": [
+    {
+      "t": 3.437,
+      "rmsDb": -0.68
+    },
+    {
+      "t": 7.628,
+      "rmsDb": -1.48
+    },
+    {
+      "t": 10.971,
+      "rmsDb": -0.14
+    },
+    {
+      "t": 14.617,
+      "rmsDb": -0.04
+    },
+    {
+      "t": 18.204,
+      "rmsDb": -0.64
+    },
+    {
+      "t": 25.588,
+      "rmsDb": -0.63
+    }
+  ],
+  "candidateDrops": [
+    {
+      "t": 13.479,
+      "valleySec": 12.98,
+      "jumpRatio": 2.28,
+      "rmsDb": -6.87
+    },
+    {
+      "t": 17.601,
+      "valleySec": 16.672,
+      "jumpRatio": 2.11,
+      "rmsDb": -3.54
+    },
+    {
+      "t": 9.741,
+      "valleySec": 9.752,
+      "jumpRatio": 1.45,
+      "rmsDb": -3.92
+    }
+  ],
+  "beats": [
+    {
+      "t": 0.012,
+      "strength": 0.286,
+      "isDownbeat": false
+    },
+    {
+      "t": 0.464,
+      "strength": 0.234,
+      "isDownbeat": false
+    },
+    {
+      "t": 0.917,
+      "strength": 0.51,
+      "isDownbeat": true
+    },
+    {
+      "t": 1.382,
+      "strength": 0.362,
+      "isDownbeat": false
+    },
+    {
+      "t": 1.846,
+      "strength": 0.576,
+      "isDownbeat": false
+    },
+    {
+      "t": 2.31,
+      "strength": 0.445,
+      "isDownbeat": false
+    },
+    {
+      "t": 2.775,
+      "strength": 0.789,
+      "isDownbeat": true
+    },
+    {
+      "t": 3.239,
+      "strength": 0.301,
+      "isDownbeat": false
+    },
+    {
+      "t": 3.692,
+      "strength": 0.341,
+      "isDownbeat": false
+    },
+    {
+      "t": 4.145,
+      "strength": 0.324,
+      "isDownbeat": false
+    },
+    {
+      "t": 4.609,
+      "strength": 0.505,
+      "isDownbeat": true
+    },
+    {
+      "t": 5.074,
+      "strength": 0.362,
+      "isDownbeat": false
+    },
+    {
+      "t": 5.538,
+      "strength": 0.527,
+      "isDownbeat": false
+    },
+    {
+      "t": 6.002,
+      "strength": 0.491,
+      "isDownbeat": false
+    },
+    {
+      "t": 6.467,
+      "strength": 0.406,
+      "isDownbeat": true
+    },
+    {
+      "t": 6.931,
+      "strength": 0.348,
+      "isDownbeat": false
+    },
+    {
+      "t": 7.384,
+      "strength": 0.339,
+      "isDownbeat": false
+    },
+    {
+      "t": 7.837,
+      "strength": 0.293,
+      "isDownbeat": false
+    },
+    {
+      "t": 8.301,
+      "strength": 0.529,
+      "isDownbeat": true
+    },
+    {
+      "t": 8.766,
+      "strength": 0.228,
+      "isDownbeat": false
+    },
+    {
+      "t": 9.23,
+      "strength": 0.381,
+      "isDownbeat": false
+    },
+    {
+      "t": 9.694,
+      "strength": 0.869,
+      "isDownbeat": false
+    },
+    {
+      "t": 10.147,
+      "strength": 0.683,
+      "isDownbeat": true
+    },
+    {
+      "t": 10.612,
+      "strength": 0.244,
+      "isDownbeat": false
+    },
+    {
+      "t": 11.064,
+      "strength": 0.219,
+      "isDownbeat": false
+    },
+    {
+      "t": 11.54,
+      "strength": 0.18,
+      "isDownbeat": false
+    },
+    {
+      "t": 12.005,
+      "strength": 0.367,
+      "isDownbeat": true
+    },
+    {
+      "t": 12.458,
+      "strength": 0.152,
+      "isDownbeat": false
+    },
+    {
+      "t": 12.922,
+      "strength": 0.222,
+      "isDownbeat": false
+    },
+    {
+      "t": 13.386,
+      "strength": 0.733,
+      "isDownbeat": false
+    },
+    {
+      "t": 13.839,
+      "strength": 1.0,
+      "isDownbeat": true
+    },
+    {
+      "t": 14.292,
+      "strength": 0.263,
+      "isDownbeat": false
+    },
+    {
+      "t": 14.756,
+      "strength": 0.052,
+      "isDownbeat": false
+    },
+    {
+      "t": 15.232,
+      "strength": 0.159,
+      "isDownbeat": false
+    },
+    {
+      "t": 15.697,
+      "strength": 0.367,
+      "isDownbeat": true
+    },
+    {
+      "t": 16.149,
+      "strength": 0.212,
+      "isDownbeat": false
+    },
+    {
+      "t": 16.614,
+      "strength": 0.341,
+      "isDownbeat": false
+    },
+    {
+      "t": 17.078,
+      "strength": 0.891,
+      "isDownbeat": false
+    },
+    {
+      "t": 17.543,
+      "strength": 0.804,
+      "isDownbeat": true
+    },
+    {
+      "t": 18.007,
+      "strength": 0.252,
+      "isDownbeat": false
+    },
+    {
+      "t": 18.471,
+      "strength": 0.244,
+      "isDownbeat": false
+    },
+    {
+      "t": 18.924,
+      "strength": 0.381,
+      "isDownbeat": false
+    },
+    {
+      "t": 19.389,
+      "strength": 0.357,
+      "isDownbeat": true
+    },
+    {
+      "t": 19.853,
+      "strength": 0.269,
+      "isDownbeat": false
+    },
+    {
+      "t": 20.306,
+      "strength": 0.305,
+      "isDownbeat": false
+    },
+    {
+      "t": 20.77,
+      "strength": 0.346,
+      "isDownbeat": false
+    },
+    {
+      "t": 21.223,
+      "strength": 0.299,
+      "isDownbeat": true
+    },
+    {
+      "t": 21.676,
+      "strength": 0.232,
+      "isDownbeat": false
+    },
+    {
+      "t": 22.14,
+      "strength": 0.403,
+      "isDownbeat": false
+    },
+    {
+      "t": 22.605,
+      "strength": 0.422,
+      "isDownbeat": false
+    },
+    {
+      "t": 23.081,
+      "strength": 0.367,
+      "isDownbeat": true
+    },
+    {
+      "t": 23.545,
+      "strength": 0.215,
+      "isDownbeat": false
+    },
+    {
+      "t": 23.998,
+      "strength": 0.504,
+      "isDownbeat": false
+    },
+    {
+      "t": 24.462,
+      "strength": 0.449,
+      "isDownbeat": false
+    },
+    {
+      "t": 24.927,
+      "strength": 0.457,
+      "isDownbeat": true
+    },
+    {
+      "t": 25.391,
+      "strength": 0.258,
+      "isDownbeat": false
+    },
+    {
+      "t": 25.855,
+      "strength": 0.263,
+      "isDownbeat": false
+    },
+    {
+      "t": 26.308,
+      "strength": 0.382,
+      "isDownbeat": false
+    },
+    {
+      "t": 26.773,
+      "strength": 0.363,
+      "isDownbeat": true
+    },
+    {
+      "t": 27.237,
+      "strength": 0.266,
+      "isDownbeat": false
+    },
+    {
+      "t": 27.69,
+      "strength": 0.306,
+      "isDownbeat": false
+    },
+    {
+      "t": 28.154,
+      "strength": 0.366,
+      "isDownbeat": false
+    },
+    {
+      "t": 28.619,
+      "strength": 0.359,
+      "isDownbeat": true
+    },
+    {
+      "t": 29.083,
+      "strength": 0.277,
+      "isDownbeat": false
+    },
+    {
+      "t": 29.547,
+      "strength": 0.239,
+      "isDownbeat": false
+    },
+    {
+      "t": 30.0,
+      "strength": 0.343,
+      "isDownbeat": false
+    },
+    {
+      "t": 30.465,
+      "strength": 0.292,
+      "isDownbeat": true
+    },
+    {
+      "t": 30.917,
+      "strength": 0.06,
+      "isDownbeat": false
+    },
+    {
+      "t": 31.382,
+      "strength": 0.41,
+      "isDownbeat": false
+    },
+    {
+      "t": 31.846,
+      "strength": 0.242,
+      "isDownbeat": false
+    }
+  ]
+}

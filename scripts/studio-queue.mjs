@@ -24,6 +24,13 @@ const VALID_STYLES = new Set([
   '3d_pillar_comparison',
   'survival_micro_doc',
   'motorsport_ranking_facts',
+  'world_champions',
+  'champions_zoom_highlight',
+  'rivalry_1v1',
+  'banned_secret_tech',
+  'thai_pride_story',
+  'technical_breakdown',
+  'year_end_story',
 ]);
 
 const VALID_STATUSES = new Set([
@@ -44,6 +51,13 @@ const STYLE_LABELS = {
   '3d_pillar_comparison': '3D Pillar Comparison',
   survival_micro_doc: 'Survival / Micro-Doc',
   motorsport_ranking_facts: 'Ranking / Motorsport Facts',
+  world_champions: 'World Champions Zoom-In',
+  champions_zoom_highlight: 'World Champions Zoom-In',
+  rivalry_1v1: 'Rivalry 1v1',
+  banned_secret_tech: 'Banned / Secret Tech',
+  thai_pride_story: 'Thai Pride Story',
+  technical_breakdown: 'Technical Breakdown',
+  year_end_story: 'Year-End Story',
 };
 
 const STATUS_LABELS = {

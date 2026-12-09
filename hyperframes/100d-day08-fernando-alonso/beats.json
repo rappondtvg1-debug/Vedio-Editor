@@ -1,0 +1,286 @@
+{
+  "source": "References/Song/waitress - never ever getting rid of me (slowed + reverb).mp4",
+  "window": {
+    "startSec": 105.0,
+    "durationSec": 35.0
+  },
+  "estimatedBpm": 76.09,
+  "confidence": 0.574,
+  "beatCount": 44,
+  "disclaimer": "Algorithmic estimate only (not guaranteed 100% accurate). Nitro MUST verify cut and speed-ramp alignment against actual footage and story before rendering.",
+  "downbeats": [
+    2.728,
+    5.886,
+    9.021,
+    12.179,
+    15.348,
+    18.471,
+    21.629,
+    24.799,
+    27.957,
+    31.092,
+    34.249
+  ],
+  "energyPeaks": [
+    {
+      "t": 13.212,
+      "rmsDb": -9.22
+    },
+    {
+      "t": 25.217,
+      "rmsDb": -7.4
+    },
+    {
+      "t": 28.363,
+      "rmsDb": -7.89
+    }
+  ],
+  "candidateDrops": [
+    {
+      "t": 8.382,
+      "valleySec": 6.502,
+      "jumpRatio": 16.63,
+      "rmsDb": -16.9
+    },
+    {
+      "t": 20.468,
+      "valleySec": 19.772,
+      "jumpRatio": 2.94,
+      "rmsDb": -16.1
+    },
+    {
+      "t": 14.571,
+      "valleySec": 14.35,
+      "jumpRatio": 1.46,
+      "rmsDb": -12.9
+    },
+    {
+      "t": 27.225,
+      "valleySec": 27.179,
+      "jumpRatio": 1.45,
+      "rmsDb": -8.55
+    }
+  ],
+  "beats": [
+    {
+      "t": 0.36,
+      "strength": 0.624,
+      "isDownbeat": false
+    },
+    {
+      "t": 1.149,
+      "strength": 0.604,
+      "isDownbeat": false
+    },
+    {
+      "t": 1.927,
+      "strength": 0.431,
+      "isDownbeat": false
+    },
+    {
+      "t": 2.728,
+      "strength": 0.334,
+      "isDownbeat": true
+    },
+    {
+      "t": 3.506,
+      "strength": 0.625,
+      "isDownbeat": false
+    },
+    {
+      "t": 4.307,
+      "strength": 0.526,
+      "isDownbeat": false
+    },
+    {
+      "t": 5.085,
+      "strength": 0.946,
+      "isDownbeat": false
+    },
+    {
+      "t": 5.886,
+      "strength": 0.081,
+      "isDownbeat": true
+    },
+    {
+      "t": 6.676,
+      "strength": 0.043,
+      "isDownbeat": false
+    },
+    {
+      "t": 7.465,
+      "strength": 0.185,
+      "isDownbeat": false
+    },
+    {
+      "t": 8.243,
+      "strength": 0.153,
+      "isDownbeat": false
+    },
+    {
+      "t": 9.021,
+      "strength": 0.759,
+      "isDownbeat": true
+    },
+    {
+      "t": 9.81,
+      "strength": 0.591,
+      "isDownbeat": false
+    },
+    {
+      "t": 10.6,
+      "strength": 1.0,
+      "isDownbeat": false
+    },
+    {
+      "t": 11.401,
+      "strength": 0.278,
+      "isDownbeat": false
+    },
+    {
+      "t": 12.179,
+      "strength": 0.266,
+      "isDownbeat": true
+    },
+    {
+      "t": 12.968,
+      "strength": 0.411,
+      "isDownbeat": false
+    },
+    {
+      "t": 13.758,
+      "strength": 0.952,
+      "isDownbeat": false
+    },
+    {
+      "t": 14.547,
+      "strength": 0.566,
+      "isDownbeat": false
+    },
+    {
+      "t": 15.348,
+      "strength": 0.35,
+      "isDownbeat": true
+    },
+    {
+      "t": 16.115,
+      "strength": 0.783,
+      "isDownbeat": false
+    },
+    {
+      "t": 16.893,
+      "strength": 0.734,
+      "isDownbeat": false
+    },
+    {
+      "t": 17.682,
+      "strength": 0.38,
+      "isDownbeat": false
+    },
+    {
+      "t": 18.471,
+      "strength": 0.526,
+      "isDownbeat": true
+    },
+    {
+      "t": 19.273,
+      "strength": 0.15,
+      "isDownbeat": false
+    },
+    {
+      "t": 20.074,
+      "strength": 0.1,
+      "isDownbeat": false
+    },
+    {
+      "t": 20.852,
+      "strength": 0.498,
+      "isDownbeat": false
+    },
+    {
+      "t": 21.629,
+      "strength": 0.766,
+      "isDownbeat": true
+    },
+    {
+      "t": 22.43,
+      "strength": 0.24,
+      "isDownbeat": false
+    },
+    {
+      "t": 23.208,
+      "strength": 0.792,
+      "isDownbeat": false
+    },
+    {
+      "t": 24.009,
+      "strength": 0.415,
+      "isDownbeat": false
+    },
+    {
+      "t": 24.799,
+      "strength": 0.554,
+      "isDownbeat": true
+    },
+    {
+      "t": 25.577,
+      "strength": 0.48,
+      "isDownbeat": false
+    },
+    {
+      "t": 26.378,
+      "strength": 0.421,
+      "isDownbeat": false
+    },
+    {
+      "t": 27.167,
+      "strength": 0.368,
+      "isDownbeat": false
+    },
+    {
+      "t": 27.957,
+      "strength": 0.765,
+      "isDownbeat": true
+    },
+    {
+      "t": 28.723,
+      "strength": 0.469,
+      "isDownbeat": false
+    },
+    {
+      "t": 29.524,
+      "strength": 0.899,
+      "isDownbeat": false
+    },
+    {
+      "t": 30.302,
+      "strength": 0.162,
+      "isDownbeat": false
+    },
+    {
+      "t": 31.092,
+      "strength": 0.583,
+      "isDownbeat": true
+    },
+    {
+      "t": 31.869,
+      "strength": 0.096,
+      "isDownbeat": false
+    },
+    {
+      "t": 32.659,
+      "strength": 0.0,
+      "isDownbeat": false
+    },
+    {
+      "t": 33.448,
+      "strength": 0.0,
+      "isDownbeat": false
+    },
+    {
+      "t": 34.249,
+      "strength": 0.527,
+      "isDownbeat": true
+    }
+  ]
+}
